@@ -1,16 +1,30 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 
 export default function VisitingCardFlip({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsFlipped(false);
     onClose();
-  };
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, handleClose]);
 
   const downloadImage = (e: React.MouseEvent) => {
     e.stopPropagation();

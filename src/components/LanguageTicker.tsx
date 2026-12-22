@@ -36,17 +36,17 @@ export default function LanguageTicker() {
           exit={{ y: -16, opacity: 0 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           style={{
-            fontSize: "0.7rem",
-            fontWeight: 800,
+            fontSize: "0.72rem",
+            fontWeight: 700,
             color: "var(--secondary)",
-            letterSpacing: isLatin ? "6px" : "1px",
+            letterSpacing: isLatin ? "3.5px" : "0.5px",
             textTransform: isLatin ? "uppercase" : "none",
             fontFamily: isLatin
-              ? "Unbounded, sans-serif"
+              ? "var(--sans-font)"
               : current.lang === "te"
               ? "var(--telugu-font)"
-              : "Geist, sans-serif",
-            lineHeight: 1,
+              : "var(--devanagari-font)",
+            lineHeight: 1.2,
           }}
         >
           {current.text}

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useSyncExternalStore, ReactNode } from "react";
 
-type Language = "en" | "hi" | "te";
+export type Language = "en" | "hi" | "te";
 
 interface LanguageContextType {
   language: Language;
@@ -14,7 +14,7 @@ const translations: Record<Language, Record<string, string>> = {
   en: {
     hero_title: "Wholesale Excellence",
     hero_subtitle: "Exclusive Wholesale Dealers for Premium Ladies Wear",
-    hero_cta: "View Collections",
+    hero_cta: "Explore Catalogue",
     cat_title: "Our Collections",
     cat_3piece: "3 Piece Sets",
     cat_lehangas: "Lehangas",
@@ -34,7 +34,12 @@ const translations: Record<Language, Record<string, string>> = {
     voice_start: "Talk to AI Assistant",
     voice_listening: "Listening...",
     voice_thinking: "Thinking...",
-    weekly_update: "New catalogues are updated every week for all collections!",
+    weekly_update: "Fresh new catalogues arrive every 10 days for all collections!",
+    nav_home: "HOME",
+    nav_collections: "COLLECTIONS",
+    nav_about: "OUR LEGACY",
+    nav_contact: "CONTACT",
+    nav_card: "VISITING CARD",
   },
   hi: {
     hero_title: "थोक उत्कृष्टता",
@@ -59,7 +64,12 @@ const translations: Record<Language, Record<string, string>> = {
     voice_start: "एआई सहायक से बात करें",
     voice_listening: "सुन रहे हैं...",
     voice_thinking: "सोच रहे हैं...",
-    weekly_update: "सभी संग्रहों के लिए हर हफ्ते नए कैटलॉग अपडेट किए जाते हैं!",
+    weekly_update: "सभी संग्रहों के लिए हर 10 दिन में नए कैटलॉग अपडेट किए जाते हैं!",
+    nav_home: "होम",
+    nav_collections: "कलेक्शंस",
+    nav_about: "विरासत",
+    nav_contact: "संपर्क",
+    nav_card: "विजिटिंग कार्ड",
   },
   te: {
     hero_title: "హోల్ సేల్ అత్యున్నత ప్రమాణాలు",
@@ -84,14 +94,60 @@ const translations: Record<Language, Record<string, string>> = {
     voice_start: "AI అసిస్టెంట్‌తో మాట్లాడండి",
     voice_listening: "వింటున్నాను...",
     voice_thinking: "ఆలోచిస్తున్నాను...",
-    weekly_update: "ప్రతి వారం అన్ని కలెక్షన్స్ కోసం కొత్త క్యాటలాగ్‌లు అప్‌డేట్ చేయబడతాయి!",
+    weekly_update: "ప్రతి 10 రోజులకు అన్ని కలెక్షన్స్ కోసం కొత్త క్యాటలాగ్‌లు అప్‌డేట్ చేయబడతాయి!",
+    nav_home: "హోమ్",
+    nav_collections: "కలెక్షన్స్",
+    nav_about: "మా కథ",
+    nav_contact: "సంప్రదించండి",
+    nav_card: "విజిటింగ్ కార్డ్",
   },
 };
+
+const STORAGE_KEY = "mkg_lang";
+const LANG_EVENT = "mkg-lang-change";
+
+function subscribeLanguage(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback();
+  window.addEventListener("storage", handler);
+  window.addEventListener(LANG_EVENT, handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener(LANG_EVENT, handler);
+  };
+}
+
+function getClientLanguage(): Language {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === "en" || saved === "hi" || saved === "te") return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return "en";
+}
+
+function getServerLanguage(): Language {
+  return "en";
+}
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguage] = useState<Language>("en");
+  const language = useSyncExternalStore(
+    subscribeLanguage,
+    getClientLanguage,
+    getServerLanguage
+  );
+
+  const setLanguage = (lang: Language) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, lang);
+      window.dispatchEvent(new Event(LANG_EVENT));
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const t = (key: string) => {
     return translations[language][key] || key;

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 
 const steps = [
@@ -12,43 +13,45 @@ const steps = [
       </svg>
     ),
     title: "Find the Chat Button",
-    desc: "Look for the chat icon at the bottom-right corner of any page on our website. It's always visible.",
+    desc: "Look for the chat icon at the bottom-right corner of any page on our website, or launch it below.",
   },
   {
     number: "2",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 22, height: 22 }}>
-        <path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
       </svg>
     ),
-    title: "Type Your Question",
-    desc: "Click the icon and type your question in plain language — in English, Telugu, or Hindi. No special format needed.",
+    title: "Type or Speak Your Question",
+    desc: "Ask in plain English, Telugu, Tanglish, or Hindi — using text or voice input.",
   },
   {
     number: "3",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 22, height: 22 }}>
-        <circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 3" />
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4l3 3" />
       </svg>
     ),
     title: "Get an Instant Answer",
-    desc: "Our AI assistant replies immediately — about products, pricing, location, timings, or anything else.",
+    desc: "Receive immediate details on collections, MOQ, store address, timings, or direct WhatsApp actions.",
   },
 ];
 
 const faqs = [
-  { q: "What products do you sell?", a: "We specialise in wholesale ladies wear — 3-piece sets, lehangas, nightwear, leggings, and fancy wear." },
-  { q: "Do you sell to individuals?", a: "No — we are an exclusive wholesale dealer catering only to retail businesses." },
-  { q: "Where are you located?", a: "3rd Floor, A Block, Naaganna Trade One Mall, One Town, Vijayawada — 520001, Andhra Pradesh." },
+  { q: "What products do you sell?", a: "We specialise in wholesale ladies wear — 3-piece sets, lehangas, nightwear, leggings (50+ shades), fancy wear, and co-ord sets." },
+  { q: "Do you sell to individuals?", a: "No — we are an exclusive wholesale dealer catering only to retail shops, boutiques, and resellers." },
+  { q: "Where are you located?", a: "3rd Floor, A Block, Naaganna Trade One Mall, Convent Street, One Town, Vijayawada — 520001, Andhra Pradesh." },
   { q: "What are your store hours?", a: "Monday to Saturday: 10 AM – 8 PM. Closed on Sundays." },
-  { q: "How often do new stocks arrive?", a: "Fresh stock arrives every 10 days. Contact us or visit to see the latest additions." },
+  { q: "How often do new stocks arrive?", a: "Fresh stock arrives every 10 days directly from manufacturers in Ahmedabad & Surat." },
 ];
 
 const contacts = [
   {
     label: "CALL US",
     value: "+91 93479 82187",
-    sub: "Talk to us directly",
+    sub: "Talk to K. Krishna Kishore",
     href: "tel:+919347982187",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ width: 22, height: 22 }}>
@@ -90,70 +93,105 @@ const fadeUp = {
 };
 
 export default function HelpPage() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const openChatAssistant = () => {
+    window.dispatchEvent(new Event("mkg-open-chat"));
+  };
+
   return (
     <main style={{ minHeight: "100vh", paddingBottom: "120px" }}>
-
       {/* ── HEADER ── */}
-      <section style={{ padding: "160px 0 60px" }}>
+      <section style={{ padding: "160px 0 48px" }}>
         <div className="section-container">
           <motion.span
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            style={{ display: "block", color: "var(--secondary)", fontWeight: 800, fontSize: "0.75rem", letterSpacing: "10px", textTransform: "uppercase", marginBottom: "20px" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            style={{
+              display: "block",
+              color: "var(--secondary)",
+              fontWeight: 700,
+              fontSize: "0.75rem",
+              letterSpacing: "4px",
+              textTransform: "uppercase",
+              marginBottom: "16px",
+            }}
           >
             We&apos;re Here For You
           </motion.span>
           <motion.h1
-            initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
-            className="h1-hero" style={{ fontSize: "clamp(2.5rem, 10vw, 10rem)", lineHeight: 0.85 }}
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="h1-hero"
+            style={{ fontSize: "clamp(3rem, 9vw, 8.4rem)", lineHeight: 0.9 }}
           >
-            HELP &<br /><span className="text-outline">SUPPORT</span>
+            HELP &amp;
+            <br />
+            <span className="text-outline">SUPPORT</span>
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}
-            style={{ marginTop: 32, maxWidth: 520, opacity: 0.55, fontSize: "1.1rem", lineHeight: 1.8 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            style={{ marginTop: 28, maxWidth: 540, opacity: 0.65, fontSize: "1.05rem", lineHeight: 1.8 }}
           >
-            Have a question? You can get answers instantly using our AI chat, or reach us directly through call, WhatsApp, or email.
+            Get instant answers using our multilingual AI assistant, or reach our wholesale desk directly by phone, WhatsApp, or email.
           </motion.p>
+
+          <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 28 }}>
+            <button type="button" onClick={openChatAssistant} className="btn-primary btn-gold" style={{ padding: "15px 32px" }}>
+              OPEN LIVE CHAT ASSISTANT
+            </button>
+            <Link href="/collections" className="btn-primary btn-ghost" style={{ padding: "15px 28px" }}>
+              BROWSE COLLECTIONS
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* ── HOW TO USE THE AI BOT ── */}
-      <section style={{ padding: "40px 0 80px" }}>
+      <section style={{ padding: "32px 0 80px" }}>
         <div className="section-container">
           <motion.div
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             style={{
               background: "linear-gradient(135deg, rgba(0,77,64,0.05) 0%, rgba(197,160,40,0.06) 100%)",
               border: "1px solid rgba(0,77,64,0.1)",
               borderRadius: "var(--radius-xl)",
-              padding: "clamp(40px, 6vw, 80px)",
+              padding: "clamp(32px, 5vw, 64px)",
               marginBottom: 48,
             }}
           >
-            {/* Bot intro */}
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 40 }}>
-              <div style={{
-                width: 56, height: 56, borderRadius: "50%",
-                background: "var(--primary)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                flexShrink: 0,
-              }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 32, flexWrap: "wrap" }}>
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: "50%",
+                  background: "var(--primary)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
                 <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" style={{ width: 26, height: 26 }}>
                   <path d="M12 2a2 2 0 012 2v2a2 2 0 01-4 0V4a2 2 0 012-2z" />
                   <path d="M12 8v8M8 12H4M20 12h-4M6.34 6.34L4.93 4.93M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M19.07 19.07l-1.41-1.41" />
                 </svg>
               </div>
               <div>
-                <p style={{ fontFamily: "Unbounded", fontWeight: 800, fontSize: "1.4rem", color: "var(--primary)", marginBottom: 4 }}>
-                  AI Chat Assistant
-                </p>
-                <p style={{ fontSize: "0.8rem", fontWeight: 700, letterSpacing: "3px", color: "var(--secondary)", textTransform: "uppercase" }}>
-                  Available 24 / 7 · Instant Replies
+                <h2 style={{ fontFamily: "var(--display-font)", fontWeight: 700, fontSize: "1.8rem", color: "var(--primary)", marginBottom: 4, lineHeight: 1.1 }}>
+                  MK AI Chat Assistant
+                </h2>
+                <p style={{ fontSize: "0.78rem", fontWeight: 700, letterSpacing: "3px", color: "var(--secondary)", textTransform: "uppercase" }}>
+                  English • Telugu • Hindi · Instant Replies
                 </p>
               </div>
             </div>
 
-            {/* Steps */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 24 }}>
               {steps.map((s, i) => (
                 <motion.div
@@ -166,111 +204,129 @@ export default function HelpPage() {
                   style={{
                     background: "white",
                     borderRadius: "var(--radius-lg)",
-                    padding: "32px 28px",
+                    padding: "28px 24px",
                     border: "1px solid rgba(0,77,64,0.07)",
                     boxShadow: "var(--shadow-sm)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-                    <span style={{
-                      width: 36, height: 36, borderRadius: "50%",
-                      background: "var(--primary)",
-                      color: "white",
-                      fontFamily: "Unbounded",
-                      fontWeight: 800,
-                      fontSize: "0.9rem",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      flexShrink: 0,
-                    }}>{s.number}</span>
-                    <span style={{ fontSize: "1.6rem" }}>{s.icon}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: "50%",
+                        background: "var(--primary)",
+                        color: "white",
+                        fontFamily: "var(--sans-font)",
+                        fontWeight: 800,
+                        fontSize: "0.85rem",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {s.number}
+                    </span>
+                    <span style={{ color: "var(--primary)", display: "inline-flex" }}>{s.icon}</span>
                   </div>
-                  <h3 style={{ fontFamily: "Unbounded", fontWeight: 800, fontSize: "1.05rem", color: "var(--primary)", marginBottom: 10 }}>
+                  <h3 style={{ fontFamily: "var(--sans-font)", fontWeight: 700, fontSize: "1.02rem", color: "var(--primary)", marginBottom: 8 }}>
                     {s.title}
                   </h3>
-                  <p style={{ opacity: 0.55, lineHeight: 1.8, fontSize: "0.9rem" }}>{s.desc}</p>
+                  <p style={{ opacity: 0.65, lineHeight: 1.7, fontSize: "0.9rem" }}>{s.desc}</p>
                 </motion.div>
               ))}
             </div>
-
-            {/* Pointer hint */}
-            <motion.div
-              initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }}
-              style={{ marginTop: 32, display: "flex", alignItems: "center", gap: 12, padding: "16px 24px", background: "rgba(197,160,40,0.08)", borderRadius: "var(--radius-md)", border: "1px dashed rgba(197,160,40,0.4)", width: "fit-content" }}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: 20, height: 20, flexShrink: 0 }}>
-                <line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" />
-              </svg>
-              <p style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--primary)", opacity: 0.7 }}>
-                The chat button is at the <strong>bottom-right corner</strong> of every page — look for the icon and tap it to start.
-              </p>
-            </motion.div>
           </motion.div>
 
-          {/* ── FAQ ── */}
+          {/* ── INTERACTIVE FAQ ACCORDION ── */}
           <motion.h2
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            style={{ fontFamily: "Unbounded", fontWeight: 800, fontSize: "clamp(1.6rem, 4vw, 3rem)", color: "var(--primary)", marginBottom: 32, letterSpacing: "-0.03em" }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            style={{ fontFamily: "var(--display-font)", fontWeight: 700, fontSize: "clamp(2rem, 4.5vw, 3.3rem)", color: "var(--primary)", marginBottom: 24, letterSpacing: "-0.02em" }}
           >
             Common Questions
           </motion.h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16, marginBottom: 80 }}>
-            {faqs.map((faq, i) => (
-              <motion.div
-                key={i}
-                custom={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
-                style={{
-                  background: "white",
-                  border: "1px solid rgba(0,77,64,0.07)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "28px 32px",
-                  boxShadow: "var(--shadow-sm)",
-                }}
-              >
-                <p style={{ fontFamily: "Unbounded", fontWeight: 800, fontSize: "1rem", color: "var(--primary)", marginBottom: 10, display: "flex", gap: 12 }}>
-                  <span style={{ color: "var(--secondary)" }}>Q.</span> {faq.q}
-                </p>
-                <p style={{ opacity: 0.6, lineHeight: 1.8, fontSize: "0.95rem", paddingLeft: 24 }}>
-                  {faq.a}
-                </p>
-              </motion.div>
-            ))}
+          <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 72 }}>
+            {faqs.map((faq, i) => {
+              const isExpanded = openFaq === i;
+              return (
+                <div
+                  key={i}
+                  style={{
+                    background: "white",
+                    border: isExpanded ? "1.5px solid rgba(197,160,40,0.45)" : "1px solid rgba(0,77,64,0.08)",
+                    borderRadius: "var(--radius-lg)",
+                    boxShadow: "var(--shadow-sm)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isExpanded ? null : i)}
+                    aria-expanded={isExpanded}
+                    style={{
+                      width: "100%",
+                      textAlign: "left",
+                      background: "transparent",
+                      border: "none",
+                      padding: "22px 28px",
+                      cursor: "pointer",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 16,
+                    }}
+                  >
+                    <span style={{ fontFamily: "var(--sans-font)", fontWeight: 700, fontSize: "1rem", color: "var(--primary)", display: "flex", gap: 12 }}>
+                      <span style={{ color: "var(--secondary)" }}>Q.</span>
+                      {faq.q}
+                    </span>
+                    <span style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--secondary)", flexShrink: 0 }}>
+                      {isExpanded ? "−" : "+"}
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        style={{ overflow: "hidden" }}
+                      >
+                        <p style={{ opacity: 0.72, lineHeight: 1.75, fontSize: "0.94rem", padding: "0 28px 22px 54px" }}>
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
           </div>
 
           {/* ── STILL NEED HELP ── */}
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            style={{ fontFamily: "Unbounded", fontWeight: 800, fontSize: "clamp(1.6rem, 4vw, 3rem)", color: "var(--primary)", marginBottom: 8, letterSpacing: "-0.03em" }}
-          >
+          <h2 style={{ fontFamily: "var(--display-font)", fontWeight: 700, fontSize: "clamp(2rem, 4.5vw, 3.3rem)", color: "var(--primary)", marginBottom: 8, letterSpacing: "-0.02em" }}>
             Still Need Help?
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-            style={{ opacity: 0.5, marginBottom: 32, fontSize: "0.95rem" }}
-          >
+          </h2>
+          <p style={{ opacity: 0.6, marginBottom: 28, fontSize: "0.95rem" }}>
             Reach us directly — we&apos;re happy to help.
-          </motion.p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
             {contacts.map((c, i) => (
               <motion.a
                 key={i}
                 href={c.href}
                 target={c.href.startsWith("http") ? "_blank" : undefined}
-                rel="noopener noreferrer"
-                custom={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
+                rel={c.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 whileHover={{ y: -4, boxShadow: "var(--shadow-md)" }}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 20,
-                  padding: "24px 32px",
+                  gap: 18,
+                  padding: "22px 26px",
                   background: c.primary ? "var(--primary)" : "white",
                   borderRadius: "var(--radius-lg)",
                   border: c.primary ? "none" : "1px solid rgba(0,77,64,0.08)",
@@ -278,33 +334,37 @@ export default function HelpPage() {
                   textDecoration: "none",
                   color: c.primary ? "white" : "var(--foreground)",
                   transition: "box-shadow 0.3s, transform 0.3s",
-                  maxWidth: 560,
                 }}
               >
-                <div style={{
-                  width: 48, height: 48, borderRadius: 12,
-                  background: c.primary ? "rgba(255,255,255,0.12)" : "rgba(0,77,64,0.06)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  color: c.primary ? "white" : "var(--primary)",
-                  flexShrink: 0,
-                }}>
+                <div
+                  style={{
+                    width: 46,
+                    height: 46,
+                    borderRadius: 12,
+                    background: c.primary ? "rgba(255,255,255,0.12)" : "rgba(0,77,64,0.06)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: c.primary ? "white" : "var(--primary)",
+                    flexShrink: 0,
+                  }}
+                >
                   {c.icon}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: "0.6rem", fontWeight: 800, letterSpacing: "5px", opacity: c.primary ? 0.6 : 0.35, textTransform: "uppercase", marginBottom: 4 }}>{c.label}</p>
-                  <p style={{ fontWeight: 800, fontSize: "1rem", color: c.primary ? "white" : "var(--primary)" }}>{c.value}</p>
-                  <p style={{ fontSize: "0.75rem", opacity: 0.5, marginTop: 2 }}>{c.sub}</p>
+                  <p style={{ fontSize: "0.6rem", fontWeight: 800, letterSpacing: "4px", opacity: c.primary ? 0.72 : 0.45, textTransform: "uppercase", marginBottom: 4 }}>
+                    {c.label}
+                  </p>
+                  <p style={{ fontWeight: 800, fontSize: "0.96rem", color: c.primary ? "white" : "var(--primary)" }}>
+                    {c.value}
+                  </p>
+                  <p style={{ fontSize: "0.75rem", opacity: c.primary ? 0.75 : 0.55, marginTop: 2 }}>{c.sub}</p>
                 </div>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 18, height: 18, opacity: 0.4 }}>
-                  <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
-                </svg>
               </motion.a>
             ))}
           </div>
-
         </div>
       </section>
-
     </main>
   );
 }
