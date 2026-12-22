@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import VisitingCardFlip from "./VisitingCardFlip";
-import Magnetic from "./Magnetic";
 import { useLanguage, Language } from "./LanguageContext";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 const LANG_OPTIONS: { code: Language; label: string; aria: string }[] = [
   { code: "en", label: "EN", aria: "Switch language to English" },
@@ -24,7 +24,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const isScrolled = window.scrollY > 50;
+      const isScrolled = window.scrollY > 40;
       setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -42,62 +42,57 @@ export default function Navbar() {
     <>
       <nav className={`nav-container ${scrolled ? "scrolled" : ""}`} aria-label="Main navigation">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 16 }}>
-          <Magnetic strength={0.2}>
-            <Link
-              href="/"
-              className="nav-logo-link"
-              style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 10 }}
-              onClick={() => setMobileMenuOpen(false)}
+          <Link
+            href="/"
+            className="nav-logo-link"
+            style={{ display: "inline-flex", alignItems: "center", gap: 10 }}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <Logo size={scrolled ? 28 : 34} />
+            <span
+              style={{
+                color: "#fdfcf7",
+                fontFamily: "var(--display-font)",
+                fontWeight: 600,
+                fontStyle: "italic",
+                fontSize: "1.12rem",
+                letterSpacing: "0.02em",
+                whiteSpace: "nowrap",
+              }}
             >
-              <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-                <Logo size={scrolled ? 30 : 38} />
-              </motion.div>
-              <span
-                className="nav-brand-text"
-                style={{
-                  color: "#fff",
-                  fontFamily: "var(--display-font)",
-                  fontWeight: 700,
-                  fontSize: "1rem",
-                  letterSpacing: "1.5px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                MK GARMENTS
-              </span>
-            </Link>
-          </Magnetic>
+              Mohan Krishna
+            </span>
+          </Link>
 
           {/* Desktop links */}
-          <div className="nav-links nav-links-desktop" style={{ display: "flex", alignItems: "center", gap: "22px" }}>
-            {navLinks.map((link) => (
-              <Magnetic key={link.path} strength={0.25}>
+          <div className="nav-links nav-links-desktop">
+            {navLinks.map((link) => {
+              const active = pathname === link.path;
+              return (
                 <Link
+                  key={link.path}
                   href={link.path}
-                  className={`nav-link-item ${pathname === link.path ? "active" : ""}`}
-                  style={{ position: "relative", display: "inline-block" }}
+                  className={`nav-link-item ${active ? "active" : ""}`}
+                  style={{ padding: "6px 0", display: "inline-block" }}
                 >
-                  <motion.span whileHover={{ y: -2 }} transition={{ duration: 0.15 }}>
-                    {link.name}
-                  </motion.span>
-                  {pathname === link.path && (
-                    <motion.div
+                  {link.name}
+                  {active && (
+                    <motion.span
                       layoutId="nav-underline"
-                      className="nav-underline-indicator"
+                      transition={SPRING_SNAPPY}
                       style={{
                         position: "absolute",
-                        bottom: "-8px",
+                        bottom: 0,
                         left: 0,
                         right: 0,
-                        height: "2px",
-                        background: "var(--secondary)",
-                        boxShadow: "0 0 8px var(--secondary)",
+                        height: 1.5,
+                        background: "var(--secondary-light)",
                       }}
                     />
                   )}
                 </Link>
-              </Magnetic>
-            ))}
+              );
+            })}
 
             {/* Language Switcher */}
             <div
@@ -107,9 +102,9 @@ export default function Navbar() {
                 display: "inline-flex",
                 alignItems: "center",
                 background: "rgba(255,255,255,0.08)",
-                borderRadius: "100px",
-                padding: "3px",
-                border: "1px solid rgba(197, 160, 40, 0.28)",
+                borderRadius: 100,
+                padding: 3,
+                border: "1px solid rgba(184, 146, 46, 0.25)",
               }}
             >
               {LANG_OPTIONS.map((opt) => {
@@ -122,14 +117,15 @@ export default function Navbar() {
                     aria-label={opt.aria}
                     aria-pressed={active}
                     style={{
+                      position: "relative",
                       border: "none",
-                      borderRadius: "100px",
+                      borderRadius: 100,
                       padding: "4px 9px",
                       fontSize: "0.62rem",
-                      fontWeight: 800,
+                      fontWeight: 700,
                       cursor: "pointer",
-                      background: active ? "var(--secondary)" : "transparent",
-                      color: active ? "#002d25" : "rgba(255,255,255,0.75)",
+                      background: active ? "var(--secondary-light)" : "transparent",
+                      color: active ? "#001f19" : "rgba(253,252,247,0.78)",
                       transition: "all 0.2s ease",
                     }}
                   >
@@ -139,18 +135,14 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* Visiting Card trigger */}
-            <Magnetic strength={0.3}>
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="nav-link-item nav-card-btn"
-                onClick={() => setCardOpen(true)}
-                aria-label="View Visiting Card"
-              >
-                {t("nav_card")}
-              </motion.button>
-            </Magnetic>
+            <button
+              type="button"
+              className="nav-link-item nav-card-btn"
+              onClick={() => setCardOpen(true)}
+              aria-label="View Visiting Card"
+            >
+              {t("nav_card")}
+            </button>
           </div>
 
           {/* Mobile controls */}
@@ -162,9 +154,9 @@ export default function Navbar() {
                 display: "inline-flex",
                 alignItems: "center",
                 background: "rgba(255,255,255,0.08)",
-                borderRadius: "100px",
-                padding: "2px",
-                border: "1px solid rgba(197, 160, 40, 0.28)",
+                borderRadius: 100,
+                padding: 2,
+                border: "1px solid rgba(184, 146, 46, 0.25)",
               }}
             >
               {LANG_OPTIONS.map((opt) => {
@@ -178,13 +170,13 @@ export default function Navbar() {
                     aria-pressed={active}
                     style={{
                       border: "none",
-                      borderRadius: "100px",
+                      borderRadius: 100,
                       padding: "4px 7px",
                       fontSize: "0.6rem",
-                      fontWeight: 800,
+                      fontWeight: 700,
                       cursor: "pointer",
-                      background: active ? "var(--secondary)" : "transparent",
-                      color: active ? "#002d25" : "rgba(255,255,255,0.78)",
+                      background: active ? "var(--secondary-light)" : "transparent",
+                      color: active ? "#001f19" : "rgba(253,252,247,0.78)",
                     }}
                   >
                     {opt.label}
@@ -201,9 +193,9 @@ export default function Navbar() {
                 width: 38,
                 height: 38,
                 borderRadius: "50%",
-                border: "1px solid rgba(197, 160, 40, 0.4)",
+                border: "1px solid rgba(184, 146, 46, 0.4)",
                 background: "rgba(255,255,255,0.08)",
-                color: "#fff",
+                color: "#fdfcf7",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -211,12 +203,12 @@ export default function Navbar() {
               }}
             >
               {mobileMenuOpen ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ width: 18, height: 18 }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 17, height: 17 }}>
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ width: 18, height: 18 }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 17, height: 17 }}>
                   <line x1="4" y1="7" x2="20" y2="7" />
                   <line x1="4" y1="12" x2="20" y2="12" />
                   <line x1="4" y1="17" x2="20" y2="17" />
@@ -233,26 +225,25 @@ export default function Navbar() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25 }}
-              className="nav-mobile-drawer"
+              transition={{ duration: 0.24 }}
               style={{
                 width: "100%",
                 overflow: "hidden",
                 display: "flex",
                 flexDirection: "column",
-                gap: 10,
-                paddingTop: 14,
-                borderTop: "1px solid rgba(197, 160, 40, 0.2)",
+                gap: 8,
+                paddingTop: 12,
+                borderTop: "1px solid rgba(184, 146, 46, 0.2)",
               }}
             >
-              {navLinks.map((link) => (
+              {[...navLinks, { name: "AI HELP", path: "/ai-assistant" }].map((link) => (
                 <Link
                   key={link.path}
                   href={link.path}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`nav-link-item ${pathname === link.path ? "active" : ""}`}
                   style={{
-                    padding: "8px 4px",
+                    padding: "9px 6px",
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
@@ -262,20 +253,6 @@ export default function Navbar() {
                   <span style={{ opacity: 0.45 }}>→</span>
                 </Link>
               ))}
-              <Link
-                href="/ai-assistant"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`nav-link-item ${pathname === "/ai-assistant" ? "active" : ""}`}
-                style={{
-                  padding: "8px 4px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <span>AI HELP</span>
-                <span style={{ opacity: 0.45 }}>→</span>
-              </Link>
               <button
                 type="button"
                 className="nav-link-item nav-card-btn"
@@ -292,7 +269,6 @@ export default function Navbar() {
         </AnimatePresence>
       </nav>
 
-      {/* Modal rendered outside nav */}
       <VisitingCardFlip isOpen={cardOpen} onClose={() => setCardOpen(false)} />
     </>
   );

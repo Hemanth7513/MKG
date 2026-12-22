@@ -3,18 +3,18 @@
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import React, { useState, useEffect, useRef, useCallback, Suspense } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import Magnetic from "@/components/Magnetic";
 import MarqueeStrip from "@/components/MarqueeStrip";
 import { useLanguage } from "@/components/LanguageContext";
+import { EDITORIAL_EASE, SPRING_SNAPPY, MaskedReveal, EditorialReveal } from "@/lib/motion";
 
 interface CategoryItem {
   id: string;
+  num: string;
   titleKey: string;
   title: string;
   img: string;
-  isCutout: boolean;
   tag: string;
   moq: string;
   origin: string;
@@ -25,13 +25,13 @@ interface CategoryItem {
 const categories: CategoryItem[] = [
   {
     id: "3piece",
+    num: "01",
     titleKey: "cat_3piece",
     title: "3 Piece Sets",
     img: "/images/three-piece.jpg",
-    isCutout: false,
-    tag: "BESTSELLER",
-    moq: "Set-wise bundles (4–6 pcs/set)",
-    origin: "Surat & Ahmedabad Mills",
+    tag: "Bestseller",
+    moq: "4–6 pcs / set",
+    origin: "Surat & Ahmedabad",
     desc: "Premium three-piece ethnic suit sets featuring intricate designs, dupattas, and classic fits.",
     details: [
       "Premium Cotton, Rayon & Silk-blend fabrics",
@@ -41,12 +41,12 @@ const categories: CategoryItem[] = [
   },
   {
     id: "lehangas",
+    num: "02",
     titleKey: "cat_lehangas",
     title: "Lehangas",
     img: "/images/lehanga.png",
-    isCutout: true,
-    tag: "BRIDAL & FESTIVE",
-    moq: "Wholesale box / catalog bundles",
+    tag: "Bridal & Festive",
+    moq: "Catalogue bundles",
     origin: "Surat Designer Looms",
     desc: "Bespoke designer lehangas featuring rich embroidery and opulent traditional patterns.",
     details: [
@@ -57,12 +57,12 @@ const categories: CategoryItem[] = [
   },
   {
     id: "nightwear",
+    num: "03",
     titleKey: "cat_nightwear",
     title: "Nightwear",
     img: "/images/nightwear.png",
-    isCutout: true,
-    tag: "COMFORT WEAR",
-    moq: "Assorted size & print bundles",
+    tag: "Comfort Wear",
+    moq: "Assorted bundles",
     origin: "Ahmedabad Cotton Mills",
     desc: "Elite comfort cotton nightwear, nightgowns, and loungewear sets in fresh modern prints.",
     details: [
@@ -73,12 +73,12 @@ const categories: CategoryItem[] = [
   },
   {
     id: "leggings",
+    num: "04",
     titleKey: "cat_leggings",
     title: "Leggings",
     img: "/images/leggings-v2.png",
-    isCutout: true,
-    tag: "50+ SHADES",
-    moq: "Color-pack & size-wise wholesale",
+    tag: "50+ Shades",
+    moq: "Color-pack wholesale",
     origin: "Direct Mill Supply",
     desc: "Ultra-stretch premium leggings crafted from cotton-lycra blend available in over 50 shades.",
     details: [
@@ -89,12 +89,12 @@ const categories: CategoryItem[] = [
   },
   {
     id: "fancy",
+    num: "05",
     titleKey: "cat_fancy",
     title: "Fancy Wear",
     img: "/images/fancy.png",
-    isCutout: true,
-    tag: "TRENDING FUSION",
-    moq: "Catalog set bundles",
+    tag: "Fusion Edit",
+    moq: "Catalogue bundles",
     origin: "Surat Fashion Houses",
     desc: "Chic fancy ethnic wear, modern crop-top skirts, and contemporary silhouette wear.",
     details: [
@@ -105,11 +105,11 @@ const categories: CategoryItem[] = [
   },
   {
     id: "coord",
+    num: "06",
     titleKey: "cat_coord",
     title: "Co-ord Sets",
     img: "/images/coord-set.png",
-    isCutout: true,
-    tag: "NEW ARRIVALS",
+    tag: "New Arrival",
     moq: "Full size-set bundles",
     origin: "Ahmedabad & Surat",
     desc: "Matching ethnic top and pant sets presenting an effortless, sleek statement look.",
@@ -137,13 +137,12 @@ function CollectionsContent() {
 
   const [active, setActive] = useState(initialIndex);
   const [perspective, setPerspective] = useState(1200);
-  const [viewMode, setViewMode] = useState<"3d" | "grid">("3d");
+  const [viewMode, setViewMode] = useState<"grid" | "3d">("grid");
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [shopName, setShopName] = useState("");
   const [city, setCity] = useState("");
   const [copiedQuote, setCopiedQuote] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -211,244 +210,226 @@ function CollectionsContent() {
   const isActiveInQuote = quoteItems.some((item) => item.id === activeCategory.id);
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: "120px", paddingTop: "130px" }}>
-      {/* ── HEADER & VIEW TOGGLE ── */}
-      <section style={{ padding: "32px 0 40px", overflow: "hidden", position: "relative" }}>
-        <div className="section-container" style={{ textAlign: "center", marginBottom: "36px" }}>
-          <span
+    <main style={{ minHeight: "100vh", paddingTop: "clamp(112px, 14vh, 144px)", paddingBottom: 96 }}>
+      {/* ── HEADER & SEGMENTED VIEW TOGGLE ── */}
+      <section style={{ paddingBottom: "clamp(32px, 4vw, 52px)" }}>
+        <div className="section-container">
+          <div
             style={{
-              color: "var(--secondary)",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              letterSpacing: "4px",
-              textTransform: "uppercase",
-              display: "block",
-              marginBottom: "10px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              flexWrap: "wrap",
+              gap: 24,
             }}
           >
-            The Showcase
-          </span>
-          <h1
-            style={{
-              fontFamily: "var(--display-font)",
-              fontWeight: 700,
-              fontSize: "clamp(2.6rem, 5.5vw, 4.4rem)",
-              color: "var(--text)",
-              textTransform: "uppercase",
-              letterSpacing: "-0.02em",
-              lineHeight: 0.95,
-              margin: 0,
-            }}
-          >
-            {t("cat_title")}
-          </h1>
-          <p style={{ marginTop: 12, opacity: 0.6, fontSize: "0.92rem", maxWidth: 560, marginInline: "auto" }}>
-            {t("weekly_update")} Add categories to your wholesale quote list to request prices on WhatsApp in one tap.
-          </p>
+            <div>
+              <span className="eyebrow" style={{ marginBottom: 10 }}>
+                Wholesale Lookbook
+              </span>
+              <h1 className="h1-hero" style={{ fontSize: "clamp(2.8rem, 6vw, 5.2rem)" }}>
+                <MaskedReveal immediate>
+                  {t("cat_title")}
+                </MaskedReveal>
+              </h1>
+              <p style={{ marginTop: 12, color: "var(--muted)", fontSize: "var(--p-size)", maxWidth: 520 }}>
+                {t("weekly_update")} Select categories to compile a single WhatsApp wholesale quote.
+              </p>
+            </div>
 
-          {/* View Toggle Mode */}
-          <div style={{ display: "flex", justifyContent: "center", gap: 14, marginTop: "24px", flexWrap: "wrap" }}>
-            <button
-              type="button"
-              onClick={() => setViewMode("3d")}
-              className="btn-primary"
-              aria-pressed={viewMode === "3d"}
-              style={{
-                padding: "10px 24px",
-                fontSize: "0.68rem",
-                borderRadius: "30px",
-                background: viewMode === "3d" ? "var(--primary)" : "transparent",
-                color: viewMode === "3d" ? "#fff" : "var(--primary)",
-                border: "1.5px solid var(--primary)",
-                cursor: "pointer",
-                fontWeight: 800,
-                letterSpacing: "2px",
-                transition: "all 0.3s ease",
-              }}
-            >
-              3D SHOWCASE
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("grid")}
-              className="btn-primary"
-              aria-pressed={viewMode === "grid"}
-              style={{
-                padding: "10px 24px",
-                fontSize: "0.68rem",
-                borderRadius: "30px",
-                background: viewMode === "grid" ? "var(--primary)" : "transparent",
-                color: viewMode === "grid" ? "#fff" : "var(--primary)",
-                border: "1.5px solid var(--primary)",
-                cursor: "pointer",
-                fontWeight: 800,
-                letterSpacing: "2px",
-                transition: "all 0.3s ease",
-              }}
-            >
-              CATALOGUE GRID
-            </button>
-          </div>
-        </div>
-
-        {viewMode === "grid" ? (
-          <div className="section-container">
+            {/* layoutId Segmented Control */}
             <div
+              role="group"
+              aria-label="View mode"
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-                gap: "28px",
-                marginTop: "28px",
+                display: "inline-flex",
+                padding: 4,
+                borderRadius: 100,
+                background: "var(--surface)",
+                border: "1px solid var(--border)",
+                boxShadow: "var(--shadow-sm)",
               }}
             >
-              {categories.map((cat) => {
-                const inQuote = quoteItems.some((q) => q.id === cat.id);
+              {(["grid", "3d"] as const).map((mode) => {
+                const isSelected = viewMode === mode;
                 return (
-                  <motion.div
-                    key={cat.id}
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.45 }}
-                    whileHover={{ y: -8, boxShadow: "0 20px 40px rgba(0,77,64,0.14)" }}
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setViewMode(mode)}
                     style={{
-                      background: "#ffffff",
-                      borderRadius: "var(--radius-lg)",
-                      border: inQuote ? "1.5px solid var(--secondary)" : "1.5px solid rgba(0, 77, 64, 0.08)",
-                      overflow: "hidden",
-                      display: "flex",
-                      flexDirection: "column",
                       position: "relative",
-                      transition: "border-color 0.3s ease",
+                      border: "none",
+                      background: "transparent",
+                      padding: "10px 20px",
+                      borderRadius: 100,
+                      cursor: "pointer",
+                      fontSize: "0.68rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.14em",
+                      textTransform: "uppercase",
+                      color: isSelected ? "#fdfcf7" : "var(--primary)",
+                      zIndex: 1,
                     }}
                   >
-                    <div
-                      style={{
-                        height: "280px",
-                        width: "100%",
-                        position: "relative",
-                        background: "linear-gradient(135deg, #fdf8f0 0%, #f9f4eb 100%)",
-                        overflow: "hidden",
-                      }}
-                    >
-                      <Image
-                        src={cat.img}
-                        alt={t(cat.titleKey)}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 380px"
-                        style={{
-                          objectFit: cat.isCutout ? "contain" : "cover",
-                          padding: cat.isCutout ? "16px" : "0px",
-                        }}
-                      />
-                      <span
+                    {isSelected && (
+                      <motion.span
+                        layoutId="collections-view-pill"
+                        transition={SPRING_SNAPPY}
                         style={{
                           position: "absolute",
-                          top: "16px",
-                          left: "16px",
-                          background: "var(--secondary)",
-                          color: "#002d25",
-                          fontSize: "0.6rem",
-                          fontWeight: 900,
-                          padding: "4px 10px",
-                          borderRadius: "20px",
-                          letterSpacing: "1px",
-                          boxShadow: "0 4px 12px rgba(197,160,40,0.25)",
+                          inset: 0,
+                          borderRadius: 100,
+                          background: "var(--primary)",
+                          zIndex: -1,
                         }}
-                      >
-                        {cat.tag}
-                      </span>
-                    </div>
-
-                    <div style={{ padding: "26px", display: "flex", flexDirection: "column", flexGrow: 1 }}>
-                      <h2
-                        style={{
-                          fontFamily: "var(--display-font)",
-                          fontSize: "1.9rem",
-                          fontWeight: 700,
-                          color: "var(--primary)",
-                          marginBottom: "6px",
-                          letterSpacing: "0.01em",
-                          lineHeight: 1.15,
-                        }}
-                      >
-                        {t(cat.titleKey)}
-                      </h2>
-                      <p style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--secondary)", letterSpacing: "1px", marginBottom: 10 }}>
-                        {cat.moq} • {cat.origin}
-                      </p>
-                      <p style={{ opacity: 0.68, fontSize: "0.88rem", lineHeight: 1.6, marginBottom: "18px", flexGrow: 1 }}>
-                        {cat.desc}
-                      </p>
-
-                      <ul style={{ listStyle: "none", padding: 0, margin: "0 0 22px 0", display: "flex", flexDirection: "column", gap: "8px" }}>
-                        {cat.details.map((detail, dIdx) => (
-                          <li key={dIdx} style={{ fontSize: "0.8rem", display: "flex", alignItems: "center", gap: "8px", opacity: 0.85 }}>
-                            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--secondary)", display: "inline-block", flexShrink: 0 }} />
-                            {detail}
-                          </li>
-                        ))}
-                      </ul>
-
-                      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                        <button
-                          type="button"
-                          onClick={() => toggleQuoteItem(cat)}
-                          style={{
-                            width: "100%",
-                            padding: "11px 18px",
-                            borderRadius: "100px",
-                            border: "1.5px solid var(--primary)",
-                            background: inQuote ? "var(--primary)" : "transparent",
-                            color: inQuote ? "#fff" : "var(--primary)",
-                            fontSize: "0.68rem",
-                            fontWeight: 800,
-                            letterSpacing: "1.5px",
-                            cursor: "pointer",
-                            transition: "all 0.25s ease",
-                          }}
-                        >
-                          {inQuote ? "✓ ADDED TO WHOLESALE QUOTE" : "+ ADD TO WHOLESALE QUOTE"}
-                        </button>
-
-                        <Magnetic strength={0.2}>
-                          <a
-                            href={`https://wa.me/919347982187?text=Hi%20MK%20Garments%2C%20I'm%20interested%20in%20wholesale%20details%20for%20${encodeURIComponent(cat.title)}.`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-primary btn-gold"
-                            style={{
-                              width: "100%",
-                              padding: "13px 20px",
-                              fontSize: "0.7rem",
-                              borderRadius: "100px",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              gap: "8px",
-                              textDecoration: "none",
-                              fontWeight: 800,
-                              letterSpacing: "1px",
-                            }}
-                          >
-                            INQUIRE VIA WHATSAPP
-                          </a>
-                        </Magnetic>
-                      </div>
-                    </div>
-                  </motion.div>
+                      />
+                    )}
+                    {mode === "grid" ? "Catalogue Grid" : "3D Showcase"}
+                  </button>
                 );
               })}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── VIEW CONTENT ── */}
+      <AnimatePresence mode="wait">
+        {viewMode === "grid" ? (
+          <motion.section
+            key="grid-view"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+          >
+            <div className="section-container">
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+                  gap: 24,
+                }}
+              >
+                {categories.map((cat, idx) => {
+                  const inQuote = quoteItems.some((q) => q.id === cat.id);
+                  return (
+                    <EditorialReveal key={cat.id} delay={idx * 0.04}>
+                      <article
+                        className="lookbook-card"
+                        style={{
+                          height: "100%",
+                          borderColor: inQuote ? "var(--secondary)" : undefined,
+                        }}
+                      >
+                        <div className="lookbook-media">
+                          <Image
+                            src={cat.img}
+                            alt={t(cat.titleKey)}
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            className="lookbook-img"
+                          />
+                          <span
+                            style={{
+                              position: "absolute",
+                              top: 14,
+                              left: 14,
+                              padding: "5px 11px",
+                              borderRadius: 100,
+                              background: "rgba(255,255,255,0.92)",
+                              color: "var(--primary)",
+                              fontSize: "0.62rem",
+                              fontWeight: 700,
+                              letterSpacing: "0.12em",
+                              textTransform: "uppercase",
+                            }}
+                          >
+                            {cat.tag}
+                          </span>
+                          <span
+                            className="index-num"
+                            style={{
+                              position: "absolute",
+                              top: 16,
+                              right: 14,
+                              background: "rgba(0, 31, 25, 0.72)",
+                              color: "#fdfcf7",
+                              padding: "3px 8px",
+                              borderRadius: 100,
+                              fontSize: "0.6rem",
+                            }}
+                          >
+                            {cat.num}
+                          </span>
+                        </div>
+
+                        <div style={{ padding: "22px", display: "flex", flexDirection: "column", flexGrow: 1, gap: 12 }}>
+                          <div>
+                            <h2 className="h3-card" style={{ fontSize: "1.65rem", marginBottom: 4 }}>
+                              {t(cat.titleKey)}
+                            </h2>
+                            <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--secondary)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                              {cat.moq} • {cat.origin}
+                            </p>
+                          </div>
+
+                          <p style={{ fontSize: "0.88rem", color: "var(--muted)", lineHeight: 1.6, flexGrow: 1 }}>
+                            {cat.desc}
+                          </p>
+
+                          <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 6, paddingTop: 4, borderTop: "1px solid var(--border)" }}>
+                            {cat.details.map((detail, dIdx) => (
+                              <li key={dIdx} style={{ fontSize: "0.8rem", display: "flex", alignItems: "center", gap: 8, color: "var(--foreground)", opacity: 0.84 }}>
+                                <span style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--secondary)", flexShrink: 0 }} />
+                                {detail}
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 4 }}>
+                            <button
+                              type="button"
+                              onClick={() => toggleQuoteItem(cat)}
+                              className={inQuote ? "btn-primary btn-gold" : "btn-primary btn-ghost"}
+                              style={{ padding: "11px 12px", fontSize: "0.64rem" }}
+                            >
+                              {inQuote ? "Added ✓" : "+ Quote"}
+                            </button>
+                            <a
+                              href={`https://wa.me/919347982187?text=Hi%20MK%20Garments%2C%20I'm%20interested%20in%20wholesale%20details%20for%20${encodeURIComponent(cat.title)}.`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-primary btn-gold"
+                              style={{ padding: "11px 12px", fontSize: "0.64rem" }}
+                            >
+                              WhatsApp
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    </EditorialReveal>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.section>
         ) : (
-          <>
+          <motion.section
+            key="3d-view"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+            style={{ overflow: "hidden" }}
+          >
             <div
-              ref={containerRef}
               style={{
                 position: "relative",
                 width: "100%",
-                height: "480px",
+                height: "460px",
                 perspective: `${perspective}px`,
                 display: "flex",
                 alignItems: "center",
@@ -458,8 +439,8 @@ function CollectionsContent() {
               <div
                 style={{
                   position: "relative",
-                  width: "270px",
-                  height: "410px",
+                  width: "280px",
+                  height: "374px",
                   transformStyle: "preserve-3d",
                 }}
               >
@@ -472,160 +453,67 @@ function CollectionsContent() {
                   const isCenter = offset === 0;
                   const isVisible = Math.abs(offset) <= 2;
 
-                  const rotateY = offset * 36;
-                  const translateZ = isCenter ? 50 : -120;
-                  const translateX = offset * 240;
-                  const scale = isCenter ? 1 : 0.82;
-                  const opacity = isCenter ? 1 : isVisible ? 0.65 : 0;
-                  const pointerEvents = isVisible ? "auto" : "none";
-
                   return (
                     <motion.div
                       key={cat.id}
                       onClick={() => i !== active && setActive(i)}
-                      style={{
-                        position: "absolute",
-                        width: "100%",
-                        height: "100%",
-                        top: 0,
-                        left: 0,
-                        cursor: isCenter ? "grab" : "pointer",
-                        pointerEvents,
-                      }}
                       drag={isCenter ? "x" : false}
                       dragConstraints={{ left: 0, right: 0 }}
-                      dragElastic={0.2}
+                      dragElastic={0.18}
                       onDragEnd={(_, info) => {
                         if (info.offset.x < -50) nextSlide();
                         else if (info.offset.x > 50) prevSlide();
                       }}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        cursor: isCenter ? "grab" : "pointer",
+                        pointerEvents: isVisible ? "auto" : "none",
+                      }}
                       animate={{
-                        x: translateX,
-                        z: translateZ,
-                        rotateY,
-                        scale,
-                        opacity,
+                        x: offset * 240,
+                        z: isCenter ? 50 : -110,
+                        rotateY: offset * 34,
+                        scale: isCenter ? 1 : 0.84,
+                        opacity: isCenter ? 1 : isVisible ? 0.6 : 0,
                       }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 140,
-                        damping: 18,
-                      }}
+                      transition={SPRING_SNAPPY}
                     >
                       <div
                         style={{
+                          position: "relative",
                           width: "100%",
                           height: "100%",
-                          background: "transparent",
-                          border: "none",
-                          overflow: "visible",
-                          position: "relative",
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "flex-end",
-                          alignItems: "center",
+                          borderRadius: 20,
+                          overflow: "hidden",
+                          border: isCenter ? "1.5px solid var(--border-gold)" : "1px solid var(--border)",
+                          boxShadow: isCenter ? "var(--shadow-lg)" : "var(--shadow-sm)",
+                          background: "var(--surface-subtle)",
                         }}
                       >
-                        {/* Shadow pedestal */}
-                        <div
-                          style={{
-                            position: "absolute",
-                            bottom: "56px",
-                            left: "15%",
-                            right: "15%",
-                            height: "12px",
-                            background: "rgba(197, 160, 40, 0.28)",
-                            filter: "blur(6px)",
-                            borderRadius: "50%",
-                            zIndex: 1,
-                            opacity: isCenter ? 1 : 0.4,
-                            transition: "opacity 0.3s",
-                          }}
+                        <Image
+                          src={cat.img}
+                          alt={t(cat.titleKey)}
+                          fill
+                          sizes="280px"
+                          style={{ objectFit: "cover", objectPosition: "top center" }}
                         />
-
-                        {/* Image Wrapper */}
                         <div
                           style={{
                             position: "absolute",
-                            top: "0px",
-                            left: "0px",
-                            right: "0px",
-                            bottom: "68px",
-                            zIndex: 2,
+                            insetInline: 0,
+                            bottom: 0,
+                            padding: "24px 18px 16px",
+                            background: "linear-gradient(to top, rgba(0, 26, 21, 0.85), transparent)",
+                            color: "#fdfcf7",
                           }}
                         >
-                          <motion.div
-                            style={{ width: "100%", height: "100%", position: "relative" }}
-                            animate={{ y: isCenter ? [0, -10, 0] : 0 }}
-                            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                          >
-                            {cat.isCutout ? (
-                              <Image
-                                src={cat.img}
-                                alt={t(cat.titleKey)}
-                                fill
-                                sizes="280px"
-                                style={{
-                                  objectFit: "contain",
-                                  filter: isCenter
-                                    ? "drop-shadow(0 20px 25px rgba(0,0,0,0.18))"
-                                    : "drop-shadow(0 8px 10px rgba(0,0,0,0.12))",
-                                  transition: "filter 0.3s",
-                                }}
-                              />
-                            ) : (
-                              <div
-                                style={{
-                                  width: "100%",
-                                  height: "100%",
-                                  borderRadius: "24px",
-                                  overflow: "hidden",
-                                  border: "2px solid rgba(197, 160, 40, 0.45)",
-                                  boxShadow: isCenter
-                                    ? "0 20px 35px rgba(0,77,64,0.22)"
-                                    : "0 8px 14px rgba(0,0,0,0.12)",
-                                  position: "relative",
-                                }}
-                              >
-                                <Image
-                                  src={cat.img}
-                                  alt={t(cat.titleKey)}
-                                  fill
-                                  sizes="280px"
-                                  style={{ objectFit: "cover" }}
-                                />
-                              </div>
-                            )}
-                          </motion.div>
-                        </div>
-
-                        {/* Label */}
-                        <div style={{ position: "relative", zIndex: 3, textAlign: "center", opacity: isCenter ? 1 : 0.4, transition: "opacity 0.3s" }}>
-                          <span
-                            style={{
-                              fontSize: "0.55rem",
-                              fontWeight: 800,
-                              letterSpacing: "3px",
-                              color: "var(--gold)",
-                              textTransform: "uppercase",
-                              display: "block",
-                              marginBottom: "2px",
-                            }}
-                          >
-                            {cat.tag}
-                          </span>
-                          <h2
-                            style={{
-                              fontFamily: "var(--display-font)",
-                              fontSize: "1.85rem",
-                              fontWeight: 700,
-                              color: "var(--text)",
-                              margin: 0,
-                              lineHeight: 1.15,
-                            }}
-                          >
+                          <p style={{ fontSize: "0.58rem", fontWeight: 700, letterSpacing: "0.18em", color: "var(--secondary-light)", textTransform: "uppercase" }}>
+                            {cat.num} • {cat.tag}
+                          </p>
+                          <p style={{ fontFamily: "var(--display-font)", fontSize: "1.5rem", fontWeight: 600 }}>
                             {t(cat.titleKey)}
-                          </h2>
+                          </p>
                         </div>
                       </div>
                     </motion.div>
@@ -634,32 +522,18 @@ function CollectionsContent() {
               </div>
             </div>
 
-            {/* ── CONTROLS ── */}
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 28, marginTop: "8px" }}>
+            {/* Carousel Controls */}
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 24, marginTop: 12 }}>
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous category"
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: "50%",
-                  border: "1px solid var(--border)",
-                  background: "var(--surface)",
-                  color: "var(--text)",
-                  fontSize: "1.15rem",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxShadow: "var(--shadow-sm)",
-                  transition: "transform 0.2s, background-color 0.2s",
-                }}
+                className="btn-primary btn-ghost"
+                style={{ width: 44, height: 44, padding: 0, borderRadius: "50%" }}
               >
                 ←
               </button>
-
-              <div style={{ display: "flex", gap: 10 }} role="tablist" aria-label="Category slides">
+              <div style={{ display: "flex", gap: 8 }} role="tablist" aria-label="Category slides">
                 {categories.map((cat, i) => (
                   <button
                     key={cat.id}
@@ -671,57 +545,40 @@ function CollectionsContent() {
                     style={{
                       width: i === active ? 28 : 8,
                       height: 8,
-                      borderRadius: "4px",
-                      background: i === active ? "var(--gold)" : "rgba(197, 160, 40, 0.28)",
+                      borderRadius: 4,
+                      background: i === active ? "var(--primary)" : "rgba(11, 40, 35, 0.18)",
                       border: "none",
                       cursor: "pointer",
-                      transition: "all 0.3s ease",
+                      transition: "all 0.25s ease",
                       padding: 0,
                     }}
                   />
                 ))}
               </div>
-
               <button
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next category"
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: "50%",
-                  border: "1px solid var(--border)",
-                  background: "var(--surface)",
-                  color: "var(--text)",
-                  fontSize: "1.15rem",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxShadow: "var(--shadow-sm)",
-                  transition: "transform 0.2s, background-color 0.2s",
-                }}
+                className="btn-primary btn-ghost"
+                style={{ width: 44, height: 44, padding: 0, borderRadius: "50%" }}
               >
                 →
               </button>
             </div>
 
-            {/* ── ACTIVE CATEGORY DETAIL PANEL ── */}
-            <div className="section-container" style={{ marginTop: 36 }}>
+            {/* Active Category Detail Card */}
+            <div className="section-container" style={{ marginTop: 32 }}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeCategory.id}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.25 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+                  className="surface-card"
                   style={{
                     maxWidth: 880,
                     margin: "0 auto",
-                    background: "#ffffff",
-                    borderRadius: "var(--radius-lg)",
-                    border: "1.5px solid rgba(0, 77, 64, 0.1)",
-                    boxShadow: "var(--shadow-md)",
                     padding: "clamp(24px, 4vw, 36px)",
                     display: "grid",
                     gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
@@ -730,153 +587,107 @@ function CollectionsContent() {
                   }}
                 >
                   <div>
-                    <span style={{ fontSize: "0.62rem", fontWeight: 800, letterSpacing: "3px", color: "var(--secondary)", textTransform: "uppercase" }}>
-                      {activeCategory.tag} • {activeCategory.origin}
+                    <span className="eyebrow" style={{ marginBottom: 8 }}>
+                      {activeCategory.num} • {activeCategory.tag}
                     </span>
-                    <h3 style={{ fontFamily: "var(--display-font)", fontWeight: 700, fontSize: "1.95rem", color: "var(--primary)", margin: "6px 0 8px", lineHeight: 1.1 }}>
+                    <h2 className="h3-card" style={{ fontSize: "2rem", marginBottom: 8 }}>
                       {t(activeCategory.titleKey)}
-                    </h3>
-                    <p style={{ opacity: 0.72, fontSize: "0.9rem", lineHeight: 1.65, marginBottom: 14 }}>
+                    </h2>
+                    <p style={{ color: "var(--muted)", fontSize: "0.9rem", lineHeight: 1.65, marginBottom: 12 }}>
                       {activeCategory.desc}
                     </p>
-                    <p style={{ fontSize: "0.76rem", fontWeight: 800, color: "var(--primary)" }}>
-                      MOQ: <span style={{ color: "var(--secondary)" }}>{activeCategory.moq}</span>
+                    <p style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--primary)" }}>
+                      {activeCategory.moq} • <span style={{ color: "var(--secondary)" }}>{activeCategory.origin}</span>
                     </p>
                   </div>
-
                   <div>
-                    <ul style={{ listStyle: "none", padding: 0, margin: "0 0 20px 0", display: "flex", flexDirection: "column", gap: 8 }}>
+                    <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
                       {activeCategory.details.map((d, idx) => (
-                        <li key={idx} style={{ fontSize: "0.84rem", display: "flex", alignItems: "center", gap: 8, opacity: 0.85 }}>
-                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--secondary)", flexShrink: 0 }} />
+                        <li key={idx} style={{ fontSize: "0.84rem", display: "flex", alignItems: "center", gap: 8, color: "var(--foreground)", opacity: 0.85 }}>
+                          <span style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--secondary)", flexShrink: 0 }} />
                           {d}
                         </li>
                       ))}
                     </ul>
-
                     <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                       <button
                         type="button"
                         onClick={() => toggleQuoteItem(activeCategory)}
-                        style={{
-                          padding: "11px 18px",
-                          borderRadius: "100px",
-                          border: "1.5px solid var(--primary)",
-                          background: isActiveInQuote ? "var(--primary)" : "transparent",
-                          color: isActiveInQuote ? "#fff" : "var(--primary)",
-                          fontSize: "0.68rem",
-                          fontWeight: 800,
-                          letterSpacing: "1.2px",
-                          cursor: "pointer",
-                          flex: "1 1 auto",
-                        }}
+                        className={isActiveInQuote ? "btn-primary btn-gold" : "btn-primary btn-ghost"}
+                        style={{ flex: "1 1 auto", padding: "12px 18px" }}
                       >
-                        {isActiveInQuote ? "✓ IN QUOTE LIST" : "+ ADD TO QUOTE"}
+                        {isActiveInQuote ? "In Quote List ✓" : "+ Add to Quote"}
                       </button>
-
                       <a
                         href={`https://wa.me/919347982187?text=Hi%20MK%20Garments%2C%20please%20share%20wholesale%20details%20for%20${encodeURIComponent(activeCategory.title)}.`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-primary btn-gold"
-                        style={{
-                          padding: "12px 20px",
-                          fontSize: "0.68rem",
-                          borderRadius: "100px",
-                          textDecoration: "none",
-                          fontWeight: 800,
-                          letterSpacing: "1.2px",
-                          flex: "1 1 auto",
-                        }}
+                        style={{ flex: "1 1 auto", padding: "12px 18px" }}
                       >
-                        WHATSAPP INQUIRY
+                        WhatsApp
                       </a>
                     </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
-          </>
+          </motion.section>
         )}
-      </section>
+      </AnimatePresence>
 
-      <MarqueeStrip items={["3 Piece Sets", "Designer Lehangas", "Pure Cotton Nightwear", "50+ Legging Shades", "Fancy Fusion", "Co-ord Sets"]} speed={36} />
+      <div style={{ marginTop: 64 }}>
+        <MarqueeStrip
+          items={["3 Piece Sets", "Designer Lehangas", "Pure Cotton Nightwear", "50+ Legging Shades", "Fancy Fusion", "Co-ord Sets"]}
+          speed={40}
+        />
+      </div>
 
-      {/* ── FOOTNOTE DISCLAIMER ── */}
-      <section style={{ padding: "28px 0 24px" }}>
+      <section style={{ padding: "24px 0 0" }}>
         <div className="section-container" style={{ textAlign: "center" }}>
-          <p
-            style={{
-              color: "var(--text)",
-              opacity: 0.45,
-              fontSize: "0.75rem",
-              fontStyle: "italic",
-              maxWidth: "560px",
-              margin: "0 auto",
-              lineHeight: 1.6,
-            }}
-          >
-            * Images are for representation purposes only. Actual prints, fabrics, and configurations may vary based on fresh 10-day catalogue arrivals.
+          <p style={{ color: "var(--muted)", fontSize: "0.75rem", fontStyle: "italic", maxWidth: 560, margin: "0 auto" }}>
+            * Images are for representation purposes only. Actual prints, fabrics, and configurations may vary with 10-day catalogue arrivals.
           </p>
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section style={{ padding: "48px 0 40px" }}>
+      {/* ── DARK CTA ── */}
+      <section className="section-band" style={{ paddingBottom: 0 }}>
         <div className="section-container">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <div
+            className="surface-dark"
             style={{
-              padding: "clamp(36px, 6vw, 72px)",
-              background: "var(--primary)",
-              border: "1.5px solid var(--secondary)",
-              borderRadius: "var(--radius-xl)",
+              padding: "clamp(32px, 5vw, 60px)",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: "32px",
-              boxShadow: "0 12px 40px rgba(0, 77, 64, 0.15)",
+              gap: 24,
             }}
           >
             <div>
-              <h2
-                style={{
-                  fontFamily: "var(--display-font)",
-                  fontWeight: 700,
-                  fontSize: "clamp(2.2rem, 4.8vw, 3.6rem)",
-                  color: "#FFFFFF",
-                  lineHeight: 1.05,
-                  marginBottom: "10px",
-                  textTransform: "uppercase",
-                }}
-              >
-                REQUEST WHOLESALE<br />CATALOGUE &amp; PRICES
+              <span className="eyebrow" style={{ color: "var(--secondary-light)", marginBottom: 8 }}>
+                Trade Rates Only
+              </span>
+              <h2 className="h2-section" style={{ color: "#fdfcf7", fontSize: "clamp(1.85rem, 4vw, 3rem)" }}>
+                Request Wholesale Catalogue &amp; Prices
               </h2>
-              <p style={{ opacity: 0.78, fontSize: "0.95rem", fontWeight: 600, color: "#FFFFFF" }}>
-                Direct manufacturer rates for retail shops &amp; boutiques.
-              </p>
             </div>
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-              <Magnetic>
-                <Link href="/contact" className="btn-primary btn-gold">
-                  SALES ENQUIRY
-                </Link>
-              </Magnetic>
-            </div>
-          </motion.div>
+            <Link href="/contact" className="btn-primary btn-light">
+              Sales Enquiry
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* ── WHOLESALE QUOTE FLOATING BAR & DRAWER ── */}
+      {/* ── WHOLESALE QUOTE BUILDER BAR ── */}
       <AnimatePresence>
         {quoteItems.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 28, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 28, scale: 0.98 }}
+            transition={SPRING_SNAPPY}
             style={{
               position: "fixed",
               bottom: 94,
@@ -884,35 +695,36 @@ function CollectionsContent() {
               transform: "translateX(-50%)",
               zIndex: 1500,
               width: "min(620px, calc(100vw - 32px))",
-              background: "#002d25",
-              color: "#fff",
-              borderRadius: "24px",
-              border: "1.5px solid rgba(197, 160, 40, 0.55)",
-              boxShadow: "0 20px 60px rgba(0, 26, 21, 0.4)",
-              padding: "14px 20px",
+              background: "#001f19",
+              color: "#fdfcf7",
+              borderRadius: 20,
+              border: "1px solid rgba(184, 146, 46, 0.45)",
+              boxShadow: "0 20px 56px rgba(0, 20, 16, 0.36)",
+              padding: "14px 18px",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
               <div>
-                <p style={{ fontSize: "0.6rem", fontWeight: 800, letterSpacing: "2px", color: "var(--secondary)" }}>
-                  WHOLESALE QUOTE BUILDER
+                <p style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.18em", color: "var(--secondary-light)", textTransform: "uppercase" }}>
+                  Wholesale Quote List
                 </p>
-                <p style={{ fontSize: "0.86rem", fontWeight: 700 }}>
+                <p className="tabular-nums" style={{ fontSize: "0.86rem", fontWeight: 600 }}>
                   {quoteItems.length} {quoteItems.length === 1 ? "category" : "categories"} selected
                 </p>
               </div>
-              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <button
                   type="button"
                   onClick={() => setQuoteOpen((v) => !v)}
                   style={{
                     padding: "8px 14px",
-                    borderRadius: "100px",
+                    borderRadius: 100,
                     border: "1px solid rgba(255,255,255,0.28)",
                     background: "transparent",
-                    color: "#fff",
+                    color: "#fdfcf7",
                     fontSize: "0.66rem",
-                    fontWeight: 800,
+                    fontWeight: 700,
+                    letterSpacing: "0.1em",
                     cursor: "pointer",
                   }}
                 >
@@ -922,123 +734,117 @@ function CollectionsContent() {
                   href={`https://wa.me/919347982187?text=${encodeURIComponent(buildQuoteMessage())}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary btn-gold"
-                  style={{
-                    padding: "10px 18px",
-                    fontSize: "0.66rem",
-                    borderRadius: "100px",
-                  }}
+                  className="btn-primary btn-light"
+                  style={{ padding: "9px 16px", fontSize: "0.66rem" }}
                 >
-                  SEND VIA WHATSAPP
+                  Send via WhatsApp
                 </a>
               </div>
             </div>
 
-            {quoteOpen && (
-              <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.12)", display: "flex", flexDirection: "column", gap: 10 }}>
-                {quoteItems.map((item) => (
-                  <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: "0.84rem" }}>
-                    <span style={{ fontWeight: 600 }}>{item.title}</span>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <AnimatePresence initial={false}>
+              {quoteOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  style={{ overflow: "hidden" }}
+                >
+                  <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.12)", display: "flex", flexDirection: "column", gap: 10 }}>
+                    {quoteItems.map((item) => (
+                      <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: "0.84rem" }}>
+                        <span style={{ fontWeight: 600 }}>{item.title}</span>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <button
+                            type="button"
+                            aria-label={`Decrease sets for ${item.title}`}
+                            onClick={() => updateSets(item.id, -1)}
+                            style={{ width: 26, height: 26, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", background: "transparent", color: "#fff", cursor: "pointer" }}
+                          >
+                            −
+                          </button>
+                          <span className="tabular-nums" style={{ minWidth: 52, textAlign: "center", fontWeight: 600 }}>
+                            {item.sets} sets
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Increase sets for ${item.title}`}
+                            onClick={() => updateSets(item.id, 1)}
+                            style={{ width: 26, height: 26, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", background: "transparent", color: "#fff", cursor: "pointer" }}
+                          >
+                            +
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${item.title}`}
+                            onClick={() => setQuoteItems((prev) => prev.filter((q) => q.id !== item.id))}
+                            style={{ background: "transparent", border: "none", color: "rgba(255,255,255,0.55)", cursor: "pointer", padding: "0 4px" }}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 4 }}>
+                      <input
+                        type="text"
+                        value={shopName}
+                        onChange={(e) => setShopName(e.target.value)}
+                        placeholder="Shop / Boutique Name"
+                        aria-label="Shop or boutique name"
+                        style={{
+                          padding: "8px 12px",
+                          borderRadius: 10,
+                          border: "1px solid rgba(255,255,255,0.2)",
+                          background: "rgba(255,255,255,0.08)",
+                          color: "#fff",
+                          fontSize: "0.78rem",
+                          outline: "none",
+                        }}
+                      />
+                      <input
+                        type="text"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="City / District"
+                        aria-label="City or district"
+                        style={{
+                          padding: "8px 12px",
+                          borderRadius: 10,
+                          border: "1px solid rgba(255,255,255,0.2)",
+                          background: "rgba(255,255,255,0.08)",
+                          color: "#fff",
+                          fontSize: "0.78rem",
+                          outline: "none",
+                        }}
+                      />
+                    </div>
+
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <button
                         type="button"
-                        aria-label={`Decrease sets for ${item.title}`}
-                        onClick={() => updateSets(item.id, -1)}
-                        style={{ width: 26, height: 26, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", background: "transparent", color: "#fff", cursor: "pointer" }}
+                        onClick={handleCopyQuote}
+                        style={{ background: "transparent", border: "none", color: "var(--secondary-light)", fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}
                       >
-                        -
+                        {copiedQuote ? "Copied Summary ✓" : "Copy Quote Summary"}
                       </button>
-                      <span style={{ minWidth: 52, textAlign: "center", fontWeight: 700 }}>{item.sets} sets</span>
                       <button
                         type="button"
-                        aria-label={`Increase sets for ${item.title}`}
-                        onClick={() => updateSets(item.id, 1)}
-                        style={{ width: 26, height: 26, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", background: "transparent", color: "#fff", cursor: "pointer" }}
+                        onClick={() => {
+                          setQuoteItems([]);
+                          setQuoteOpen(false);
+                        }}
+                        style={{ background: "transparent", border: "none", color: "rgba(255,255,255,0.55)", fontSize: "0.72rem", cursor: "pointer" }}
                       >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${item.title}`}
-                        onClick={() => setQuoteItems((prev) => prev.filter((q) => q.id !== item.id))}
-                        style={{ background: "transparent", border: "none", color: "rgba(255,255,255,0.55)", cursor: "pointer", fontSize: "0.85rem", padding: "0 4px" }}
-                      >
-                        ✕
+                        Clear all
                       </button>
                     </div>
                   </div>
-                ))}
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 4 }}>
-                  <input
-                    type="text"
-                    value={shopName}
-                    onChange={(e) => setShopName(e.target.value)}
-                    placeholder="Your Shop / Boutique Name"
-                    aria-label="Shop or boutique name"
-                    style={{
-                      padding: "8px 12px",
-                      borderRadius: "10px",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      background: "rgba(255,255,255,0.08)",
-                      color: "#fff",
-                      fontSize: "0.78rem",
-                      outline: "none",
-                    }}
-                  />
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="City / District"
-                    aria-label="City or district"
-                    style={{
-                      padding: "8px 12px",
-                      borderRadius: "10px",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      background: "rgba(255,255,255,0.08)",
-                      color: "#fff",
-                      fontSize: "0.78rem",
-                      outline: "none",
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                  <button
-                    type="button"
-                    onClick={handleCopyQuote}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      color: "var(--secondary)",
-                      fontSize: "0.72rem",
-                      fontWeight: 800,
-                      cursor: "pointer",
-                      textDecoration: "underline",
-                    }}
-                  >
-                    {copiedQuote ? "Copied Quote Summary ✓" : "Copy Quote Summary"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuoteItems([]);
-                      setQuoteOpen(false);
-                    }}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      color: "rgba(255,255,255,0.55)",
-                      fontSize: "0.72rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Clear all
-                  </button>
-                </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         )}
       </AnimatePresence>
@@ -1048,7 +854,7 @@ function CollectionsContent() {
 
 export default function CollectionsPage() {
   return (
-    <Suspense fallback={<main style={{ minHeight: "100vh", paddingTop: "140px", textAlign: "center" }}>Loading collections...</main>}>
+    <Suspense fallback={<main style={{ minHeight: "100vh", paddingTop: 140, textAlign: "center" }}>Loading collections...</main>}>
       <CollectionsContent />
     </Suspense>
   );

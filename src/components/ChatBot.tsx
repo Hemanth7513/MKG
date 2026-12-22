@@ -460,6 +460,15 @@ const CloseIcon = () => (
   </svg>
 );
 
+const MicIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: 18, height: 18 }}>
+    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+    <line x1="12" y1="19" x2="12" y2="23" />
+    <line x1="8" y1="23" x2="16" y2="23" />
+  </svg>
+);
+
 const SendIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 18, height: 18 }}>
     <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" stroke="currentColor" strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -877,11 +886,11 @@ export default function ChatBot() {
                 title="Voice Search"
               >
                 {isListening ? (
-                  <motion.span animate={{ scale: [1, 1.25, 1] }} transition={{ repeat: Infinity, duration: 1 }}>
-                    🎤
+                  <motion.span animate={{ scale: [1, 1.18, 1] }} transition={{ repeat: Infinity, duration: 1 }} style={{ display: "inline-flex" }}>
+                    <MicIcon />
                   </motion.span>
                 ) : (
-                  <span>🎙️</span>
+                  <MicIcon />
                 )}
               </button>
               <button
@@ -914,22 +923,22 @@ export default function ChatBot() {
         onClick={toggleChat}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
-        className="gold-shimmer"
+        className=""
         style={{
           position: "fixed",
           bottom: 24,
           right: 24,
-          width: 60,
-          height: 60,
+          width: 58,
+          height: 58,
           borderRadius: "50%",
-          background: "linear-gradient(135deg, #004d40 0%, #002d25 100%)",
-          border: "2.5px solid #C5A028",
-          color: "#fff",
+          background: "linear-gradient(135deg, #003d33 0%, #001f19 100%)",
+          border: "1.5px solid #c5a028",
+          color: "#fdfcf7",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxShadow: "0 8px 32px rgba(0, 45, 37, 0.38), 0 2px 8px rgba(0,0,0,0.15)",
+          boxShadow: "0 12px 32px rgba(0, 31, 25, 0.34)",
           zIndex: 9999,
           outline: "none",
         }}

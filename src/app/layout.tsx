@@ -6,10 +6,13 @@ import {
   Noto_Sans_Devanagari,
 } from "next/font/google";
 import "./globals.css";
+import { MotionConfig } from "framer-motion";
 import { LanguageProvider } from "@/components/LanguageContext";
 import Navbar from "@/components/Navbar";
 import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
+import LandingSplash from "@/components/LandingSplash";
+import ScrollProgressBar from "@/components/ScrollProgressBar";
 import { Analytics } from "@vercel/analytics/next";
 import ChatBot from "@/components/ChatBot";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -74,15 +77,19 @@ export default function RootLayout({
       className={`${cormorant.variable} ${jakarta.variable} ${notoTelugu.variable} ${notoDevanagari.variable}`}
     >
       <body>
-        <LanguageProvider>
-          <div className="mesh-bg" />
-          <Navbar />
-          <PageTransition>{children}</PageTransition>
-          <Footer />
-          <Analytics />
-          <ChatBot />
-          <ScrollToTop />
-        </LanguageProvider>
+        <MotionConfig reducedMotion="user">
+          <LanguageProvider>
+            <ScrollProgressBar />
+            <LandingSplash />
+            <div className="mesh-bg" />
+            <Navbar />
+            <PageTransition>{children}</PageTransition>
+            <Footer />
+            <Analytics />
+            <ChatBot />
+            <ScrollToTop />
+          </LanguageProvider>
+        </MotionConfig>
       </body>
     </html>
   );

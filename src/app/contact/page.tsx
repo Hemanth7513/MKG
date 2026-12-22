@@ -1,59 +1,58 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import Magnetic from "@/components/Magnetic";
 import { useLanguage } from "@/components/LanguageContext";
+import { MaskedReveal, EditorialReveal } from "@/lib/motion";
 
 const contactActions = [
   {
-    label: "K. KRISHNA KISHORE",
+    label: "K. Krishna Kishore",
     sub: "Wholesale Sales & Catalogue Orders",
     value: "+91 93479 82187",
     href: "tel:+919347982187",
+    isDark: true,
     icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ width: 22, height: 22 }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ width: 20, height: 20 }}>
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.03 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15z" />
       </svg>
     ),
-    isPrimary: true,
   },
   {
-    label: "K.L.N. GUPTA",
+    label: "K.L.N. Gupta",
     sub: "Proprietor & Trade Enquiries",
     value: "+91 94401 75226",
     href: "tel:+919440175226",
+    isDark: false,
     icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ width: 22, height: 22 }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ width: 20, height: 20 }}>
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.03 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15z" />
       </svg>
     ),
-    isPrimary: false,
   },
   {
-    label: "WHATSAPP",
+    label: "WhatsApp",
     sub: "Instant Catalogue & Price Quotes",
     value: "+91 93479 82187",
     href: "https://wa.me/919347982187?text=Hello%2C%20I%20am%20interested%20in%20a%20wholesale%20enquiry%20from%20MK%20Garments.",
+    isDark: false,
     icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 22, height: 22 }}>
-        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ width: 20, height: 20 }}>
+        <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
       </svg>
     ),
-    isPrimary: false,
   },
   {
-    label: "EMAIL",
+    label: "Email",
     sub: "Trade & Invoice Support",
     value: "bza.gupta@gmail.com",
     href: "mailto:bza.gupta@gmail.com",
+    isDark: false,
     icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ width: 22, height: 22 }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ width: 20, height: 20 }}>
         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
         <polyline points="22,6 12,13 2,6" />
       </svg>
     ),
-    isPrimary: false,
   },
 ];
 
@@ -71,7 +70,6 @@ export default function ContactPage() {
   const [copied, setCopied] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  // Wholesale quick enquiry state
   const [shopName, setShopName] = useState("");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
@@ -134,168 +132,106 @@ export default function ContactPage() {
   };
 
   return (
-    <main style={{ minHeight: "100vh", paddingBottom: "120px" }}>
+    <main style={{ minHeight: "100vh", paddingTop: "clamp(112px, 14vh, 144px)", paddingBottom: 96 }}>
       {/* ── HEADER ── */}
-      <section style={{ padding: "160px 0 64px" }}>
+      <section style={{ paddingBottom: "clamp(32px, 4vw, 56px)" }}>
         <div className="section-container">
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            style={{
-              display: "block",
-              color: "var(--secondary)",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              letterSpacing: "4px",
-              textTransform: "uppercase",
-              marginBottom: "16px",
-            }}
-          >
+          <span className="eyebrow" style={{ marginBottom: 12 }}>
             {t("contact_title")} • {t("wholesale_tag")}
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="h1-hero"
-            style={{ fontSize: "clamp(3.2rem, 9.5vw, 8.8rem)", lineHeight: 0.9 }}
-          >
-            REACH
-            <br />
-            <span className="text-outline">US</span>
-          </motion.h1>
+          </span>
+          <h1 className="h1-hero">
+            <MaskedReveal immediate>
+              Visit Our
+            </MaskedReveal>
+            <MaskedReveal immediate delay={0.1}>
+              <span className="text-outline">Showroom</span>
+            </MaskedReveal>
+          </h1>
         </div>
       </section>
 
-      {/* ── MAIN GRID ── */}
-      <section style={{ padding: "0 0 80px" }}>
+      {/* ── MAIN EDITORIAL BENTO ── */}
+      <section>
         <div className="section-container">
           <div className="grid-editorial" style={{ alignItems: "start" }}>
-            {/* ─ LEFT: Contact actions + Info ─ */}
-            <motion.div
-              initial={{ opacity: 0, x: -32 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              className="col-span-5"
-              style={{ display: "flex", flexDirection: "column", gap: "20px" }}
-            >
-              {contactActions.map((a, i) => (
-                <Magnetic key={i} strength={0.2}>
-                  <motion.a
-                    href={a.href}
-                    target={a.href.startsWith("http") ? "_blank" : undefined}
-                    rel={a.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.08 + i * 0.08 }}
-                    whileHover={{ y: -4, boxShadow: "0 12px 30px rgba(0,77,64,0.12)" }}
+            {/* LEFT COLUMN */}
+            <EditorialReveal className="col-span-5" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              {contactActions.map((a) => (
+                <a
+                  key={a.label}
+                  href={a.href}
+                  target={a.href.startsWith("http") ? "_blank" : undefined}
+                  rel={a.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className={a.isDark ? "surface-dark" : "surface-card"}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 16,
+                    padding: "20px 22px",
+                    textDecoration: "none",
+                    borderRadius: "var(--radius-lg)",
+                    color: a.isDark ? "#fdfcf7" : "var(--foreground)",
+                  }}
+                >
+                  <div
                     style={{
-                      display: "flex",
+                      width: 44,
+                      height: 44,
+                      borderRadius: 12,
+                      background: a.isDark ? "rgba(255,255,255,0.12)" : "var(--accent)",
+                      color: a.isDark ? "var(--secondary-light)" : "var(--primary)",
+                      display: "inline-flex",
                       alignItems: "center",
-                      gap: "18px",
-                      padding: "20px 26px",
-                      background: a.isPrimary ? "var(--primary)" : "white",
-                      borderRadius: "var(--radius-lg)",
-                      border: a.isPrimary ? "none" : "1px solid rgba(0,77,64,0.08)",
-                      boxShadow: "var(--shadow-sm)",
-                      textDecoration: "none",
-                      color: a.isPrimary ? "white" : "var(--foreground)",
-                      transition: "box-shadow 0.3s, transform 0.3s",
-                      width: "100%",
+                      justifyContent: "center",
+                      flexShrink: 0,
                     }}
                   >
-                    <div
-                      style={{
-                        width: 46,
-                        height: 46,
-                        borderRadius: "12px",
-                        background: a.isPrimary ? "rgba(255,255,255,0.12)" : "rgba(0,77,64,0.06)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: a.isPrimary ? "white" : "var(--primary)",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {a.icon}
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <p
-                        style={{
-                          fontSize: "0.62rem",
-                          fontWeight: 800,
-                          letterSpacing: "4px",
-                          opacity: a.isPrimary ? 0.72 : 0.45,
-                          textTransform: "uppercase",
-                          marginBottom: "4px",
-                        }}
-                      >
-                        {a.label}
-                      </p>
-                      <p style={{ fontWeight: 800, fontSize: "1rem", color: a.isPrimary ? "white" : "var(--primary)" }}>
-                        {a.value}
-                      </p>
-                      {a.sub && <p style={{ fontSize: "0.75rem", opacity: a.isPrimary ? 0.75 : 0.55, marginTop: "2px" }}>{a.sub}</p>}
-                    </div>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 18, height: 18, opacity: 0.45 }}>
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </motion.a>
-                </Magnetic>
+                    {a.icon}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: a.isDark ? "var(--secondary-light)" : "var(--muted)", marginBottom: 2 }}>
+                      {a.label}
+                    </p>
+                    <p style={{ fontWeight: 700, fontSize: "0.98rem", color: a.isDark ? "#fdfcf7" : "var(--primary)" }}>
+                      {a.value}
+                    </p>
+                    <p style={{ fontSize: "0.75rem", opacity: a.isDark ? 0.72 : 0.65, marginTop: 1 }}>{a.sub}</p>
+                  </div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" style={{ width: 16, height: 16, opacity: 0.55 }}>
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </a>
               ))}
 
-              <div style={{ height: 1, background: "linear-gradient(to right, rgba(0,77,64,0.12), transparent)", margin: "6px 0" }} />
-
-              {/* Address Card */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                style={{
-                  padding: "26px 28px",
-                  background: "rgba(255, 255, 255, 0.78)",
-                  border: "1.5px solid rgba(197, 160, 40, 0.2)",
-                  borderRadius: "var(--radius-md)",
-                  backdropFilter: "blur(16px)",
-                  WebkitBackdropFilter: "blur(16px)",
-                  boxShadow: "0 10px 30px rgba(0, 77, 64, 0.04)",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", gap: 12 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2" style={{ width: 18, height: 18 }}>
-                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                      <circle cx="12" cy="9" r="2.5" />
-                    </svg>
-                    <span style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "5px", color: "var(--primary)", textTransform: "uppercase" }}>
-                      ADDRESS
-                    </span>
-                  </div>
+              {/* Address & Hours Unified Card */}
+              <div className="surface-card" style={{ padding: "24px 26px", display: "flex", flexDirection: "column", gap: 18 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                  <span className="eyebrow eyebrow-plain" style={{ fontSize: "0.66rem" }}>
+                    Showroom Address
+                  </span>
                   <button
                     type="button"
                     onClick={copyAddress}
                     aria-label="Copy showroom address"
                     style={{
-                      background: copied ? "rgba(46, 125, 50, 0.1)" : "rgba(0, 77, 64, 0.06)",
-                      border: `1px solid ${copied ? "rgba(46, 125, 50, 0.35)" : "rgba(0, 77, 64, 0.18)"}`,
-                      color: copied ? "#2e7d32" : "var(--primary)",
-                      fontSize: "0.66rem",
-                      fontWeight: 800,
-                      letterSpacing: "1px",
+                      background: copied ? "var(--accent)" : "transparent",
+                      border: `1px solid ${copied ? "var(--primary)" : "var(--border)"}`,
+                      color: "var(--primary)",
+                      fontSize: "0.64rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.1em",
                       cursor: "pointer",
                       display: "inline-flex",
                       alignItems: "center",
                       gap: 6,
                       padding: "6px 12px",
-                      borderRadius: "8px",
-                      transition: "all 0.2s",
+                      borderRadius: 100,
                     }}
                   >
-                    {copied ? (
-                      <>✓ COPIED</>
-                    ) : (
+                    {copied ? "COPIED ✓" : (
                       <>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 13, height: 13 }}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" style={{ width: 12, height: 12 }}>
                           <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                         </svg>
@@ -304,141 +240,62 @@ export default function ContactPage() {
                     )}
                   </button>
                 </div>
-                <p style={{ fontWeight: 600, color: "var(--foreground)", lineHeight: 1.8, opacity: 0.82, fontSize: "0.95rem", marginBottom: "18px", whiteSpace: "pre-line" }}>
-                  3rd Floor, A Block{"\n"}Naaganna Trade One Mall{"\n"}One Town, Vijayawada — 520001{"\n"}Andhra Pradesh
-                </p>
-                <a
-                  href="https://maps.google.com/?q=Naaganna+Trade+One+Mall+One+Town+Vijayawada"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary btn-gold"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                    padding: "11px 20px",
-                    fontSize: "0.65rem",
-                    borderRadius: "100px",
-                    textDecoration: "none",
-                    fontWeight: 800,
-                    letterSpacing: "1px",
-                    width: "100%",
-                  }}
-                >
-                  GET DIRECTIONS
-                </a>
-              </motion.div>
 
-              {/* Store Hours Card */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.48 }}
-                style={{
-                  padding: "26px 28px",
-                  background: "rgba(247, 236, 216, 0.55)",
-                  border: "1.5px solid rgba(197, 160, 40, 0.22)",
-                  borderRadius: "var(--radius-md)",
-                  backdropFilter: "blur(16px)",
-                  WebkitBackdropFilter: "blur(16px)",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" strokeWidth="2" style={{ width: 18, height: 18 }}>
-                      <circle cx="12" cy="12" r="10" />
-                      <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                    <span style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "5px", color: "var(--primary)", textTransform: "uppercase" }}>
-                      STORE HOURS
-                    </span>
+                <p style={{ fontSize: "0.94rem", color: "var(--foreground)", lineHeight: 1.72, opacity: 0.85 }}>
+                  3rd Floor, A Block, Naaganna Trade One Mall
+                  <br />
+                  Convent Street, One Town
+                  <br />
+                  Vijayawada — 520001, Andhra Pradesh
+                </p>
+
+                <div style={{ paddingTop: 16, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                  <div>
+                    <p style={{ fontSize: "0.64rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 4 }}>
+                      Store Hours
+                    </p>
+                    <p style={{ fontSize: "0.86rem", fontWeight: 600 }}>Mon – Sat: 10 AM – 8 PM · Sun: Closed</p>
                   </div>
-                  <div
+                  <span
                     style={{
-                      display: "flex",
+                      display: "inline-flex",
                       alignItems: "center",
-                      gap: 8,
-                      background: isOpen ? "rgba(0, 77, 64, 0.08)" : "rgba(197, 160, 40, 0.12)",
-                      padding: "6px 12px",
-                      borderRadius: "100px",
-                      border: "1px solid rgba(0, 77, 64, 0.12)",
+                      gap: 6,
+                      padding: "5px 11px",
+                      borderRadius: 100,
+                      background: isOpen ? "rgba(46, 125, 50, 0.1)" : "rgba(184, 146, 46, 0.14)",
+                      fontSize: "0.62rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.1em",
+                      color: isOpen ? "#1b5e20" : "#6d520e",
                     }}
                   >
-                    <motion.span
-                      animate={{ opacity: [1, 0.4, 1], scale: [1, 1.2, 1] }}
-                      transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: "50%",
-                        background: isOpen ? "#4CAF50" : "#FF9800",
-                        display: "inline-block",
-                        boxShadow: isOpen ? "0 0 8px #4CAF50" : "0 0 8px #FF9800",
-                      }}
-                    />
-                    <span style={{ fontSize: "0.6rem", fontWeight: 800, color: "var(--primary)" }}>
-                      {isOpen ? "OPEN NOW (IST)" : "CLOSED NOW (IST)"}
-                    </span>
-                  </div>
-                </div>
-                <p style={{ fontWeight: 600, color: "var(--foreground)", lineHeight: 1.8, opacity: 0.82, fontSize: "0.95rem", margin: 0, whiteSpace: "pre-line" }}>
-                  Monday – Saturday: 10 AM – 8 PM{"\n"}Sunday: Closed
-                </p>
-              </motion.div>
-
-              {/* Out-of-Station Retailer Landmark & Travel Guide */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.56 }}
-                style={{
-                  padding: "26px 28px",
-                  background: "rgba(240, 248, 245, 0.82)",
-                  border: "1.5px solid rgba(0, 77, 64, 0.15)",
-                  borderRadius: "var(--radius-md)",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: "14px" }}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2" style={{ width: 18, height: 18 }}>
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                  </svg>
-                  <span style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "4px", color: "var(--primary)", textTransform: "uppercase" }}>
-                    VISITING RETAILER GUIDE
+                    <span style={{ width: 6, height: 6, borderRadius: "50%", background: isOpen ? "#2e7d32" : "#b8922e" }} />
+                    {isOpen ? "OPEN NOW" : "CLOSED NOW"}
                   </span>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.88rem", opacity: 0.86, lineHeight: 1.6 }}>
-                  <div>
-                    <strong style={{ color: "var(--primary)" }}>Vijayawada Railway Station (BZA):</strong> ~2.5 km away (10 mins by Auto/Cab).
-                  </div>
-                  <div>
-                    <strong style={{ color: "var(--primary)" }}>Pandit Nehru Bus Stand (PNBS):</strong> ~2.0 km away (8 mins by Auto).
-                  </div>
-                  <div>
-                    <strong style={{ color: "var(--primary)" }}>Key Landmark:</strong> One Town Center, Naaganna Trade One Mall, 3rd Floor, A Block.
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
 
-            {/* ─ RIGHT: Map + Quick Wholesale Enquiry Form ─ */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, delay: 0.15 }}
-              className="col-span-7"
-              style={{ display: "flex", flexDirection: "column", gap: "28px" }}
-            >
-              {/* Map Card */}
+                <div style={{ paddingTop: 16, borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 6, fontSize: "0.84rem", color: "var(--muted)" }}>
+                  <p style={{ fontSize: "0.64rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--primary)", marginBottom: 2 }}>
+                    Travel Distance (Visiting Retailers)
+                  </p>
+                  <p><strong style={{ color: "var(--foreground)" }}>Railway Station (BZA):</strong> ~2.5 km (10 mins by auto)</p>
+                  <p><strong style={{ color: "var(--foreground)" }}>PNBS Bus Stand:</strong> ~2.0 km (8 mins by auto)</p>
+                </div>
+              </div>
+            </EditorialReveal>
+
+            {/* RIGHT COLUMN: Map + Enquiry Form */}
+            <EditorialReveal delay={0.08} className="col-span-7" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
               <div
                 style={{
                   borderRadius: "var(--radius-xl)",
                   overflow: "hidden",
-                  boxShadow: "var(--shadow-lg)",
-                  border: "1px solid rgba(0,77,64,0.08)",
-                  height: "clamp(340px, 46vh, 480px)",
+                  border: "1px solid var(--border)",
+                  boxShadow: "var(--shadow-sm)",
+                  height: "clamp(300px, 42vh, 420px)",
                   position: "relative",
+                  background: "var(--surface-subtle)",
                 }}
               >
                 <iframe
@@ -454,69 +311,46 @@ export default function ContactPage() {
                 <div
                   style={{
                     position: "absolute",
-                    bottom: 20,
-                    left: 20,
-                    right: 20,
-                    background: "rgba(0,26,21,0.9)",
+                    bottom: 16,
+                    left: 16,
+                    right: 16,
+                    background: "rgba(0, 31, 25, 0.9)",
                     backdropFilter: "blur(12px)",
-                    borderRadius: "var(--radius-md)",
-                    padding: "16px 20px",
+                    borderRadius: 14,
+                    padding: "14px 18px",
                     display: "flex",
                     alignItems: "center",
-                    gap: "14px",
+                    justifyContent: "space-between",
+                    gap: 12,
                     flexWrap: "wrap",
-                    border: "1px solid rgba(197,160,40,0.28)",
+                    border: "1px solid rgba(184, 146, 46, 0.28)",
                   }}
                 >
-                  <div style={{ flex: 1, minWidth: 180 }}>
-                    <p style={{ color: "white", fontWeight: 800, fontSize: "0.86rem", marginBottom: "2px" }}>
-                      Naaganna Trade One Mall
-                    </p>
-                    <p style={{ color: "rgba(255,255,255,0.65)", fontSize: "0.74rem", fontWeight: 600 }}>
-                      3rd Floor, A Block · One Town, Vijayawada
-                    </p>
+                  <div>
+                    <p style={{ color: "#fdfcf7", fontWeight: 700, fontSize: "0.86rem" }}>Naaganna Trade One Mall</p>
+                    <p style={{ color: "rgba(253,252,247,0.68)", fontSize: "0.72rem" }}>3rd Floor, A Block · One Town, Vijayawada</p>
                   </div>
                   <a
                     href="https://maps.google.com/?q=Naaganna+Trade+One+Mall+Vijayawada"
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{
-                      padding: "10px 18px",
-                      background: "var(--secondary)",
-                      color: "var(--primary)",
-                      borderRadius: "100px",
-                      fontWeight: 800,
-                      fontSize: "0.62rem",
-                      letterSpacing: "2px",
-                      textDecoration: "none",
-                      textTransform: "uppercase",
-                      whiteSpace: "nowrap",
-                    }}
+                    className="btn-primary btn-light"
+                    style={{ padding: "8px 16px", fontSize: "0.62rem" }}
                   >
-                    Get Directions
+                    Directions
                   </a>
                 </div>
               </div>
 
-              {/* Wholesale Quick Enquiry Form */}
-              <form
-                onSubmit={handleEnquirySubmit}
-                style={{
-                  background: "#ffffff",
-                  borderRadius: "var(--radius-xl)",
-                  border: "1.5px solid rgba(0, 77, 64, 0.1)",
-                  boxShadow: "var(--shadow-md)",
-                  padding: "clamp(24px, 4vw, 40px)",
-                }}
-              >
-                <span style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "4px", color: "var(--secondary)", textTransform: "uppercase" }}>
-                  FOR RETAILERS &amp; BOUTIQUES
+              <form onSubmit={handleEnquirySubmit} className="surface-card" style={{ padding: "clamp(24px, 4vw, 38px)" }}>
+                <span className="eyebrow" style={{ marginBottom: 8 }}>
+                  For Retailers &amp; Boutiques
                 </span>
-                <h2 style={{ fontFamily: "var(--display-font)", fontWeight: 700, fontSize: "clamp(1.7rem, 3vw, 2.3rem)", color: "var(--primary)", margin: "6px 0 6px", lineHeight: 1.1 }}>
+                <h2 className="h2-section" style={{ fontSize: "clamp(1.7rem, 3vw, 2.3rem)", marginBottom: 6 }}>
                   Request Wholesale Catalogue
                 </h2>
-                <p style={{ fontSize: "0.86rem", opacity: 0.65, marginBottom: 22 }}>
-                  Fill in your shop details and select categories to send a structured enquiry on WhatsApp.
+                <p style={{ fontSize: "0.88rem", color: "var(--muted)", marginBottom: 20 }}>
+                  Submit your shop details to generate a structured WhatsApp enquiry in one tap.
                 </p>
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16 }}>
@@ -557,7 +391,7 @@ export default function ContactPage() {
                     id="shop-phone"
                     type="tel"
                     className="input-float"
-                    placeholder="Phone / WhatsApp Number"
+                    placeholder="Phone"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                   />
@@ -568,7 +402,7 @@ export default function ContactPage() {
                 </div>
 
                 <div style={{ marginTop: 18 }}>
-                  <p style={{ fontSize: "0.66rem", fontWeight: 800, letterSpacing: "3px", textTransform: "uppercase", color: "rgba(0,77,64,0.65)", marginBottom: 10 }}>
+                  <p style={{ fontSize: "0.66rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 10 }}>
                     Categories Interested In
                   </p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -582,12 +416,12 @@ export default function ContactPage() {
                           aria-pressed={active}
                           style={{
                             padding: "8px 14px",
-                            borderRadius: "100px",
-                            border: active ? "1.5px solid var(--primary)" : "1px solid rgba(0,77,64,0.18)",
-                            background: active ? "var(--primary)" : "rgba(0,77,64,0.03)",
-                            color: active ? "#fff" : "var(--primary)",
-                            fontSize: "0.75rem",
-                            fontWeight: 700,
+                            borderRadius: 100,
+                            border: `1px solid ${active ? "var(--primary)" : "var(--border)"}`,
+                            background: active ? "var(--primary)" : "transparent",
+                            color: active ? "#fdfcf7" : "var(--primary)",
+                            fontSize: "0.74rem",
+                            fontWeight: 600,
                             cursor: "pointer",
                             transition: "all 0.2s ease",
                           }}
@@ -599,7 +433,7 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="input-group" style={{ marginTop: 14 }}>
+                <div className="input-group" style={{ marginTop: 12 }}>
                   <textarea
                     id="enquiry-notes"
                     className="input-float textarea-float"
@@ -609,26 +443,21 @@ export default function ContactPage() {
                     rows={3}
                   />
                   <label htmlFor="enquiry-notes" className="input-float-label">
-                    Preferred Price Range / Requirements (Optional)
+                    Preferred Price Range / Notes (Optional)
                   </label>
                   <span className="input-float-bar" />
                 </div>
 
-                <div style={{ display: "flex", gap: 12, marginTop: 22, flexWrap: "wrap", alignItems: "center" }}>
-                  <button type="submit" className="btn-primary btn-gold" style={{ padding: "15px 30px", fontSize: "0.72rem" }}>
-                    SEND ENQUIRY ON WHATSAPP
+                <div style={{ display: "flex", gap: 10, marginTop: 22, flexWrap: "wrap", alignItems: "center" }}>
+                  <button type="submit" className="btn-primary btn-gold">
+                    Send Enquiry on WhatsApp
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleCopyEnquiry}
-                    className="btn-primary btn-ghost"
-                    style={{ padding: "14px 24px" }}
-                  >
-                    {copiedEnquiry ? "COPIED ENQUIRY ✓" : "COPY TEXT"}
+                  <button type="button" onClick={handleCopyEnquiry} className="btn-primary btn-ghost">
+                    {copiedEnquiry ? "Copied ✓" : "Copy Text"}
                   </button>
                 </div>
               </form>
-            </motion.div>
+            </EditorialReveal>
           </div>
         </div>
       </section>

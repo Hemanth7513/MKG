@@ -1,52 +1,51 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
-import Magnetic from "@/components/Magnetic";
 import { useLanguage } from "@/components/LanguageContext";
+import { MaskedReveal, EditorialReveal } from "@/lib/motion";
+
+const ArrowRight = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{ width: 16, height: 16, flexShrink: 0 }}
+  >
+    <line x1="5" y1="12" x2="19" y2="12" />
+    <polyline points="12 5 19 12 12 19" />
+  </svg>
+);
 
 const values = [
   {
-    title: "INTEGRITY",
-    desc: "Honest dealings and transparent wholesale pricing with zero hidden markups.",
-    bg: "linear-gradient(135deg, #b8860b 0%, #C5A028 100%)",
-    border: "1.5px solid var(--secondary)",
-    titleColor: "#FFFFFF",
-    descColor: "#FFFFFF",
-    iconColor: "#FFFFFF",
-    shadow: "0 20px 40px rgba(197, 160, 40, 0.15)",
+    num: "01",
+    title: "Integrity",
+    desc: "Honest trade relationships and transparent wholesale pricing with zero hidden markups.",
     icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 28, height: 28 }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 22, height: 22 }}>
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       </svg>
     ),
   },
   {
-    title: "QUALITY",
-    desc: "Every stitch inspected, every fabric hand-picked directly from textile hubs.",
-    bg: "linear-gradient(135deg, #004d40 0%, #002d25 100%)",
-    border: "1.5px solid var(--secondary)",
-    titleColor: "var(--secondary)",
-    descColor: "#FFFFFF",
-    iconColor: "var(--secondary)",
-    shadow: "0 20px 40px rgba(0, 77, 64, 0.15)",
+    num: "02",
+    title: "Quality",
+    desc: "Every garment range is curated directly from reputable mills for consistent fabric, dye, and stitch.",
     icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 28, height: 28 }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 22, height: 22 }}>
         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
       </svg>
     ),
   },
   {
-    title: "PARTNERSHIP",
-    desc: "We grow when our retail partners across AP & Telangana grow.",
-    bg: "linear-gradient(135deg, #4a0e1e 0%, #6b1a2e 100%)",
-    border: "1.5px solid var(--secondary)",
-    titleColor: "var(--secondary)",
-    descColor: "#FFFFFF",
-    iconColor: "var(--secondary)",
-    shadow: "0 20px 40px rgba(74, 14, 30, 0.15)",
+    num: "03",
+    title: "Partnership",
+    desc: "Our wholesale desk grows when retail shop owners and boutiques across AP & Telangana grow.",
     icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 28, height: 28 }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 22, height: 22 }}>
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
         <circle cx="9" cy="7" r="4" />
         <path d="M23 21v-2a4 4 0 00-3-3.87" />
@@ -56,188 +55,189 @@ const values = [
   },
 ];
 
-const highlights = [
-  { year: "1999", title: "Founded in Vijayawada", text: "Established in One Town as a trusted wholesale hub for ladies wear retailers." },
-  { year: "DIRECT", title: "Ahmedabad & Surat Mills", text: "Direct manufacturer partnerships remove middlemen for sharper retailer margins." },
-  { year: "10 DAYS", title: "Fresh Catalogue Rotation", text: "New festive, daily-wear, and fusion arrivals land every 10 days." },
+const milestones = [
+  { stat: "1999", label: "Founded in One Town, Vijayawada" },
+  { stat: "2 Hubs", label: "Ahmedabad & Surat Direct Mills" },
+  { stat: "10 Days", label: "Fresh Catalogue Rotation" },
+  { stat: "AP & TS", label: "Active Wholesale Retail Network" },
 ];
 
 export default function AboutPage() {
   const { t } = useLanguage();
 
   return (
-    <main style={{ minHeight: "100vh", paddingBottom: "120px" }}>
+    <main style={{ minHeight: "100vh", paddingTop: "clamp(112px, 14vh, 144px)", paddingBottom: 96 }}>
       {/* ── HEADER ── */}
-      <section style={{ padding: "160px 0 80px" }}>
+      <section style={{ paddingBottom: "clamp(36px, 5vw, 64px)" }}>
         <div className="section-container">
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            style={{ display: "block", color: "var(--secondary)", fontWeight: 700, fontSize: "0.75rem", letterSpacing: "4px", textTransform: "uppercase", marginBottom: "16px" }}
-          >
+          <span className="eyebrow" style={{ marginBottom: 12 }}>
             Mohan Krishna Garments • {t("about_title")}
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="h1-hero"
-            style={{ fontSize: "clamp(3.2rem, 9.5vw, 8.8rem)", lineHeight: 0.9 }}
-          >
-            ABOUT
-            <br />
-            <span className="text-outline">US</span>
-          </motion.h1>
+          </span>
+          <h1 className="h1-hero">
+            <MaskedReveal immediate>
+              Our Heritage,
+            </MaskedReveal>
+            <MaskedReveal immediate delay={0.1}>
+              <span className="text-outline">Built on Trust</span>
+            </MaskedReveal>
+          </h1>
         </div>
       </section>
 
-      {/* ── INTRO ── */}
-      <section style={{ padding: "0 0 80px", position: "relative" }}>
+      {/* ── EDITORIAL STORY ── */}
+      <section style={{ paddingBottom: "clamp(48px, 7vw, 88px)" }}>
         <div className="section-container">
-          <div className="grid-editorial" style={{ alignItems: "center" }}>
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.9 }}
-              className="col-span-5"
-            >
-              <h2 style={{ fontSize: "clamp(2.2rem, 4.2vw, 3.6rem)", fontFamily: "var(--display-font)", fontWeight: 700, color: "var(--primary)", lineHeight: 1.05, textTransform: "uppercase", marginBottom: "24px" }}>
-                {t("about_intro_title")}
+          <div className="grid-editorial" style={{ alignItems: "stretch" }}>
+            <EditorialReveal className="col-span-5" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 }}>
+              <span className="eyebrow">{t("about_intro_title")}</span>
+              <h2 className="h2-section" style={{ fontSize: "clamp(2rem, 3.8vw, 3rem)" }}>
+                Sri Lakshmi Ganapathi Enterprises
               </h2>
-              <p style={{ opacity: 0.72, fontSize: "1.08rem", lineHeight: 1.85, marginBottom: "22px" }}>
+              <p style={{ color: "var(--muted)", fontSize: "1.02rem", lineHeight: 1.78 }}>
                 {t("about_text")}
               </p>
-              <p style={{ opacity: 0.6, fontSize: "1rem", lineHeight: 1.85 }}>
+              <p style={{ color: "var(--muted)", fontSize: "0.96rem", lineHeight: 1.78 }}>
                 {t("manufacturer_text")}
               </p>
-            </motion.div>
+            </EditorialReveal>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1 }}
-              className="col-span-7"
-              style={{
-                minHeight: "380px",
-                borderRadius: "var(--radius-xl)",
-                overflow: "hidden",
-                position: "relative",
-                boxShadow: "var(--shadow-lg)",
-                background: "linear-gradient(135deg, #004d40 0%, #001a15 100%)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "clamp(32px, 5vw, 56px)",
-              }}
-            >
-              <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "24px 24px", pointerEvents: "none" }} />
-
-              <div style={{ position: "relative", zIndex: 2, textAlign: "center" }}>
-                <span style={{ fontFamily: "var(--display-font)", fontSize: "clamp(3rem, 6.5vw, 5rem)", fontWeight: 700, color: "var(--secondary)", display: "block", lineHeight: 1, marginBottom: "18px", letterSpacing: "0.06em" }}>
+            <EditorialReveal delay={0.1} className="col-span-7">
+              <div
+                className="surface-dark"
+                style={{
+                  height: "100%",
+                  minHeight: 360,
+                  padding: "clamp(36px, 5vw, 64px)",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  textAlign: "center",
+                  gap: 20,
+                }}
+              >
+                <span className="pill-badge pill-badge-gold">EST. 1999 • VIJAYAWADA</span>
+                <p
+                  style={{
+                    fontFamily: "var(--display-font)",
+                    fontSize: "clamp(3.6rem, 7vw, 5.8rem)",
+                    fontWeight: 600,
+                    fontStyle: "italic",
+                    color: "var(--secondary-light)",
+                    lineHeight: 0.95,
+                  }}
+                >
                   MKG
-                </span>
-                <p style={{ color: "white", opacity: 0.82, fontSize: "1.15rem", fontWeight: 600, lineHeight: 1.75, maxWidth: "460px", margin: "0 auto 24px" }}>
-                  Sri Lakshmi Ganapathi Enterprises — Dedicated to supplying premium quality ladies wear to retail partners across Andhra Pradesh and Telangana.
                 </p>
-                <span className="pill-badge pill-badge-gold">EST. 1999 • ONE TOWN, VIJAYAWADA</span>
+                <div style={{ width: 56, height: 1, background: "rgba(226, 194, 104, 0.45)" }} />
+                <p style={{ maxWidth: 440, color: "rgba(253,252,247,0.78)", fontSize: "1rem", lineHeight: 1.7 }}>
+                  Dedicated exclusively to wholesale ladies wear — supplying retailers, boutiques, and resellers across Andhra Pradesh and Telangana.
+                </p>
               </div>
-            </motion.div>
+            </EditorialReveal>
           </div>
         </div>
       </section>
 
-      {/* ── MILESTONES ── */}
-      <section style={{ padding: "0 0 80px" }}>
+      {/* ── MILESTONES BENTO STRIP ── */}
+      <section style={{ paddingBottom: "clamp(48px, 7vw, 88px)" }}>
         <div className="section-container">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 24 }}>
-            {highlights.map((h, i) => (
-              <motion.div
-                key={h.year}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="stat-card"
-                style={{ padding: "32px 28px" }}
-              >
-                <div style={{ fontFamily: "var(--display-font)", fontWeight: 700, fontSize: "2.15rem", color: "var(--secondary)", marginBottom: 6, lineHeight: 1 }}>
-                  {h.year}
+          <EditorialReveal>
+            <div className="bento-stats">
+              {milestones.map((m) => (
+                <div key={m.stat} className="stat-card">
+                  <div className="stat-number" style={{ fontSize: "clamp(2rem, 3.4vw, 2.9rem)" }}>
+                    {m.stat}
+                  </div>
+                  <div className="stat-label">{m.label}</div>
                 </div>
-                <h3 style={{ fontFamily: "var(--sans-font)", fontWeight: 700, fontSize: "1.02rem", color: "var(--primary)", marginBottom: 8 }}>
-                  {h.title}
-                </h3>
-                <p style={{ opacity: 0.65, fontSize: "0.9rem", lineHeight: 1.65 }}>{h.text}</p>
-              </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </EditorialReveal>
         </div>
       </section>
 
       {/* ── VALUES ── */}
-      <section style={{ padding: "0 0 80px" }}>
+      <section style={{ paddingBottom: "clamp(48px, 7vw, 88px)" }}>
         <div className="section-container">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "8px", marginBottom: "40px", opacity: 0.45, textTransform: "uppercase" }}
-          >
-            OUR VALUES
-          </motion.h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "28px" }}>
-            {values.map((v, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.12 }}
-                whileHover={{ y: -10, scale: 1.02, boxShadow: v.shadow }}
-                className="process-card"
-                style={{
-                  background: v.bg,
-                  border: v.border,
-                  padding: "44px 34px",
-                  transition: "all 0.4s var(--ease-expo)",
-                }}
-              >
-                <span style={{ fontSize: "2rem", marginBottom: "20px", display: "block", color: v.iconColor }}>{v.icon}</span>
-                <h3 style={{ fontFamily: "var(--display-font)", fontWeight: 700, fontSize: "1.9rem", color: v.titleColor, marginBottom: "10px" }}>
-                  {v.title}
-                </h3>
-                <p style={{ color: v.descColor, opacity: 0.88, lineHeight: 1.8, fontSize: "0.95rem" }}>{v.desc}</p>
-              </motion.div>
+          <div style={{ marginBottom: 32 }}>
+            <span className="eyebrow" style={{ marginBottom: 10 }}>
+              Core Principles
+            </span>
+            <h2 className="h2-section">
+              <MaskedReveal>What Guides Us</MaskedReveal>
+            </h2>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 22 }}>
+            {values.map((v, idx) => (
+              <EditorialReveal key={v.title} delay={idx * 0.06}>
+                <div className="surface-card" style={{ padding: "32px 28px", height: "100%", display: "flex", flexDirection: "column", gap: 16 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 12,
+                        background: "var(--accent)",
+                        color: "var(--primary)",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {v.icon}
+                    </div>
+                    <span className="index-num">{v.num}</span>
+                  </div>
+                  <h3 className="h3-card" style={{ fontSize: "1.7rem" }}>
+                    {v.title}
+                  </h3>
+                  <p style={{ color: "var(--muted)", fontSize: "0.92rem", lineHeight: 1.7 }}>
+                    {v.desc}
+                  </p>
+                </div>
+              </EditorialReveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* ── CTA ── */}
-      <div className="section-container">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          style={{ textAlign: "center", padding: "48px 0" }}
-        >
-          <p style={{ opacity: 0.45, fontWeight: 800, letterSpacing: "6px", fontSize: "0.75rem", marginBottom: "28px", textTransform: "uppercase" }}>
-            WE LOOK FORWARD TO SEEING YOU
-          </p>
-          <div style={{ display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
-            <Magnetic>
-              <Link href="/contact" className="btn-primary btn-gold" style={{ fontSize: "0.8rem" }}>
-                PARTNER WITH US
-              </Link>
-            </Magnetic>
-            <Magnetic>
-              <Link href="/collections" className="btn-primary" style={{ fontSize: "0.8rem" }}>
-                BROWSE COLLECTIONS
-              </Link>
-            </Magnetic>
-          </div>
-        </motion.div>
-      </div>
+      <section>
+        <div className="section-container">
+          <EditorialReveal>
+            <div
+              className="surface-card"
+              style={{
+                padding: "clamp(32px, 5vw, 56px)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 24,
+              }}
+            >
+              <div>
+                <span className="eyebrow" style={{ marginBottom: 8 }}>
+                  Wholesale Desk
+                </span>
+                <h2 className="h2-section" style={{ fontSize: "clamp(1.8rem, 3.4vw, 2.6rem)" }}>
+                  Visit our Vijayawada showroom
+                </h2>
+              </div>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                <Link href="/contact" className="btn-primary btn-gold">
+                  Partner With Us <ArrowRight />
+                </Link>
+                <Link href="/collections" className="btn-primary">
+                  Browse Collections
+                </Link>
+              </div>
+            </div>
+          </EditorialReveal>
+        </div>
+      </section>
     </main>
   );
 }
