@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "@/components/LanguageContext";
-import { MaskedReveal, EditorialReveal } from "@/lib/motion";
+import { MaskedReveal, EditorialReveal, useBatchReveal } from "@/lib/motion";
+import Magnetic from "@/components/Magnetic";
 
 const contactActions = [
   {
@@ -66,7 +67,7 @@ const ENQUIRY_CATEGORIES = [
 ];
 
 export default function ContactPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -76,6 +77,9 @@ export default function ContactPage() {
   const [selectedCats, setSelectedCats] = useState<string[]>(["3 Piece Sets"]);
   const [notes, setNotes] = useState("");
   const [copiedEnquiry, setCopiedEnquiry] = useState(false);
+
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useBatchReveal(actionsRef, ".contact-batch-card");
 
   useEffect(() => {
     const checkStatus = () => {
@@ -140,10 +144,10 @@ export default function ContactPage() {
             {t("contact_title")} • {t("wholesale_tag")}
           </span>
           <h1 className="h1-hero">
-            <MaskedReveal immediate>
+            <MaskedReveal immediate waitForSplash splitBy="chars" deps={[language]}>
               Visit Our
             </MaskedReveal>
-            <MaskedReveal immediate delay={0.1}>
+            <MaskedReveal immediate waitForSplash splitBy="chars" delay={0.1}>
               <span className="text-outline">Showroom</span>
             </MaskedReveal>
           </h1>
@@ -155,14 +159,14 @@ export default function ContactPage() {
         <div className="section-container">
           <div className="grid-editorial" style={{ alignItems: "start" }}>
             {/* LEFT COLUMN */}
-            <EditorialReveal className="col-span-5" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div ref={actionsRef} className="col-span-5" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {contactActions.map((a) => (
                 <a
                   key={a.label}
                   href={a.href}
                   target={a.href.startsWith("http") ? "_blank" : undefined}
                   rel={a.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className={a.isDark ? "surface-dark" : "surface-card"}
+                  className={`${a.isDark ? "surface-dark" : "surface-card"} contact-batch-card`}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -205,7 +209,7 @@ export default function ContactPage() {
               ))}
 
               {/* Address & Hours Unified Card */}
-              <div className="surface-card" style={{ padding: "24px 26px", display: "flex", flexDirection: "column", gap: 18 }}>
+              <div className="surface-card contact-batch-card" style={{ padding: "24px 26px", display: "flex", flexDirection: "column", gap: 18 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                   <span className="eyebrow eyebrow-plain" style={{ fontSize: "0.66rem" }}>
                     Showroom Address
@@ -283,7 +287,7 @@ export default function ContactPage() {
                   <p><strong style={{ color: "var(--foreground)" }}>PNBS Bus Stand:</strong> ~2.0 km (8 mins by auto)</p>
                 </div>
               </div>
-            </EditorialReveal>
+            </div>
 
             {/* RIGHT COLUMN: Map + Enquiry Form */}
             <EditorialReveal delay={0.08} className="col-span-7" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
@@ -314,7 +318,7 @@ export default function ContactPage() {
                     bottom: 16,
                     left: 16,
                     right: 16,
-                    background: "rgba(0, 31, 25, 0.9)",
+                    background: "rgba(78, 17, 11, 0.92)",
                     backdropFilter: "blur(12px)",
                     borderRadius: 14,
                     padding: "14px 18px",
@@ -323,7 +327,7 @@ export default function ContactPage() {
                     justifyContent: "space-between",
                     gap: 12,
                     flexWrap: "wrap",
-                    border: "1px solid rgba(184, 146, 46, 0.28)",
+                    border: "1px solid rgba(228, 193, 112, 0.32)",
                   }}
                 >
                   <div>
@@ -449,9 +453,11 @@ export default function ContactPage() {
                 </div>
 
                 <div style={{ display: "flex", gap: 10, marginTop: 22, flexWrap: "wrap", alignItems: "center" }}>
-                  <button type="submit" className="btn-primary btn-gold">
-                    Send Enquiry on WhatsApp
-                  </button>
+                  <Magnetic strength={0.2}>
+                    <button type="submit" className="btn-primary btn-gold">
+                      Send Enquiry on WhatsApp
+                    </button>
+                  </Magnetic>
                   <button type="button" onClick={handleCopyEnquiry} className="btn-primary btn-ghost">
                     {copiedEnquiry ? "Copied ✓" : "Copy Text"}
                   </button>

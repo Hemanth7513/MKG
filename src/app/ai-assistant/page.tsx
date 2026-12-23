@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { MaskedReveal, EditorialReveal } from "@/lib/motion";
+import Magnetic from "@/components/Magnetic";
+import { gsap, useGSAP, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
 
 const steps = [
   {
@@ -39,6 +40,32 @@ const contacts = [
 
 export default function HelpPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const answerRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useGSAP(
+    () => {
+      answerRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const isOpen = openFaq === idx;
+        if (prefersReducedMotion()) {
+          gsap.set(el, { height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 });
+          return;
+        }
+        if (isOpen) {
+          gsap.set(el, { height: "auto" });
+          const h = el.scrollHeight;
+          gsap.fromTo(
+            el,
+            { height: 0, opacity: 0 },
+            { height: h, opacity: 1, duration: 0.35, ease: SILK_EASE }
+          );
+        } else {
+          gsap.to(el, { height: 0, opacity: 0, duration: 0.25, ease: "power2.in" });
+        }
+      });
+    },
+    { dependencies: [openFaq] }
+  );
 
   const openChatAssistant = () => {
     window.dispatchEvent(new Event("mkg-open-chat"));
@@ -53,10 +80,10 @@ export default function HelpPage() {
             Help &amp; Support
           </span>
           <h1 className="h1-hero">
-            <MaskedReveal immediate>
+            <MaskedReveal immediate waitForSplash splitBy="words">
               MK Assistant,
             </MaskedReveal>
-            <MaskedReveal immediate delay={0.1}>
+            <MaskedReveal immediate waitForSplash splitBy="words" delay={0.1}>
               <span className="text-outline">Always Ready</span>
             </MaskedReveal>
           </h1>
@@ -64,12 +91,16 @@ export default function HelpPage() {
             Get instant answers in English, Telugu, or Hindi, or connect straight to our wholesale desk.
           </p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 26 }}>
-            <button type="button" onClick={openChatAssistant} className="btn-primary btn-gold">
-              Launch Live Chat Assistant
-            </button>
-            <Link href="/collections" className="btn-primary">
-              Browse Collections
-            </Link>
+            <Magnetic strength={0.22}>
+              <button type="button" onClick={openChatAssistant} className="btn-primary btn-gold">
+                Launch Live Chat Assistant
+              </button>
+            </Magnetic>
+            <Magnetic strength={0.2}>
+              <Link href="/collections" className="btn-primary">
+                Browse Collections
+              </Link>
+            </Magnetic>
           </div>
         </div>
       </section>
@@ -77,7 +108,7 @@ export default function HelpPage() {
       {/* ── STEPS ── */}
       <section style={{ paddingBottom: "clamp(48px, 7vw, 80px)" }}>
         <div className="section-container">
-          <EditorialReveal>
+          <EditorialReveal variant="curtain">
             <div className="surface-dark" style={{ padding: "clamp(32px, 5vw, 56px)" }}>
               <span className="eyebrow" style={{ color: "var(--secondary-light)", marginBottom: 12 }}>
                 How It Works
@@ -113,7 +144,7 @@ export default function HelpPage() {
               Frequently Asked
             </span>
             <h2 className="h2-section">
-              <MaskedReveal>Common Questions</MaskedReveal>
+              <MaskedReveal splitBy="words">Common Questions</MaskedReveal>
             </h2>
           </div>
 
@@ -150,21 +181,16 @@ export default function HelpPage() {
                       {isExpanded ? "−" : "+"}
                     </span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        style={{ overflow: "hidden" }}
-                      >
-                        <p style={{ color: "var(--muted)", lineHeight: 1.72, fontSize: "0.92rem", padding: "0 26px 22px 58px" }}>
-                          {faq.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div
+                    ref={(el) => {
+                      answerRefs.current[i] = el;
+                    }}
+                    style={{ overflow: "hidden", height: i === 0 ? "auto" : 0, opacity: i === 0 ? 1 : 0 }}
+                  >
+                    <p style={{ color: "var(--muted)", lineHeight: 1.72, fontSize: "0.92rem", padding: "0 26px 22px 58px" }}>
+                      {faq.a}
+                    </p>
+                  </div>
                 </div>
               );
             })}

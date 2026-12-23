@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { gsap, useGSAP, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
 import { useLanguage, Language } from "./LanguageContext";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -487,7 +487,39 @@ export default function ChatBot() {
   const [isListening, setIsListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const typingRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+
+  useGSAP(
+    () => {
+      if (!open || !panelRef.current || prefersReducedMotion()) return;
+      gsap.fromTo(
+        panelRef.current,
+        { opacity: 0, y: 22, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: SILK_EASE }
+      );
+    },
+    { dependencies: [open] }
+  );
+
+  useGSAP(
+    () => {
+      if (!typing || !typingRef.current || prefersReducedMotion()) return;
+      const dots = typingRef.current.querySelectorAll(".mk-typing-dot");
+      if (!dots.length) return;
+      const tween = gsap.to(dots, {
+        y: -5,
+        duration: 0.32,
+        stagger: { each: 0.12, repeat: -1, yoyo: true },
+        ease: "sine.inOut",
+      });
+      return () => {
+        tween.kill();
+      };
+    },
+    { dependencies: [typing] }
+  );
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -586,25 +618,20 @@ export default function ChatBot() {
 
   return (
     <>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="panel"
-            role="dialog"
-            aria-label="MK Garments AI Assistant"
-            initial={{ opacity: 0, y: 24, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.95 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              position: "fixed",
-              bottom: 96,
-              right: 24,
-              width: "min(400px, calc(100vw - 32px))",
-              height: "min(570px, calc(100vh - 120px))",
+      {open && (
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-label="MK Garments AI Assistant"
+          style={{
+            position: "fixed",
+            bottom: 96,
+            right: 24,
+            width: "min(400px, calc(100vw - 32px))",
+            height: "min(570px, calc(100vh - 120px))",
               background: "#fff",
               borderRadius: 22,
-              boxShadow: "0 24px 80px rgba(0, 45, 37, 0.25), 0 0 0 1px rgba(197, 160, 40, 0.25)",
+              boxShadow: "0 24px 80px rgba(42, 28, 22, 0.25), 0 0 0 1px rgba(179, 130, 44, 0.28)",
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",
@@ -614,13 +641,13 @@ export default function ChatBot() {
             {/* Header */}
             <div
               style={{
-                background: "linear-gradient(135deg, #002d25 0%, #004d40 100%)",
+                background: "linear-gradient(135deg, #5d1710 0%, #7d1f16 100%)",
                 padding: "14px 16px",
                 display: "flex",
                 alignItems: "center",
                 gap: 10,
                 flexShrink: 0,
-                borderBottom: "1px solid rgba(197, 160, 40, 0.25)",
+                borderBottom: "1px solid rgba(228, 193, 112, 0.28)",
               }}
             >
               <div
@@ -709,11 +736,8 @@ export default function ChatBot() {
               {messages.map((msg, i) => {
                 const displayText = msg.isWelcome ? WELCOMES[currentLang] : msg.text;
                 return (
-                  <motion.div
+                  <div
                     key={i}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25 }}
                     style={{
                       display: "flex",
                       flexDirection: "column",
@@ -776,38 +800,33 @@ export default function ChatBot() {
                         })}
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 );
               })}
 
-              <AnimatePresence>
-                {typing && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                      padding: "12px 16px",
-                      background: "#fff",
-                      borderRadius: "18px 18px 18px 4px",
-                      width: "fit-content",
-                      boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
-                    }}
-                  >
-                    {[0, 1, 2].map((n) => (
-                      <motion.span
-                        key={n}
-                        animate={{ y: [0, -5, 0] }}
-                        transition={{ duration: 0.6, repeat: Infinity, delay: n * 0.15 }}
-                        style={{ width: 7, height: 7, borderRadius: "50%", background: "#C5A028", display: "block" }}
-                      />
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {typing && (
+                <div
+                  ref={typingRef}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "12px 16px",
+                    background: "#fff",
+                    borderRadius: "18px 18px 18px 4px",
+                    width: "fit-content",
+                    boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
+                  }}
+                >
+                  {[0, 1, 2].map((n) => (
+                    <span
+                      key={n}
+                      className="mk-typing-dot"
+                      style={{ width: 7, height: 7, borderRadius: "50%", background: "#C5A028", display: "block" }}
+                    />
+                  ))}
+                </div>
+              )}
               <div ref={bottomRef} />
             </div>
 
@@ -886,9 +905,9 @@ export default function ChatBot() {
                 title="Voice Search"
               >
                 {isListening ? (
-                  <motion.span animate={{ scale: [1, 1.18, 1] }} transition={{ repeat: Infinity, duration: 1 }} style={{ display: "inline-flex" }}>
+                  <span style={{ display: "inline-flex", transform: "scale(1.1)" }}>
                     <MicIcon />
-                  </motion.span>
+                  </span>
                 ) : (
                   <MicIcon />
                 )}
@@ -914,16 +933,13 @@ export default function ChatBot() {
                 <SendIcon />
               </button>
             </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
-      <motion.button
+      <button
         type="button"
         onClick={toggleChat}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.94 }}
-        className=""
+        className="mk-chat-fab"
         style={{
           position: "fixed",
           bottom: 24,
@@ -931,52 +947,38 @@ export default function ChatBot() {
           width: 58,
           height: 58,
           borderRadius: "50%",
-          background: "linear-gradient(135deg, #003d33 0%, #001f19 100%)",
-          border: "1.5px solid #c5a028",
-          color: "#fdfcf7",
+          background: "linear-gradient(135deg, #7d1f16 0%, #4e110b 100%)",
+          border: "1.5px solid #e4c170",
+          color: "#fcf8ef",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxShadow: "0 12px 32px rgba(0, 31, 25, 0.34)",
+          boxShadow: "0 12px 32px rgba(42, 28, 22, 0.34)",
           zIndex: 9999,
           outline: "none",
+          transition: "transform 0.28s var(--ease-expo)",
         }}
         aria-label={open ? "Close chat assistant" : "Open chat assistant"}
         id="mk-chatbot-bubble"
       >
-        <AnimatePresence mode="wait">
-          {open ? (
-            <motion.span key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-              <CloseIcon />
-            </motion.span>
-          ) : (
-            <motion.span key="chat" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-              <ChatIcon />
-            </motion.span>
-          )}
-        </AnimatePresence>
+        {open ? <CloseIcon /> : <ChatIcon />}
 
-        <AnimatePresence>
-          {hasNew && !open && (
-            <motion.span
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-              style={{
-                position: "absolute",
-                top: 2,
-                right: 2,
-                width: 14,
-                height: 14,
-                borderRadius: "50%",
-                background: "#C5A028",
-                border: "2px solid #fff",
-              }}
-            />
-          )}
-        </AnimatePresence>
-      </motion.button>
+        {hasNew && !open && (
+          <span
+            style={{
+              position: "absolute",
+              top: 2,
+              right: 2,
+              width: 14,
+              height: 14,
+              borderRadius: "50%",
+              background: "#C5A028",
+              border: "2px solid #fff",
+            }}
+          />
+        )}
+      </button>
     </>
   );
 }

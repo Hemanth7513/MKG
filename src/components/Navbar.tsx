@@ -3,11 +3,10 @@
 import Logo from "./Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import VisitingCardFlip from "./VisitingCardFlip";
 import { useLanguage, Language } from "./LanguageContext";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { gsap, useGSAP, ScrollTrigger, ZARI_EASE, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
 
 const LANG_OPTIONS: { code: Language; label: string; aria: string }[] = [
   { code: "en", label: "EN", aria: "Switch language to English" },
@@ -22,14 +21,92 @@ export default function Navbar() {
   const [cardOpen, setCardOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const isScrolled = window.scrollY > 40;
-      setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const navLinksWrapRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    const trigger = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        const isScrolled = self.scroll() > 36;
+        setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
+      },
+    });
+    return () => trigger.kill();
+  });
+
+  useGSAP(
+    () => {
+      const container = navLinksWrapRef.current;
+      const indicator = indicatorRef.current;
+      const activeEl = linkRefs.current[pathname];
+
+      if (!container || !indicator) return;
+
+      if (!activeEl) {
+        gsap.to(indicator, { opacity: 0, duration: 0.2 });
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const activeRect = activeEl.getBoundingClientRect();
+      const left = activeRect.left - containerRect.left;
+
+      if (prefersReducedMotion()) {
+        gsap.set(indicator, { x: left, width: activeRect.width, opacity: 1 });
+        return;
+      }
+
+      gsap.to(indicator, {
+        x: left,
+        width: activeRect.width,
+        opacity: 1,
+        duration: 0.42,
+        ease: ZARI_EASE,
+      });
+    },
+    { scope: navLinksWrapRef, dependencies: [pathname, language, scrolled] }
+  );
+
+  useGSAP(
+    () => {
+      const drawer = mobileDrawerRef.current;
+      if (!drawer) return;
+
+      if (prefersReducedMotion()) {
+        drawer.style.display = mobileMenuOpen ? "flex" : "none";
+        drawer.style.height = "auto";
+        drawer.style.opacity = mobileMenuOpen ? "1" : "0";
+        return;
+      }
+
+      if (mobileMenuOpen) {
+        gsap.set(drawer, { display: "flex", height: "auto", opacity: 1 });
+        const fullHeight = drawer.scrollHeight;
+        gsap.fromTo(
+          drawer,
+          { height: 0, opacity: 0 },
+          { height: fullHeight, opacity: 1, duration: 0.34, ease: SILK_EASE }
+        );
+      } else {
+        gsap.to(drawer, {
+          height: 0,
+          opacity: 0,
+          duration: 0.22,
+          ease: "power2.in",
+          onComplete: () => {
+            if (mobileDrawerRef.current) {
+              mobileDrawerRef.current.style.display = "none";
+            }
+          },
+        });
+      }
+    },
+    { dependencies: [mobileMenuOpen] }
+  );
 
   const navLinks = [
     { name: t("nav_home"), path: "/" },
@@ -41,70 +118,82 @@ export default function Navbar() {
   return (
     <>
       <nav className={`nav-container ${scrolled ? "scrolled" : ""}`} aria-label="Main navigation">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 16 }}>
+        <div className="nav-inner">
           <Link
             href="/"
             className="nav-logo-link"
             style={{ display: "inline-flex", alignItems: "center", gap: 10 }}
             onClick={() => setMobileMenuOpen(false)}
           >
-            <Logo size={scrolled ? 28 : 34} />
+            <Logo size={scrolled ? 26 : 30} />
             <span
               style={{
-                color: "#fdfcf7",
+                color: "var(--primary)",
                 fontFamily: "var(--display-font)",
-                fontWeight: 600,
-                fontStyle: "italic",
-                fontSize: "1.12rem",
-                letterSpacing: "0.02em",
+                fontWeight: 700,
+                fontSize: "1.22rem",
+                letterSpacing: "0.01em",
                 whiteSpace: "nowrap",
               }}
             >
-              Mohan Krishna
+              MK Garments
             </span>
           </Link>
 
-          {/* Desktop links */}
+          {/* Clean, Uncluttered Desktop Links */}
           <div className="nav-links nav-links-desktop">
-            {navLinks.map((link) => {
-              const active = pathname === link.path;
-              return (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  className={`nav-link-item ${active ? "active" : ""}`}
-                  style={{ padding: "6px 0", display: "inline-block" }}
-                >
-                  {link.name}
-                  {active && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      transition={SPRING_SNAPPY}
-                      style={{
-                        position: "absolute",
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: 1.5,
-                        background: "var(--secondary-light)",
-                      }}
-                    />
-                  )}
-                </Link>
-              );
-            })}
+            <div
+              ref={navLinksWrapRef}
+              style={{
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                gap: 26,
+              }}
+            >
+              {navLinks.map((link) => {
+                const active = pathname === link.path;
+                return (
+                  <Link
+                    key={link.path}
+                    href={link.path}
+                    ref={(el) => {
+                      linkRefs.current[link.path] = el;
+                    }}
+                    className={`nav-link-item ${active ? "active" : ""}`}
+                    style={{ padding: "6px 0", display: "inline-block" }}
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
 
-            {/* Language Switcher */}
+              <span
+                ref={indicatorRef}
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  left: 0,
+                  height: 1.5,
+                  width: 0,
+                  opacity: 0,
+                  background: "var(--primary)",
+                  pointerEvents: "none",
+                }}
+              />
+            </div>
+
             <div
               role="group"
               aria-label="Language switcher"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                background: "rgba(255,255,255,0.08)",
+                background: "rgba(125, 31, 22, 0.06)",
                 borderRadius: 100,
-                padding: 3,
-                border: "1px solid rgba(184, 146, 46, 0.25)",
+                padding: 2,
+                border: "1px solid var(--border)",
               }}
             >
               {LANG_OPTIONS.map((opt) => {
@@ -117,15 +206,14 @@ export default function Navbar() {
                     aria-label={opt.aria}
                     aria-pressed={active}
                     style={{
-                      position: "relative",
                       border: "none",
                       borderRadius: 100,
-                      padding: "4px 9px",
+                      padding: "4px 8px",
                       fontSize: "0.62rem",
                       fontWeight: 700,
                       cursor: "pointer",
-                      background: active ? "var(--secondary-light)" : "transparent",
-                      color: active ? "#001f19" : "rgba(253,252,247,0.78)",
+                      background: active ? "var(--primary)" : "transparent",
+                      color: active ? "#fcf8ef" : "var(--foreground)",
                       transition: "all 0.2s ease",
                     }}
                   >
@@ -137,7 +225,7 @@ export default function Navbar() {
 
             <button
               type="button"
-              className="nav-link-item nav-card-btn"
+              className="nav-card-btn"
               onClick={() => setCardOpen(true)}
               aria-label="View Visiting Card"
             >
@@ -153,10 +241,10 @@ export default function Navbar() {
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                background: "rgba(255,255,255,0.08)",
+                background: "rgba(125, 31, 22, 0.06)",
                 borderRadius: 100,
                 padding: 2,
-                border: "1px solid rgba(184, 146, 46, 0.25)",
+                border: "1px solid var(--border)",
               }}
             >
               {LANG_OPTIONS.map((opt) => {
@@ -175,8 +263,8 @@ export default function Navbar() {
                       fontSize: "0.6rem",
                       fontWeight: 700,
                       cursor: "pointer",
-                      background: active ? "var(--secondary-light)" : "transparent",
-                      color: active ? "#001f19" : "rgba(253,252,247,0.78)",
+                      background: active ? "var(--primary)" : "transparent",
+                      color: active ? "#fcf8ef" : "var(--foreground)",
                     }}
                   >
                     {opt.label}
@@ -190,12 +278,12 @@ export default function Navbar() {
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileMenuOpen}
               style={{
-                width: 38,
-                height: 38,
+                width: 36,
+                height: 36,
                 borderRadius: "50%",
-                border: "1px solid rgba(184, 146, 46, 0.4)",
-                background: "rgba(255,255,255,0.08)",
-                color: "#fdfcf7",
+                border: "1px solid var(--border)",
+                background: "var(--surface)",
+                color: "var(--primary)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -219,54 +307,49 @@ export default function Navbar() {
         </div>
 
         {/* Mobile dropdown */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.24 }}
+        <div
+          ref={mobileDrawerRef}
+          style={{
+            display: "none",
+            width: "100%",
+            maxWidth: 1360,
+            overflow: "hidden",
+            flexDirection: "column",
+            gap: 6,
+            paddingTop: 12,
+            marginTop: 8,
+            borderTop: "1px solid var(--border)",
+          }}
+        >
+          {[...navLinks, { name: "AI HELP", path: "/ai-assistant" }].map((link) => (
+            <Link
+              key={link.path}
+              href={link.path}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`nav-link-item ${pathname === link.path ? "active" : ""}`}
               style={{
-                width: "100%",
-                overflow: "hidden",
+                padding: "9px 4px",
                 display: "flex",
-                flexDirection: "column",
-                gap: 8,
-                paddingTop: 12,
-                borderTop: "1px solid rgba(184, 146, 46, 0.2)",
+                justifyContent: "space-between",
+                alignItems: "center",
               }}
             >
-              {[...navLinks, { name: "AI HELP", path: "/ai-assistant" }].map((link) => (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`nav-link-item ${pathname === link.path ? "active" : ""}`}
-                  style={{
-                    padding: "9px 6px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <span>{link.name}</span>
-                  <span style={{ opacity: 0.45 }}>→</span>
-                </Link>
-              ))}
-              <button
-                type="button"
-                className="nav-link-item nav-card-btn"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setCardOpen(true);
-                }}
-                style={{ width: "100%", marginTop: 4, padding: "10px 16px" }}
-              >
-                {t("nav_card")}
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <span>{link.name}</span>
+              <span style={{ opacity: 0.45 }}>→</span>
+            </Link>
+          ))}
+          <button
+            type="button"
+            className="nav-card-btn"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setCardOpen(true);
+            }}
+            style={{ width: "100%", marginTop: 4, padding: "10px 16px" }}
+          >
+            {t("nav_card")}
+          </button>
+        </div>
       </nav>
 
       <VisitingCardFlip isOpen={cardOpen} onClose={() => setCardOpen(false)} />

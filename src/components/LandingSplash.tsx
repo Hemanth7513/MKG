@@ -1,190 +1,289 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  gsap,
+  useGSAP,
+  SplitText,
+  SILK_EASE,
+  ROYAL_EASE,
+  prefersReducedMotion,
+} from "@/lib/gsap";
+import { useSplash } from "@/components/SplashContext";
 
-const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+const SPLASH_KEY = "mkg_splash_seen";
 
 export default function LandingSplash() {
-  const [visible, setVisible] = useState(true);
+  const [mounted, setMounted] = useState(true);
+  const { markSplashDone } = useSplash();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const outerRingRef = useRef<SVGCircleElement>(null);
+  const medallionRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLParagraphElement>(null);
+  const ruleRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const exitingRef = useRef(false);
+
+  const dismissFast = React.useCallback(() => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
+    tlRef.current?.kill();
+
+    try {
+      window.sessionStorage.setItem(SPLASH_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+
+    const root = rootRef.current;
+    markSplashDone();
+    if (!root || prefersReducedMotion()) {
+      setMounted(false);
+      return;
+    }
+
+    gsap.to(root, {
+      yPercent: -100,
+      duration: 0.36,
+      ease: ROYAL_EASE,
+      onComplete: () => setMounted(false),
+    });
+  }, [markSplashDone]);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const timer = setTimeout(() => {
-      setVisible(false);
-    }, prefersReduced ? 50 : 1550);
-
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setVisible(false);
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        dismissFast();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [dismissFast]);
 
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, []);
+  useGSAP(
+    () => {
+      if (!mounted) return;
+      const root = rootRef.current;
+      if (!root) return;
+
+      let alreadySeen = false;
+      try {
+        alreadySeen = window.sessionStorage.getItem(SPLASH_KEY) === "1";
+      } catch {
+        alreadySeen = false;
+      }
+
+      if (alreadySeen || prefersReducedMotion()) {
+        markSplashDone();
+        setMounted(false);
+        return;
+      }
+
+      try {
+        window.sessionStorage.setItem(SPLASH_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+
+      const split = titleRef.current
+        ? SplitText.create(titleRef.current, {
+            type: "words",
+            tag: "span",
+            mask: "words",
+            wordsClass: "gsap-split-word",
+          })
+        : null;
+
+      const tl = gsap.timeline({ defaults: { ease: SILK_EASE } });
+      tlRef.current = tl;
+
+      if (outerRingRef.current) {
+        gsap.set(outerRingRef.current, { drawSVG: "0%" });
+        tl.to(outerRingRef.current, { drawSVG: "100%", duration: 0.65 }, 0.04);
+      }
+
+      if (medallionRef.current) {
+        tl.fromTo(
+          medallionRef.current,
+          { scale: 0.85, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.5 },
+          0.08
+        );
+      }
+
+      if (split && split.words.length) {
+        tl.from(
+          split.words,
+          { yPercent: 110, opacity: 0, duration: 0.45, stagger: 0.06 },
+          0.2
+        );
+      }
+
+      if (ruleRef.current) {
+        tl.fromTo(
+          ruleRef.current,
+          { scaleX: 0, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.35 },
+          0.34
+        );
+      }
+
+      tl.add(() => {
+        exitingRef.current = true;
+        markSplashDone();
+      }, 0.85);
+
+      tl.to(
+        root,
+        {
+          yPercent: -100,
+          duration: 0.55,
+          ease: ROYAL_EASE,
+          onComplete: () => setMounted(false),
+        },
+        0.88
+      );
+
+      return () => {
+        tl.kill();
+        split?.revert();
+      };
+    },
+    { scope: rootRef, dependencies: [mounted] }
+  );
+
+  if (!mounted) return null;
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          key="mk-landing-splash"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -18 }}
-          transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
-          onClick={() => setVisible(false)}
-          role="presentation"
-          aria-hidden="true"
+    <div
+      ref={rootRef}
+      onClick={dismissFast}
+      role="presentation"
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 10000,
+        background:
+          "radial-gradient(circle at 50% 42%, #fcf6e8 0%, #f1e3c7 68%, #e8d5b0 100%)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 20,
+        cursor: "pointer",
+        userSelect: "none",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: 148,
+          height: 148,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <svg
+          viewBox="0 0 148 148"
           style={{
-            position: "fixed",
+            position: "absolute",
             inset: 0,
-            zIndex: 10000,
-            background:
-              "radial-gradient(circle at 50% 44%, #003a30 0%, #001f19 60%, #001410 100%)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 24,
-            cursor: "pointer",
-            userSelect: "none",
+            width: "100%",
+            height: "100%",
+            transform: "rotate(-90deg)",
           }}
         >
-          {/* Logo Medallion with animated gold ring */}
-          <div
+          <circle
+            cx="74"
+            cy="74"
+            r="70"
+            fill="none"
+            stroke="rgba(125, 31, 22, 0.14)"
+            strokeWidth="1.2"
+          />
+          <circle
+            ref={outerRingRef}
+            cx="74"
+            cy="74"
+            r="70"
+            fill="none"
+            stroke="#7d1f16"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        <div
+          ref={medallionRef}
+          style={{
+            width: 114,
+            height: 114,
+            borderRadius: "50%",
+            background: "#ffffff",
+            padding: 8,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow:
+              "0 14px 36px rgba(125, 31, 22, 0.14), 0 0 0 1px rgba(179, 130, 44, 0.35)",
+            overflow: "hidden",
+          }}
+        >
+          <Image
+            src="/logo.png"
+            alt="Mohan Krishna Garments"
+            width={98}
+            height={98}
+            priority
             style={{
-              position: "relative",
-              width: 152,
-              height: 152,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              borderRadius: "50%",
             }}
-          >
-            {/* Outer subtle static ring */}
-            <svg
-              viewBox="0 0 160 160"
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                transform: "rotate(-90deg)",
-              }}
-            >
-              <circle
-                cx="80"
-                cy="80"
-                r="76"
-                fill="none"
-                stroke="rgba(197, 160, 40, 0.18)"
-                strokeWidth="1.5"
-              />
-              <motion.circle
-                cx="80"
-                cy="80"
-                r="76"
-                fill="none"
-                stroke="#c5a028"
-                strokeWidth="2"
-                strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0.4 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
-              />
-            </svg>
+          />
+        </div>
+      </div>
 
-            {/* Circular white emblem housing the MK logo */}
-            <motion.div
-              initial={{ scale: 0.84, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-              style={{
-                width: 126,
-                height: 126,
-                borderRadius: "50%",
-                background: "#ffffff",
-                padding: 8,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow:
-                  "0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(197, 160, 40, 0.28)",
-                overflow: "hidden",
-              }}
-            >
-              <Image
-                src="/logo.png"
-                alt="Mohan Krishna Garments"
-                width={110}
-                height={110}
-                priority
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "contain",
-                  borderRadius: "50%",
-                }}
-              />
-            </motion.div>
-          </div>
+      <div
+        style={{
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <p
+          ref={titleRef}
+          style={{
+            fontFamily: "var(--display-font)",
+            fontSize: "clamp(1.75rem, 4vw, 2.3rem)",
+            fontWeight: 600,
+            fontStyle: "italic",
+            color: "#7d1f16",
+            letterSpacing: "0.02em",
+            lineHeight: 1.05,
+            margin: 0,
+          }}
+        >
+          Mohan Krishna
+        </p>
 
-          {/* Brand wordmark & hairline rule */}
-          <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.28, ease: EDITORIAL_EASE }}
-              style={{
-                fontFamily: "var(--display-font)",
-                fontSize: "clamp(1.75rem, 4vw, 2.35rem)",
-                fontWeight: 600,
-                fontStyle: "italic",
-                color: "#fdfcf7",
-                letterSpacing: "0.02em",
-                lineHeight: 1.05,
-                margin: 0,
-              }}
-            >
-              Mohan Krishna
-            </motion.p>
-
-            <motion.div
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.42, ease: EDITORIAL_EASE }}
-              style={{
-                width: 64,
-                height: 1,
-                background: "linear-gradient(90deg, transparent, #c5a028, transparent)",
-                transformOrigin: "center",
-              }}
-            />
-
-            <motion.p
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 0.78, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.5, ease: EDITORIAL_EASE }}
-              style={{
-                fontFamily: "var(--sans-font)",
-                fontSize: "0.66rem",
-                fontWeight: 700,
-                color: "#c5a028",
-                letterSpacing: "3.5px",
-                textTransform: "uppercase",
-                margin: 0,
-              }}
-            >
-              Garments &amp; Cloth • Vijayawada
-            </motion.p>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <div
+          ref={ruleRef}
+          style={{
+            width: 68,
+            height: 1,
+            background: "linear-gradient(90deg, transparent, #b3822c, transparent)",
+            transformOrigin: "center",
+          }}
+        />
+      </div>
+    </div>
   );
 }

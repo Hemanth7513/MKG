@@ -6,8 +6,9 @@ import {
   Noto_Sans_Devanagari,
 } from "next/font/google";
 import "./globals.css";
-import { MotionConfig } from "framer-motion";
 import { LanguageProvider } from "@/components/LanguageContext";
+import { SplashProvider } from "@/components/SplashContext";
+import SmoothScrollShell from "@/components/SmoothScrollShell";
 import Navbar from "@/components/Navbar";
 import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
@@ -47,7 +48,7 @@ const notoDevanagari = Noto_Sans_Devanagari({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#004d40",
+  themeColor: "#7d1f16",
 };
 
 export const metadata: Metadata = {
@@ -77,19 +78,21 @@ export default function RootLayout({
       className={`${cormorant.variable} ${jakarta.variable} ${notoTelugu.variable} ${notoDevanagari.variable}`}
     >
       <body>
-        <MotionConfig reducedMotion="user">
-          <LanguageProvider>
+        <LanguageProvider>
+          <SplashProvider>
             <ScrollProgressBar />
             <LandingSplash />
             <div className="mesh-bg" />
             <Navbar />
-            <PageTransition>{children}</PageTransition>
-            <Footer />
+            <SmoothScrollShell>
+              <PageTransition>{children}</PageTransition>
+              <Footer />
+            </SmoothScrollShell>
             <Analytics />
             <ChatBot />
             <ScrollToTop />
-          </LanguageProvider>
-        </MotionConfig>
+          </SplashProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

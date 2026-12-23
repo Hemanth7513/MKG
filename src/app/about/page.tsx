@@ -1,8 +1,13 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageContext";
-import { MaskedReveal, EditorialReveal } from "@/lib/motion";
+import { MaskedReveal, EditorialReveal, useBatchReveal } from "@/lib/motion";
+import CounterStat from "@/components/CounterStat";
+import StitchDivider from "@/components/StitchDivider";
+import Magnetic from "@/components/Magnetic";
+import { gsap, useGSAP, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
 
 const ArrowRight = () => (
   <svg
@@ -55,15 +60,36 @@ const values = [
   },
 ];
 
-const milestones = [
-  { stat: "1999", label: "Founded in One Town, Vijayawada" },
-  { stat: "2 Hubs", label: "Ahmedabad & Surat Direct Mills" },
-  { stat: "10 Days", label: "Fresh Catalogue Rotation" },
-  { stat: "AP & TS", label: "Active Wholesale Retail Network" },
-];
-
 export default function AboutPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const crestRingRef = useRef<SVGCircleElement>(null);
+  const crestWrapRef = useRef<HTMLDivElement>(null);
+  const valuesGridRef = useRef<HTMLDivElement>(null);
+
+  useBatchReveal(valuesGridRef, ".value-batch-card");
+
+  useGSAP(
+    () => {
+      if (!crestRingRef.current || !crestWrapRef.current) return;
+      if (prefersReducedMotion()) {
+        gsap.set(crestRingRef.current, { drawSVG: "100%" });
+        return;
+      }
+
+      gsap.set(crestRingRef.current, { drawSVG: "0%" });
+      gsap.to(crestRingRef.current, {
+        drawSVG: "100%",
+        duration: 1.4,
+        ease: SILK_EASE,
+        scrollTrigger: {
+          trigger: crestWrapRef.current,
+          start: "top 82%",
+          once: true,
+        },
+      });
+    },
+    { scope: crestWrapRef }
+  );
 
   return (
     <main style={{ minHeight: "100vh", paddingTop: "clamp(112px, 14vh, 144px)", paddingBottom: 96 }}>
@@ -74,10 +100,10 @@ export default function AboutPage() {
             Mohan Krishna Garments • {t("about_title")}
           </span>
           <h1 className="h1-hero">
-            <MaskedReveal immediate>
+            <MaskedReveal immediate waitForSplash splitBy="chars">
               Our Heritage,
             </MaskedReveal>
-            <MaskedReveal immediate delay={0.1}>
+            <MaskedReveal immediate waitForSplash splitBy="words" delay={0.1}>
               <span className="text-outline">Built on Trust</span>
             </MaskedReveal>
           </h1>
@@ -101,10 +127,12 @@ export default function AboutPage() {
               </p>
             </EditorialReveal>
 
-            <EditorialReveal delay={0.1} className="col-span-7">
+            <EditorialReveal delay={0.1} variant="curtain" className="col-span-7">
               <div
+                ref={crestWrapRef}
                 className="surface-dark"
                 style={{
+                  position: "relative",
                   height: "100%",
                   minHeight: 360,
                   padding: "clamp(36px, 5vw, 64px)",
@@ -114,8 +142,32 @@ export default function AboutPage() {
                   justifyContent: "center",
                   textAlign: "center",
                   gap: 20,
+                  overflow: "hidden",
                 }}
               >
+                <svg
+                  viewBox="0 0 280 280"
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    width: 280,
+                    height: 280,
+                    opacity: 0.24,
+                    pointerEvents: "none",
+                  }}
+                >
+                  <circle
+                    ref={crestRingRef}
+                    cx="140"
+                    cy="140"
+                    r="130"
+                    fill="none"
+                    stroke="#ebcb70"
+                    strokeWidth="1.25"
+                    strokeDasharray="6 6"
+                  />
+                </svg>
+
                 <span className="pill-badge pill-badge-gold">EST. 1999 • VIJAYAWADA</span>
                 <p
                   style={{
@@ -129,8 +181,8 @@ export default function AboutPage() {
                 >
                   MKG
                 </p>
-                <div style={{ width: 56, height: 1, background: "rgba(226, 194, 104, 0.45)" }} />
-                <p style={{ maxWidth: 440, color: "rgba(253,252,247,0.78)", fontSize: "1rem", lineHeight: 1.7 }}>
+                <div style={{ width: 56, height: 1, background: "rgba(235, 203, 112, 0.45)" }} />
+                <p style={{ maxWidth: 440, color: "rgba(253,252,247,0.8)", fontSize: "1rem", lineHeight: 1.7 }}>
                   Dedicated exclusively to wholesale ladies wear — supplying retailers, boutiques, and resellers across Andhra Pradesh and Telangana.
                 </p>
               </div>
@@ -140,64 +192,70 @@ export default function AboutPage() {
       </section>
 
       {/* ── MILESTONES BENTO STRIP ── */}
-      <section style={{ paddingBottom: "clamp(48px, 7vw, 88px)" }}>
+      <section style={{ paddingBottom: "clamp(36px, 5vw, 64px)" }}>
         <div className="section-container">
           <EditorialReveal>
             <div className="bento-stats">
-              {milestones.map((m) => (
-                <div key={m.stat} className="stat-card">
-                  <div className="stat-number" style={{ fontSize: "clamp(2rem, 3.4vw, 2.9rem)" }}>
-                    {m.stat}
-                  </div>
-                  <div className="stat-label">{m.label}</div>
+              <CounterStat end={1999} label="Founded in One Town, Vijayawada" />
+              <CounterStat end={2} suffix=" Hubs" label="Ahmedabad & Surat Direct Mills" />
+              <CounterStat end={10} suffix=" Days" label="Fresh Catalogue Rotation" />
+              <div className="stat-card">
+                <div className="stat-number" style={{ fontSize: "clamp(2rem, 3.4vw, 2.9rem)" }}>
+                  AP &amp; TS
                 </div>
-              ))}
+                <div style={{ width: 28, height: 1.5, background: "var(--secondary)", marginTop: 12 }} />
+                <div className="stat-label" style={{ marginTop: 10 }}>
+                  Active Wholesale Retail Network
+                </div>
+              </div>
             </div>
           </EditorialReveal>
         </div>
       </section>
 
+      <div className="section-container">
+        <StitchDivider label="OUR PRINCIPLES" />
+      </div>
+
       {/* ── VALUES ── */}
-      <section style={{ paddingBottom: "clamp(48px, 7vw, 88px)" }}>
+      <section style={{ paddingBottom: "clamp(48px, 7vw, 88px)", paddingTop: 16 }}>
         <div className="section-container">
           <div style={{ marginBottom: 32 }}>
             <span className="eyebrow" style={{ marginBottom: 10 }}>
               Core Principles
             </span>
             <h2 className="h2-section">
-              <MaskedReveal>What Guides Us</MaskedReveal>
+              <MaskedReveal splitBy="words" deps={[language]}>What Guides Us</MaskedReveal>
             </h2>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 22 }}>
-            {values.map((v, idx) => (
-              <EditorialReveal key={v.title} delay={idx * 0.06}>
-                <div className="surface-card" style={{ padding: "32px 28px", height: "100%", display: "flex", flexDirection: "column", gap: 16 }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <div
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: 12,
-                        background: "var(--accent)",
-                        color: "var(--primary)",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {v.icon}
-                    </div>
-                    <span className="index-num">{v.num}</span>
+          <div ref={valuesGridRef} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 22 }}>
+            {values.map((v) => (
+              <div key={v.title} className="surface-card value-batch-card" style={{ padding: "32px 28px", height: "100%", display: "flex", flexDirection: "column", gap: 16 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <div
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 12,
+                      background: "var(--accent)",
+                      color: "var(--primary)",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {v.icon}
                   </div>
-                  <h3 className="h3-card" style={{ fontSize: "1.7rem" }}>
-                    {v.title}
-                  </h3>
-                  <p style={{ color: "var(--muted)", fontSize: "0.92rem", lineHeight: 1.7 }}>
-                    {v.desc}
-                  </p>
+                  <span className="index-num">{v.num}</span>
                 </div>
-              </EditorialReveal>
+                <h3 className="h3-card" style={{ fontSize: "1.7rem" }}>
+                  {v.title}
+                </h3>
+                <p style={{ color: "var(--muted)", fontSize: "0.92rem", lineHeight: 1.7 }}>
+                  {v.desc}
+                </p>
+              </div>
             ))}
           </div>
         </div>
@@ -206,7 +264,7 @@ export default function AboutPage() {
       {/* ── CTA ── */}
       <section>
         <div className="section-container">
-          <EditorialReveal>
+          <EditorialReveal variant="curtain">
             <div
               className="surface-card"
               style={{
@@ -216,6 +274,7 @@ export default function AboutPage() {
                 alignItems: "center",
                 flexWrap: "wrap",
                 gap: 24,
+                borderColor: "var(--border-gold)",
               }}
             >
               <div>
@@ -227,12 +286,16 @@ export default function AboutPage() {
                 </h2>
               </div>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <Link href="/contact" className="btn-primary btn-gold">
-                  Partner With Us <ArrowRight />
-                </Link>
-                <Link href="/collections" className="btn-primary">
-                  Browse Collections
-                </Link>
+                <Magnetic strength={0.22}>
+                  <Link href="/contact" className="btn-primary btn-gold">
+                    Partner With Us <ArrowRight />
+                  </Link>
+                </Magnetic>
+                <Magnetic strength={0.2}>
+                  <Link href="/collections" className="btn-primary">
+                    Browse Collections
+                  </Link>
+                </Magnetic>
               </div>
             </div>
           </EditorialReveal>

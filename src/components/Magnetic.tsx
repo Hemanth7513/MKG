@@ -1,34 +1,52 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { gsap, useGSAP, ScrollTrigger, prefersReducedMotion, ZARI_EASE } from "@/lib/gsap";
 
-export default function Magnetic({ children, strength = 0.35 }: { children: React.ReactNode; strength?: number }) {
+export default function Magnetic({
+  children,
+  strength = 0.28,
+}: {
+  children: React.ReactNode;
+  strength?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const middleX = e.clientX - (left + width / 2);
-    const middleY = e.clientY - (top + height / 2);
-    setPosition({ x: middleX * strength, y: middleY * strength });
-  };
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el) return;
+      if (prefersReducedMotion() || ScrollTrigger.isTouch) return;
 
-  const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
-  };
+      const xTo = gsap.quickTo(el, "x", { duration: 0.45, ease: "power3.out" });
+      const yTo = gsap.quickTo(el, "y", { duration: 0.45, ease: "power3.out" });
+
+      const onMove = (e: MouseEvent) => {
+        const rect = el.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+        xTo(dx);
+        yTo(dy);
+      };
+
+      const onLeave = () => {
+        gsap.to(el, { x: 0, y: 0, duration: 0.65, ease: ZARI_EASE });
+      };
+
+      el.addEventListener("mousemove", onMove);
+      el.addEventListener("mouseleave", onLeave);
+
+      return () => {
+        el.removeEventListener("mousemove", onMove);
+        el.removeEventListener("mouseleave", onLeave);
+      };
+    },
+    { scope: ref, dependencies: [strength] }
+  );
 
   return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: "spring", stiffness: 220, damping: 15, mass: 0.2 }}
-      style={{ display: "inline-block" }}
-    >
+    <div ref={ref} style={{ display: "inline-block" }}>
       {children}
-    </motion.div>
+    </div>
   );
 }

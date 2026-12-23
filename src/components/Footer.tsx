@@ -2,7 +2,8 @@
 
 import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { EditorialReveal } from "@/lib/motion";
+import { EditorialReveal, MaskedReveal } from "@/lib/motion";
+import StitchDivider from "@/components/StitchDivider";
 
 const emptySubscribe = () => () => {};
 
@@ -16,42 +17,44 @@ export default function Footer() {
   return (
     <footer
       style={{
-        padding: "clamp(64px, 8vw, 108px) 0 clamp(32px, 4vw, 48px)",
-        background: "#001f19",
-        color: "#fdfcf7",
-        borderTop: "1px solid rgba(184, 146, 46, 0.2)",
-        marginTop: "clamp(56px, 8vw, 96px)",
+        padding: "clamp(56px, 7vw, 96px) 0 clamp(28px, 4vw, 44px)",
+        background: "linear-gradient(180deg, #4e110b 0%, #330a06 100%)",
+        color: "#fcf8ef",
+        borderTop: "2px solid rgba(228, 193, 112, 0.35)",
+        marginTop: "clamp(48px, 6vw, 80px)",
       }}
     >
       <div className="section-container">
-        <EditorialReveal>
-          <div style={{ textAlign: "center", marginBottom: "clamp(36px, 5vw, 56px)" }}>
-            <h2
-              style={{
-                fontFamily: "var(--display-font)",
-                fontWeight: 600,
-                fontStyle: "italic",
-                fontSize: "clamp(2.8rem, 8.5vw, 7rem)",
-                letterSpacing: "-0.02em",
-                lineHeight: 0.94,
-                marginBottom: 14,
-              }}
-            >
-              Mohan Krishna
-            </h2>
+        <div style={{ textAlign: "center", marginBottom: "clamp(24px, 4vw, 40px)" }}>
+          <h2
+            style={{
+              fontFamily: "var(--display-font)",
+              fontWeight: 600,
+              fontStyle: "italic",
+              fontSize: "clamp(2.8rem, 8.5vw, 7rem)",
+              letterSpacing: "-0.02em",
+              lineHeight: 0.94,
+              marginBottom: 14,
+            }}
+          >
+            <MaskedReveal splitBy="chars">Mohan Krishna</MaskedReveal>
+          </h2>
+          <EditorialReveal delay={0.12}>
             <p
               style={{
                 color: "var(--secondary-light)",
                 fontWeight: 700,
-                letterSpacing: "0.22em",
+                letterSpacing: "0.24em",
                 fontSize: "0.7rem",
                 textTransform: "uppercase",
               }}
             >
               Sri Lakshmi Ganapathi Enterprises • Vijayawada • Since 1999
             </p>
-          </div>
-        </EditorialReveal>
+          </EditorialReveal>
+        </div>
+
+        <StitchDivider label="WHOLESALE ATELIER" color="var(--secondary-light)" />
 
         <nav
           aria-label="Footer navigation"
@@ -60,6 +63,7 @@ export default function Footer() {
             justifyContent: "center",
             gap: "clamp(20px, 4vw, 48px)",
             flexWrap: "wrap",
+            marginTop: 12,
             marginBottom: "clamp(32px, 4vw, 48px)",
             fontWeight: 600,
             letterSpacing: "0.18em",

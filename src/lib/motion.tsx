@@ -1,21 +1,18 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import {
+  gsap,
+  useGSAP,
+  SplitText,
+  ScrollTrigger,
+  SILK_EASE,
+  containsIndicScript,
+  prefersReducedMotion,
+} from "@/lib/gsap";
+import { useSplash } from "@/components/SplashContext";
 
 export const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
-
-export const SPRING_SNAPPY = {
-  type: "spring" as const,
-  stiffness: 380,
-  damping: 32,
-  mass: 0.8,
-};
-
-export const VIEWPORT_ONCE = {
-  once: true,
-  amount: "some" as const,
-};
 
 interface MaskedRevealProps {
   children: React.ReactNode;
@@ -24,41 +21,118 @@ interface MaskedRevealProps {
   className?: string;
   style?: React.CSSProperties;
   immediate?: boolean;
+  waitForSplash?: boolean;
+  splitBy?: "chars" | "words" | "lines";
+  deps?: unknown[];
 }
 
 /**
- * Current editorial baseline-mask text reveal.
- * Slides content cleanly upward from inside an overflow-hidden frame.
+ * GSAP SplitText editorial reveal.
+ * Uses masked character/word/line choreography with automatic Indic script safety
+ * (never breaks Telugu or Devanagari conjuncts) and autoSplit font/resize handling.
  */
 export function MaskedReveal({
   children,
   delay = 0,
-  duration = 0.72,
+  duration = 0.85,
   className,
   style,
   immediate = false,
+  waitForSplash = false,
+  splitBy = "words",
+  deps = [],
 }: MaskedRevealProps) {
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const { splashDone } = useSplash();
+  const ready = !waitForSplash || splashDone;
+
+  useGSAP(
+    () => {
+      const el = containerRef.current;
+      if (!el || !ready) return;
+
+      if (prefersReducedMotion()) {
+        gsap.set(el, { opacity: 1, clearProps: "transform" });
+        return;
+      }
+
+      const rawText = el.textContent || "";
+      const isIndic = containsIndicScript(rawText);
+      const effectiveMode = isIndic ? "lines" : splitBy;
+
+      const splitType =
+        effectiveMode === "chars"
+          ? "lines,words,chars"
+          : effectiveMode === "words"
+          ? "lines,words"
+          : "lines";
+
+      let tween: gsap.core.Animation | null = null;
+
+      const split = SplitText.create(el, {
+        type: splitType,
+        tag: "span",
+        mask: effectiveMode,
+        linesClass: "gsap-split-line",
+        wordsClass: "gsap-split-word",
+        charsClass: "gsap-split-char",
+        autoSplit: true,
+        onSplit(self) {
+          const targets =
+            effectiveMode === "chars"
+              ? self.chars
+              : effectiveMode === "words"
+              ? self.words
+              : self.lines;
+
+          if (!targets.length) return;
+
+          const staggerVal =
+            effectiveMode === "chars" ? 0.018 : effectiveMode === "words" ? 0.045 : 0.09;
+
+          tween?.kill();
+          tween = gsap.from(targets, {
+            yPercent: 115,
+            opacity: 0.01,
+            rotateX: effectiveMode === "chars" ? -18 : 0,
+            duration,
+            delay,
+            stagger: staggerVal,
+            ease: SILK_EASE,
+            clearProps: "transform",
+            ...(immediate
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: el,
+                    start: "top 88%",
+                    once: true,
+                  },
+                }),
+          });
+          return tween;
+        },
+      });
+
+      return () => {
+        tween?.kill();
+        split.revert();
+      };
+    },
+    { scope: containerRef, dependencies: [ready, immediate, splitBy, ...deps], revertOnUpdate: true }
+  );
+
   return (
     <span
+      ref={containerRef}
       className={className}
       style={{
         display: "block",
-        overflow: "hidden",
-        paddingBottom: "0.08em",
-        marginBottom: "-0.08em",
+        opacity: waitForSplash && !splashDone ? 0 : 1,
         ...style,
       }}
     >
-      <motion.span
-        style={{ display: "block" }}
-        initial={{ y: "105%", opacity: 0.001 }}
-        {...(immediate
-          ? { animate: { y: "0%", opacity: 1 } }
-          : { whileInView: { y: "0%", opacity: 1 }, viewport: VIEWPORT_ONCE })}
-        transition={{ duration, delay, ease: EDITORIAL_EASE }}
-      >
-        {children}
-      </motion.span>
+      {children}
     </span>
   );
 }
@@ -70,29 +144,147 @@ interface EditorialRevealProps {
   y?: number;
   className?: string;
   style?: React.CSSProperties;
+  immediate?: boolean;
+  waitForSplash?: boolean;
+  variant?: "lift" | "curtain";
 }
 
 /**
- * Smooth, weighted scroll-in block reveal using GPU-composited properties only.
+ * GSAP ScrollTrigger block reveal supporting tactile lift or silk-curtain clipPath unveil.
  */
 export function EditorialReveal({
   children,
   delay = 0,
-  duration = 0.65,
-  y = 20,
+  duration = 0.8,
+  y = 28,
   className,
   style,
+  immediate = false,
+  waitForSplash = false,
+  variant = "lift",
 }: EditorialRevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { splashDone } = useSplash();
+  const ready = !waitForSplash || splashDone;
+
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el || !ready) return;
+
+      if (prefersReducedMotion()) {
+        gsap.set(el, { opacity: 1, clearProps: "transform,clipPath" });
+        return;
+      }
+
+      if (variant === "curtain") {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(14% 0% 0% 0% round 18px)", opacity: 0.05, y: 18 },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 18px)",
+            opacity: 1,
+            y: 0,
+            duration: duration + 0.15,
+            delay,
+            ease: SILK_EASE,
+            clearProps: "clipPath,transform",
+            ...(immediate
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: el,
+                    start: "top 88%",
+                    once: true,
+                  },
+                }),
+          }
+        );
+        return;
+      }
+
+      gsap.fromTo(
+        el,
+        { opacity: 0, y },
+        {
+          opacity: 1,
+          y: 0,
+          duration,
+          delay,
+          ease: SILK_EASE,
+          clearProps: "transform",
+          ...(immediate
+            ? {}
+            : {
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top 89%",
+                  once: true,
+                },
+              }),
+        }
+      );
+    },
+    { scope: ref, dependencies: [ready, immediate, variant], revertOnUpdate: true }
+  );
+
   return (
-    <motion.div
+    <div
+      ref={ref}
       className={className}
-      style={style}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={VIEWPORT_ONCE}
-      transition={{ duration, delay, ease: EDITORIAL_EASE }}
+      style={{
+        opacity: waitForSplash && !splashDone ? 0 : undefined,
+        ...style,
+      }}
     >
       {children}
-    </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Helper hook for staggered ScrollTrigger.batch card grids.
+ */
+export function useBatchReveal(
+  containerRef: React.RefObject<HTMLElement | null>,
+  selector: string,
+  deps: unknown[] = []
+) {
+  useGSAP(
+    () => {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const items = gsap.utils.toArray<HTMLElement>(selector, container);
+      if (!items.length) return;
+
+      if (prefersReducedMotion()) {
+        gsap.set(items, { opacity: 1, y: 0, scale: 1 });
+        return;
+      }
+
+      gsap.set(items, { opacity: 0, y: 34, scale: 0.97 });
+
+      const triggers = ScrollTrigger.batch(items, {
+        start: "top 90%",
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.85,
+            stagger: 0.08,
+            ease: SILK_EASE,
+            clearProps: "transform",
+          });
+        },
+      });
+
+      return () => {
+        triggers.forEach((tr) => tr.kill());
+      };
+    },
+    { scope: containerRef, dependencies: deps, revertOnUpdate: true }
   );
 }

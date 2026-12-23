@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { gsap, useGSAP, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
 
 interface CounterStatProps {
   end: number;
@@ -8,41 +9,116 @@ interface CounterStatProps {
   prefix?: string;
   label: string;
   duration?: number;
+  dark?: boolean;
 }
 
-export default function CounterStat({ end, suffix = "", prefix = "", label, duration = 2000 }: CounterStatProps) {
-  const [count, setCount] = useState(0);
-  const [started, setStarted] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+export default function CounterStat({
+  end,
+  suffix = "",
+  prefix = "",
+  label,
+  duration = 1.6,
+  dark = false,
+}: CounterStatProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting && !started) setStarted(true); },
-      { threshold: 0.5 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [started]);
+  useGSAP(
+    () => {
+      const card = cardRef.current;
+      const numEl = numRef.current;
+      if (!card || !numEl) return;
 
-  useEffect(() => {
-    if (!started) return;
-    let startTime: number | null = null;
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setCount(Math.floor(eased * end));
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, [started, end, duration]);
+      if (prefersReducedMotion()) {
+        numEl.textContent = String(end);
+        if (lineRef.current) gsap.set(lineRef.current, { scaleX: 1 });
+        return;
+      }
+
+      const counter = { val: 0 };
+      numEl.textContent = "0";
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: card,
+          start: "top 88%",
+          once: true,
+        },
+      });
+
+      tl.to(counter, {
+        val: end,
+        duration,
+        ease: SILK_EASE,
+        snap: { val: 1 },
+        onUpdate: () => {
+          numEl.textContent = String(Math.round(counter.val));
+        },
+      });
+
+      if (lineRef.current) {
+        tl.fromTo(
+          lineRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.75, ease: SILK_EASE },
+          0.15
+        );
+      }
+
+      return () => {
+        tl.kill();
+      };
+    },
+    { scope: cardRef, dependencies: [end, duration] }
+  );
 
   return (
-    <div ref={ref} className="stat-card">
-      <div className="stat-number">
-        {prefix}<span>{count}</span><span className="stat-unit">{suffix}</span>
+    <div
+      ref={cardRef}
+      className="stat-card"
+      style={
+        dark
+          ? {
+              background: "rgba(255, 255, 255, 0.03)",
+              borderColor: "rgba(216, 180, 84, 0.2)",
+            }
+          : undefined
+      }
+    >
+      <div
+        className="stat-number"
+        style={dark ? { color: "#fdfcf7" } : undefined}
+      >
+        {prefix}
+        <span ref={numRef}>{end}</span>
+        <span
+          className="stat-unit"
+          style={dark ? { color: "var(--secondary-light)" } : undefined}
+        >
+          {suffix}
+        </span>
       </div>
-      <div className="stat-label">{label}</div>
+      <div
+        ref={lineRef}
+        style={{
+          width: 28,
+          height: 1.5,
+          background: dark ? "var(--secondary-light)" : "var(--secondary)",
+          marginTop: 12,
+          transformOrigin: "left center",
+        }}
+      />
+      <div
+        className="stat-label"
+        style={
+          dark
+            ? { color: "rgba(253, 252, 247, 0.66)", marginTop: 10 }
+            : { marginTop: 10 }
+        }
+      >
+        {label}
+      </div>
     </div>
   );
 }
