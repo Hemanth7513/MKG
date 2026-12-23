@@ -1,25 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Cormorant_Garamond,
-  Plus_Jakarta_Sans,
-  Noto_Sans_Telugu,
-  Noto_Sans_Devanagari,
-} from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { MotionConfig } from "framer-motion";
+import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/LanguageContext";
 import Navbar from "@/components/Navbar";
-import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
-import LandingSplash from "@/components/LandingSplash";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
-import { Analytics } from "@vercel/analytics/next";
 import ChatBot from "@/components/ChatBot";
 import ScrollToTop from "@/components/ScrollToTop";
+import { BUSINESS, SITE_URL } from "@/lib/business";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600"],
   style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
@@ -27,34 +21,53 @@ const cormorant = Cormorant_Garamond({
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const notoTelugu = Noto_Sans_Telugu({
-  subsets: ["telugu"],
-  weight: ["400", "600", "700"],
-  variable: "--font-telugu",
-  display: "swap",
-});
-
-const notoDevanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["400", "600", "700"],
-  variable: "--font-devanagari",
-  display: "swap",
-});
-
 export const viewport: Viewport = {
-  themeColor: "#004d40",
+  themeColor: "#06211c",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear in Vijayawada",
+    template: "%s | Mohan Krishna Garments",
+  },
   description:
-    "Exclusive Wholesale Dealers for Ladies Wear in Vijayawada. Specializing in 3-Piece Sets, Lehangas, Fancy Wear, Nightwear, Leggings & Co-ord Sets.",
+    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999. 3-Piece Sets, Lehangas, Nightwear, Leggings, Fancy Wear & Co-ord Sets.",
   manifest: "/manifest.json",
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    type: "website",
+    siteName: BUSINESS.brandName,
+    title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear in Vijayawada",
+    description:
+      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999. Fresh catalogues every 10 days.",
+    url: SITE_URL,
+    locale: "en_IN",
+    images: [
+      {
+        url: "/images/three-piece.jpg",
+        width: 717,
+        height: 1024,
+        alt: "Mohan Krishna Garments wholesale ladies wear collection",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+    description:
+      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
+    images: ["/images/three-piece.jpg"],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -66,28 +79,67 @@ export const metadata: Metadata = {
   },
 };
 
+const localBusinessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ClothingStore",
+  name: BUSINESS.brandName,
+  legalName: BUSINESS.legalName,
+  description:
+    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
+  url: SITE_URL,
+  image: `${SITE_URL}/images/three-piece.jpg`,
+  logo: `${SITE_URL}/logo.png`,
+  email: BUSINESS.email,
+  telephone: BUSINESS.primaryPhoneDigits,
+  foundingDate: String(BUSINESS.establishedYear),
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: `${BUSINESS.address.line1}, ${BUSINESS.address.line2}`,
+    addressLocality: BUSINESS.address.city,
+    postalCode: BUSINESS.address.postalCode,
+    addressCountry: BUSINESS.address.country,
+  },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ],
+      opens: "10:00",
+      closes: "20:00",
+    },
+  ],
+  sameAs: [BUSINESS.mapsUrl],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} ${notoTelugu.variable} ${notoDevanagari.variable}`}
-    >
+    <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd),
+          }}
+        />
         <MotionConfig reducedMotion="user">
           <LanguageProvider>
             <ScrollProgressBar />
-            <LandingSplash />
-            <div className="mesh-bg" />
             <Navbar />
-            <PageTransition>{children}</PageTransition>
+            <div id="main-content">{children}</div>
             <Footer />
-            <Analytics />
             <ChatBot />
             <ScrollToTop />
+            <Analytics />
           </LanguageProvider>
         </MotionConfig>
       </body>
