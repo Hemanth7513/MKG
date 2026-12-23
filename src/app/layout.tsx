@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/next";
-import { LanguageProvider } from "@/components/LanguageContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ScrollProgressBar from "@/components/ScrollProgressBar";
 import ChatBot from "@/components/ChatBot";
 import ScrollToTop from "@/components/ScrollToTop";
 import { BUSINESS, SITE_URL } from "@/lib/business";
@@ -54,19 +51,19 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/images/three-piece.jpg",
-        width: 717,
-        height: 1024,
-        alt: "Mohan Krishna Garments wholesale ladies wear collection",
+        url: "/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Mohan Krishna Garments & Cloth",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
     description:
       "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
-    images: ["/images/three-piece.jpg"],
+    images: ["/icon-512.png"],
   },
   appleWebApp: {
     capable: true,
@@ -87,7 +84,7 @@ const localBusinessJsonLd = {
   description:
     "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
   url: SITE_URL,
-  image: `${SITE_URL}/images/three-piece.jpg`,
+  image: `${SITE_URL}/logo.png`,
   logo: `${SITE_URL}/logo.png`,
   email: BUSINESS.email,
   telephone: BUSINESS.primaryPhoneDigits,
@@ -131,17 +128,12 @@ export default function RootLayout({
             __html: JSON.stringify(localBusinessJsonLd),
           }}
         />
-        <MotionConfig reducedMotion="user">
-          <LanguageProvider>
-            <ScrollProgressBar />
-            <Navbar />
-            <div id="main-content">{children}</div>
-            <Footer />
-            <ChatBot />
-            <ScrollToTop />
-            <Analytics />
-          </LanguageProvider>
-        </MotionConfig>
+        <Navbar />
+        <div id="main-content">{children}</div>
+        <Footer />
+        <ChatBot />
+        <ScrollToTop />
+        <Analytics />
       </body>
     </html>
   );

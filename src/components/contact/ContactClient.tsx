@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useLanguage } from "@/components/LanguageContext";
+import VisitingCardFlip from "@/components/VisitingCardFlip";
+import { t } from "@/lib/i18n";
 import {
   BUSINESS,
   getContactName,
@@ -33,9 +34,9 @@ interface FormErrors {
 }
 
 export default function ContactClient() {
-  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState<boolean | null>(null);
   const [addrCopyState, setAddrCopyState] = useState<"idle" | "ok" | "fail">("idle");
+  const [cardOpen, setCardOpen] = useState(false);
 
   const [shopName, setShopName] = useState("");
   const [city, setCity] = useState("");
@@ -124,15 +125,34 @@ export default function ContactClient() {
     <main style={{ paddingTop: "clamp(38px, 5vw, 60px)", paddingBottom: "clamp(60px, 8vw, 96px)" }}>
       {/* Header */}
       <section style={{ paddingBottom: "clamp(28px, 4vw, 48px)" }}>
-        <div className="section-container">
-          <span className="eyebrow" style={{ marginBottom: 12 }}>
-            {t("contact_eyebrow")} • {t("wholesale_tag")}
-          </span>
-          <h1 className="h1-hero">
-            {t("contact_hero_l1")}
-            <br />
-            <span className="text-italic-gold">{t("contact_hero_l2")}</span>
-          </h1>
+        <div
+          className="section-container"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            flexWrap: "wrap",
+            gap: 20,
+          }}
+        >
+          <div>
+            <span className="eyebrow" style={{ marginBottom: 12 }}>
+              {t("contact_eyebrow")} • {t("wholesale_tag")}
+            </span>
+            <h1 className="h1-hero">
+              {t("contact_hero_l1")}
+              <br />
+              <span className="text-italic-gold">{t("contact_hero_l2")}</span>
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setCardOpen(true)}
+            className="btn-editorial btn-outline btn-sm"
+          >
+            {t("nav_card")}
+          </button>
         </div>
       </section>
 
@@ -141,7 +161,6 @@ export default function ContactClient() {
           <div className="split-grid">
             {/* LEFT: Direct Contact Hierarchy + Showroom Address */}
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {/* Prominent WhatsApp Action */}
               <a
                 href={buildWhatsAppUrl(buildGeneralEnquiryMessage())}
                 target="_blank"
@@ -183,7 +202,6 @@ export default function ContactClient() {
                 <ArrowRightIcon size={16} />
               </a>
 
-              {/* Callable Proprietors / Sales Cards */}
               {BUSINESS.contacts.map((person) => (
                 <div
                   key={person.name}
@@ -217,7 +235,6 @@ export default function ContactClient() {
                 </div>
               ))}
 
-              {/* Email */}
               <a
                 href={`mailto:${BUSINESS.email}`}
                 className="surface-card"
@@ -243,7 +260,6 @@ export default function ContactClient() {
                 </div>
               </a>
 
-              {/* Showroom Address & IST Hours */}
               <div
                 className="surface-card"
                 style={{ padding: "22px 22px", display: "flex", flexDirection: "column", gap: 16 }}
@@ -380,7 +396,6 @@ export default function ContactClient() {
                   height="100%"
                   style={{ border: 0 }}
                   allowFullScreen
-                  loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   title="Mohan Krishna Garments showroom location in One Town, Vijayawada"
                 />
@@ -407,7 +422,7 @@ export default function ContactClient() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))",
                     gap: 14,
                   }}
                 >
@@ -574,6 +589,8 @@ export default function ContactClient() {
           </div>
         </div>
       </section>
+
+      <VisitingCardFlip isOpen={cardOpen} onClose={() => setCardOpen(false)} />
     </main>
   );
 }

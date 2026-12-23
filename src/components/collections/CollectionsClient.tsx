@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useLanguage } from "@/components/LanguageContext";
+import { t } from "@/lib/i18n";
 import {
   COLLECTIONS,
   getCollectionById,
@@ -13,7 +13,7 @@ import {
   type CollectionItem,
 } from "@/lib/collections";
 import { buildCategoryEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
-import { CheckIcon, ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { ArrowLeftIcon, CheckIcon, ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
 import QuoteBuilder, { type QuoteEntry } from "./QuoteBuilder";
 import ImageLightbox from "./ImageLightbox";
 
@@ -100,7 +100,6 @@ const Showcase3D = dynamic(() => import("./Showcase3D"), {
 });
 
 export default function CollectionsClient() {
-  const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
@@ -204,10 +203,7 @@ export default function CollectionsClient() {
     setLastRemoved(null);
   };
 
-  const visibleItems = selectedCategory
-    ? COLLECTIONS.filter((c) => c.id === selectedCategory)
-    : COLLECTIONS;
-
+  const singleItem = selectedCategory ? getCollectionById(selectedCategory) ?? null : null;
   const lightboxIndex = lightboxItem ? getCollectionIndex(lightboxItem.id) : 0;
 
   return (
@@ -308,7 +304,7 @@ export default function CollectionsClient() {
                   : "btn-editorial btn-subtle btn-sm"
               }
             >
-              All ({COLLECTIONS.length})
+              {t("cat_all")} ({COLLECTIONS.length})
             </button>
             {COLLECTIONS.map((item) => {
               const active = selectedCategory === item.id;
@@ -336,159 +332,320 @@ export default function CollectionsClient() {
       {viewMode === "grid" ? (
         <section>
           <div className="section-container">
-            <div className="lookbook-grid">
-              {visibleItems.map((item) => {
-                const inQuote = quoteIds.has(item.id);
-                const title = t(item.titleKey);
-                return (
-                  <article
-                    key={item.id}
-                    className={`catalogue-card${inQuote ? " selected" : ""}`}
+            {singleItem ? (
+              /* Balanced 2-column detail feature when one category is selected */
+              <article
+                className={`single-category-feature${quoteIds.has(singleItem.id) ? " selected" : ""}`}
+              >
+                <div
+                  className="catalogue-media"
+                  style={{ aspectRatio: "3 / 4", minHeight: 340, maxHeight: 600 }}
+                >
+                  <Image
+                    src={singleItem.img}
+                    alt={t(singleItem.titleKey)}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 45vw"
+                    className="catalogue-img"
+                  />
+                  <span className="tag-flag">{t(singleItem.tagKey)}</span>
+                  <span className="ref-flag">
+                    {t("cat_ref_label")} {singleItem.num}
+                  </span>
+                  <button
+                    type="button"
+                    className="zoom-trigger"
+                    aria-label={`${t("view_enlarge")}: ${t(singleItem.titleKey)}`}
+                    onClick={() => setLightboxItem(singleItem)}
                   >
-                    <div className="catalogue-media">
-                      <Image
-                        src={item.img}
-                        alt={title}
-                        fill
-                        sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="catalogue-img"
-                      />
-                      <span className="tag-flag">{t(item.tagKey)}</span>
-                      <span className="ref-flag">
-                        {t("cat_ref_label")} {item.num}
-                      </span>
-                      <button
-                        type="button"
-                        className="zoom-trigger"
-                        aria-label={`${t("view_enlarge")}: ${title}`}
-                        onClick={() => setLightboxItem(item)}
-                      >
-                        <ExpandIcon size={15} />
-                      </button>
-                    </div>
+                    <ExpandIcon size={15} />
+                  </button>
+                </div>
 
-                    <div
+                <div
+                  style={{
+                    padding: "clamp(24px, 4vw, 42px)",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    gap: 16,
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                    <span className="eyebrow">
+                      {t("cat_ref_label")} {singleItem.num} • {t(singleItem.tagKey)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => selectCategory(null)}
+                      className="btn-editorial btn-subtle btn-sm"
+                    >
+                      <ArrowLeftIcon size={14} />
+                      {t("cat_back_all")}
+                    </button>
+                  </div>
+
+                  <h2 className="h2-section">{t(singleItem.titleKey)}</h2>
+
+                  <p style={{ color: "var(--muted)", fontSize: "0.98rem", lineHeight: 1.7 }}>
+                    {t(singleItem.descKey)}
+                  </p>
+
+                  <dl
+                    style={{
+                      display: "grid",
+                      gap: 8,
+                      paddingBlock: 14,
+                      borderTop: "1px solid var(--border-subtle)",
+                      borderBottom: "1px solid var(--border-subtle)",
+                      fontSize: "0.88rem",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                      <dt style={{ color: "var(--muted)" }}>{t("cat_moq_label")}</dt>
+                      <dd style={{ fontWeight: 600, color: "var(--primary)" }}>
+                        {t(singleItem.moqKey)}
+                      </dd>
+                    </div>
+                    {singleItem.fabricKey && (
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                        <dt style={{ color: "var(--muted)" }}>{t("cat_fabric_label")}</dt>
+                        <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
+                          {t(singleItem.fabricKey)}
+                        </dd>
+                      </div>
+                    )}
+                    {singleItem.coloursKey && (
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                        <dt style={{ color: "var(--muted)" }}>{t("cat_colours_label")}</dt>
+                        <dd style={{ fontWeight: 600, color: "var(--primary)" }}>
+                          {t(singleItem.coloursKey)}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+
+                  <div>
+                    <p
                       style={{
-                        padding: "20px",
-                        display: "flex",
-                        flexDirection: "column",
-                        flexGrow: 1,
-                        gap: 12,
+                        fontSize: "0.7rem",
+                        fontWeight: 700,
+                        letterSpacing: "0.14em",
+                        textTransform: "uppercase",
+                        color: "var(--secondary)",
+                        marginBottom: 8,
                       }}
                     >
-                      <h2 className="h3-card">{title}</h2>
+                      {t("cat_highlights_label")}
+                    </p>
+                    <ul
+                      style={{
+                        listStyle: "none",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 6,
+                        fontSize: "0.9rem",
+                      }}
+                    >
+                      {singleItem.detailKeys.map((dk) => (
+                        <li key={dk} style={{ display: "flex", gap: 9, alignItems: "flex-start" }}>
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: 5,
+                              height: 5,
+                              marginTop: 9,
+                              transform: "rotate(45deg)",
+                              background: "var(--secondary)",
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span>{t(dk)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-                      <p
-                        style={{
-                          fontSize: "0.9rem",
-                          color: "var(--muted)",
-                          lineHeight: 1.6,
-                          flexGrow: 1,
-                        }}
-                      >
-                        {t(item.descKey)}
-                      </p>
-
-                      <dl
-                        style={{
-                          display: "grid",
-                          gap: 6,
-                          paddingTop: 12,
-                          borderTop: "1px solid var(--border-subtle)",
-                          fontSize: "0.82rem",
-                        }}
-                      >
-                        <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                          <dt style={{ color: "var(--muted)" }}>{t("cat_moq_label")}</dt>
-                          <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
-                            {t(item.moqKey)}
-                          </dd>
-                        </div>
-                        {item.fabricKey && (
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                            <dt style={{ color: "var(--muted)" }}>{t("cat_fabric_label")}</dt>
-                            <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
-                              {t(item.fabricKey)}
-                            </dd>
-                          </div>
-                        )}
-                        {item.coloursKey && (
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                            <dt style={{ color: "var(--muted)" }}>{t("cat_colours_label")}</dt>
-                            <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
-                              {t(item.coloursKey)}
-                            </dd>
-                          </div>
-                        )}
-                      </dl>
-
-                      <ul
-                        style={{
-                          listStyle: "none",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 5,
-                          paddingTop: 10,
-                          borderTop: "1px solid var(--border-subtle)",
-                          fontSize: "0.81rem",
-                          color: "var(--foreground)",
-                        }}
-                      >
-                        {item.detailKeys.map((dk) => (
-                          <li key={dk} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                            <span
-                              aria-hidden="true"
-                              style={{
-                                width: 5,
-                                height: 5,
-                                marginTop: 8,
-                                transform: "rotate(45deg)",
-                                background: "var(--secondary)",
-                                flexShrink: 0,
-                              }}
-                            />
-                            <span>{t(dk)}</span>
-                          </li>
-                        ))}
-                      </ul>
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", paddingTop: 6 }}>
+                    <button
+                      type="button"
+                      onClick={() => toggleQuoteItem(singleItem)}
+                      className={
+                        quoteIds.has(singleItem.id)
+                          ? "btn-editorial btn-primary-solid"
+                          : "btn-editorial btn-outline"
+                      }
+                    >
+                      {quoteIds.has(singleItem.id) && <CheckIcon size={14} />}
+                      {quoteIds.has(singleItem.id) ? t("cat_in_quote") : t("cat_add_quote")}
+                    </button>
+                    <a
+                      href={buildWhatsAppUrl(
+                        buildCategoryEnquiryMessage(t(singleItem.titleKey), singleItem.num)
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-editorial btn-primary-solid"
+                    >
+                      <WhatsAppIcon size={16} />
+                      {t("cat_whatsapp_btn")}
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ) : (
+              <div className="lookbook-grid">
+                {COLLECTIONS.map((item) => {
+                  const inQuote = quoteIds.has(item.id);
+                  const title = t(item.titleKey);
+                  return (
+                    <article
+                      key={item.id}
+                      className={`catalogue-card${inQuote ? " selected" : ""}`}
+                    >
+                      <div className="catalogue-media">
+                        <Image
+                          src={item.img}
+                          alt={title}
+                          fill
+                          sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="catalogue-img"
+                        />
+                        <span className="tag-flag">{t(item.tagKey)}</span>
+                        <span className="ref-flag">
+                          {t("cat_ref_label")} {item.num}
+                        </span>
+                        <button
+                          type="button"
+                          className="zoom-trigger"
+                          aria-label={`${t("view_enlarge")}: ${title}`}
+                          onClick={() => setLightboxItem(item)}
+                        >
+                          <ExpandIcon size={15} />
+                        </button>
+                      </div>
 
                       <div
                         style={{
-                          display: "grid",
-                          gridTemplateColumns: "1fr 1fr",
-                          gap: 8,
-                          marginTop: 6,
+                          padding: "20px",
+                          display: "flex",
+                          flexDirection: "column",
+                          flexGrow: 1,
+                          gap: 12,
                         }}
                       >
-                        <button
-                          type="button"
-                          onClick={() => toggleQuoteItem(item)}
-                          className={
-                            inQuote
-                              ? "btn-editorial btn-primary-solid btn-sm"
-                              : "btn-editorial btn-outline btn-sm"
-                          }
+                        <h2 className="h3-card">{title}</h2>
+
+                        <p
+                          style={{
+                            fontSize: "0.9rem",
+                            color: "var(--muted)",
+                            lineHeight: 1.6,
+                            flexGrow: 1,
+                          }}
                         >
-                          {inQuote && <CheckIcon size={13} />}
-                          {inQuote ? t("cat_in_quote") : t("cat_add_quote")}
-                        </button>
-                        <a
-                          href={buildWhatsAppUrl(
-                            buildCategoryEnquiryMessage(title, item.num)
+                          {t(item.descKey)}
+                        </p>
+
+                        <dl
+                          style={{
+                            display: "grid",
+                            gap: 6,
+                            paddingTop: 12,
+                            borderTop: "1px solid var(--border-subtle)",
+                            fontSize: "0.82rem",
+                          }}
+                        >
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                            <dt style={{ color: "var(--muted)" }}>{t("cat_moq_label")}</dt>
+                            <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
+                              {t(item.moqKey)}
+                            </dd>
+                          </div>
+                          {item.fabricKey && (
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                              <dt style={{ color: "var(--muted)" }}>{t("cat_fabric_label")}</dt>
+                              <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
+                                {t(item.fabricKey)}
+                              </dd>
+                            </div>
                           )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-editorial btn-primary-solid btn-sm"
+                          {item.coloursKey && (
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                              <dt style={{ color: "var(--muted)" }}>{t("cat_colours_label")}</dt>
+                              <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
+                                {t(item.coloursKey)}
+                              </dd>
+                            </div>
+                          )}
+                        </dl>
+
+                        <ul
+                          style={{
+                            listStyle: "none",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 5,
+                            paddingTop: 10,
+                            borderTop: "1px solid var(--border-subtle)",
+                            fontSize: "0.81rem",
+                            color: "var(--foreground)",
+                          }}
                         >
-                          <WhatsAppIcon size={14} />
-                          WhatsApp
-                        </a>
+                          {item.detailKeys.map((dk) => (
+                            <li key={dk} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                              <span
+                                aria-hidden="true"
+                                style={{
+                                  width: 5,
+                                  height: 5,
+                                  marginTop: 8,
+                                  transform: "rotate(45deg)",
+                                  background: "var(--secondary)",
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <span>{t(dk)}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "1fr 1fr",
+                            gap: 8,
+                            marginTop: 6,
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleQuoteItem(item)}
+                            className={
+                              inQuote
+                                ? "btn-editorial btn-primary-solid btn-sm"
+                                : "btn-editorial btn-outline btn-sm"
+                            }
+                          >
+                            {inQuote && <CheckIcon size={13} />}
+                            {inQuote ? t("cat_in_quote") : t("cat_add_quote")}
+                          </button>
+                          <a
+                            href={buildWhatsAppUrl(buildCategoryEnquiryMessage(title, item.num))}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-editorial btn-primary-solid btn-sm"
+                          >
+                            <WhatsAppIcon size={14} />
+                            WhatsApp
+                          </a>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
       ) : (

@@ -29,9 +29,9 @@ export const BUSINESS = {
     formattedEn:
       "3rd Floor, A Block, Naaganna Trade One Mall, Convent Street, One Town, Vijayawada — 520001",
   },
-  mapsUrl: "https://maps.google.com/?q=Naaganna+Trade+One+Mall+Convent+Street+One+Town+Vijayawada+520001",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Naaganna+Trade+One+Mall+Convent+Street+One+Town+Vijayawada+520001",
   mapsEmbedUrl:
-    "https://maps.google.com/maps?q=Naaganna+Trade+One+Mall,+Convent+Street,+One+Town,+Vijayawada+520001&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    "https://www.google.com/maps?q=Naaganna+Trade+One+Mall,+Convent+Street,+One+Town,+Vijayawada+520001&t=&z=16&ie=UTF8&iwloc=&output=embed",
   landmarks: {
     railwayKm: "~2.5 km (10 mins by auto)",
     busStandKm: "~2.0 km (8 mins by auto)",

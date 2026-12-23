@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
-import { useLanguage } from "@/components/LanguageContext";
+import { t } from "@/lib/i18n";
 import { buildCategoryEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
@@ -25,12 +25,14 @@ export default function Showcase3D({
   onToggleQuote,
   onEnlarge,
 }: Showcase3DProps) {
-  const { t } = useLanguage();
-  const [perspective, setPerspective] = useState(1100);
+  const [viewport, setViewport] = useState({ perspective: 1100, stepX: 220 });
 
   useEffect(() => {
     const update = () => {
-      setPerspective(window.innerWidth < 768 ? 760 : 1100);
+      const w = window.innerWidth;
+      if (w < 600) setViewport({ perspective: 720, stepX: 132 });
+      else if (w < 1024) setViewport({ perspective: 920, stepX: 184 });
+      else setViewport({ perspective: 1100, stepX: 230 });
     };
     update();
     window.addEventListener("resize", update);
@@ -60,8 +62,8 @@ export default function Showcase3D({
         style={{
           position: "relative",
           width: "100%",
-          height: "clamp(360px, 52vw, 440px)",
-          perspective: `${perspective}px`,
+          height: "clamp(360px, 78vw, 440px)",
+          perspective: `${viewport.perspective}px`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -71,7 +73,7 @@ export default function Showcase3D({
         <div
           style={{
             position: "relative",
-            width: "min(272px, 68vw)",
+            width: "min(252px, 58vw)",
             aspectRatio: "3 / 4",
             transformStyle: "preserve-3d",
           }}
@@ -97,13 +99,13 @@ export default function Showcase3D({
                   else if (info.offset.x > 45) goPrev();
                 }}
                 animate={{
-                  x: offset * 215,
-                  z: isCenter ? 40 : -110,
-                  rotateY: offset * 30,
+                  x: offset * viewport.stepX,
+                  z: isCenter ? 36 : -110,
+                  rotateY: offset * 28,
                   scale: isCenter ? 1 : 0.84,
                   opacity: isCenter ? 1 : isVisible ? 0.56 : 0,
                 }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   position: "absolute",
                   inset: 0,
@@ -122,20 +124,21 @@ export default function Showcase3D({
                       ? "1.5px solid var(--secondary)"
                       : "1px solid var(--border)",
                     boxShadow: isCenter ? "var(--shadow-lg)" : "var(--shadow-xs)",
-                    background: "var(--surface-subtle)",
+                    background: "#f2eee4",
                   }}
                 >
                   <Image
                     src={item.img}
                     alt={t(item.titleKey)}
                     fill
-                    sizes="280px"
-                    style={{ objectFit: "cover", objectPosition: "top center" }}
+                    sizes="260px"
+                    style={{ objectFit: "contain", padding: "8px 8px 48px" }}
                   />
                   {isCenter && (
                     <button
                       type="button"
                       className="zoom-trigger"
+                      style={{ bottom: 56 }}
                       aria-label={`${t("view_enlarge")}: ${t(item.titleKey)}`}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -150,9 +153,8 @@ export default function Showcase3D({
                       position: "absolute",
                       insetInline: 0,
                       bottom: 0,
-                      padding: "28px 14px 12px",
-                      background:
-                        "linear-gradient(to top, rgba(6, 33, 28, 0.88) 0%, transparent 100%)",
+                      padding: "10px 14px",
+                      background: "var(--primary-deep)",
                       color: "#fdfcf7",
                     }}
                   >
@@ -167,7 +169,7 @@ export default function Showcase3D({
                     >
                       {t("cat_ref_label")} {item.num}
                     </p>
-                    <p style={{ fontFamily: "var(--display-font)", fontSize: "1.35rem", fontWeight: 600 }}>
+                    <p style={{ fontFamily: "var(--display-font)", fontSize: "1.28rem", fontWeight: 600 }}>
                       {t(item.titleKey)}
                     </p>
                   </div>
@@ -254,14 +256,14 @@ export default function Showcase3D({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             className="surface-card"
             style={{
               maxWidth: 860,
               margin: "0 auto",
               padding: "clamp(22px, 3.5vw, 34px)",
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))",
               gap: 24,
               alignItems: "center",
             }}
@@ -315,9 +317,7 @@ export default function Showcase3D({
                   {inQuote ? t("cat_in_quote") : t("cat_add_quote")}
                 </button>
                 <a
-                  href={buildWhatsAppUrl(
-                    buildCategoryEnquiryMessage(title, activeItem.num)
-                  )}
+                  href={buildWhatsAppUrl(buildCategoryEnquiryMessage(title, activeItem.num))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-editorial btn-primary-solid btn-sm"

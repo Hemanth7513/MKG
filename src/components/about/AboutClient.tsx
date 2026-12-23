@@ -1,25 +1,15 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useLanguage } from "@/components/LanguageContext";
+import { t } from "@/lib/i18n";
 import { COLLECTIONS } from "@/lib/collections";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 
 export default function AboutClient() {
-  const { t } = useLanguage();
-
   const values = [
     { num: "01", title: t("val1_title"), desc: t("val1_desc") },
     { num: "02", title: t("val2_title"), desc: t("val2_desc") },
     { num: "03", title: t("val3_title"), desc: t("val3_desc") },
-  ];
-
-  const standards = [
-    { n: "01", title: t("step1_title"), desc: t("step1_desc") },
-    { n: "02", title: t("step2_title"), desc: t("step2_desc") },
-    { n: "03", title: t("step3_title"), desc: t("step3_desc") },
   ];
 
   const orderSteps = [
@@ -60,44 +50,31 @@ export default function AboutClient() {
               <p style={{ color: "var(--muted)", fontSize: "0.96rem", lineHeight: 1.78 }}>
                 {t("about_text_2")}
               </p>
+              <p
+                style={{
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  color: "var(--secondary)",
+                }}
+              >
+                {t("about_monogram_tag")}
+              </p>
             </div>
 
             <div className="editorial-frame">
-              <div className="editorial-frame-inner" style={{ aspectRatio: "4 / 5", maxHeight: 520 }}>
+              <div
+                className="editorial-frame-inner"
+                style={{ aspectRatio: "3 / 4", maxHeight: 540, background: "#f2eee4" }}
+              >
                 <Image
                   src="/images/lehanga.png"
                   alt="Traditional bridal and festive lehanga from Mohan Krishna Garments"
                   fill
                   sizes="(max-width: 1024px) 100vw, 44vw"
-                  style={{ objectFit: "cover", objectPosition: "top center" }}
+                  style={{ objectFit: "contain", padding: 14 }}
                 />
-                <div
-                  style={{
-                    position: "absolute",
-                    insetInline: 0,
-                    bottom: 0,
-                    padding: "32px 20px 18px",
-                    background:
-                      "linear-gradient(to top, rgba(6, 33, 28, 0.88) 0%, transparent 100%)",
-                    color: "#fdfcf7",
-                  }}
-                >
-                  <p
-                    style={{
-                      fontSize: "0.68rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.16em",
-                      textTransform: "uppercase",
-                      color: "var(--secondary-light)",
-                      marginBottom: 4,
-                    }}
-                  >
-                    {t("about_monogram_tag")}
-                  </p>
-                  <p style={{ fontSize: "0.9rem", color: "rgba(253,252,247,0.88)", lineHeight: 1.55 }}>
-                    {t("about_monogram_desc")}
-                  </p>
-                </div>
               </div>
             </div>
           </div>
@@ -165,70 +142,6 @@ export default function AboutClient() {
         </div>
       </section>
 
-      {/* Wholesale Standards */}
-      <section style={{ paddingBottom: "clamp(48px, 7vw, 76px)" }}>
-        <div className="section-container">
-          <div className="surface-dark" style={{ padding: "clamp(32px, 5vw, 56px)" }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                flexWrap: "wrap",
-                gap: 20,
-                paddingBottom: 26,
-                marginBottom: 26,
-                borderBottom: "1px solid rgba(255,255,255,0.12)",
-              }}
-            >
-              <div>
-                <span className="eyebrow eyebrow-light" style={{ marginBottom: 10 }}>
-                  {t("advantages_eyebrow")}
-                </span>
-                <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
-                  {t("advantages_title")}
-                </h2>
-              </div>
-              <p style={{ maxWidth: 420, fontSize: "0.94rem", color: "rgba(253,252,247,0.78)", lineHeight: 1.65 }}>
-                {t("advantages_sub")}
-              </p>
-            </div>
-
-            <div className="steps-grid-3">
-              {standards.map((step) => (
-                <div key={step.n} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span
-                    className="tabular-nums"
-                    style={{
-                      fontFamily: "var(--display-font)",
-                      fontSize: "2.1rem",
-                      fontStyle: "italic",
-                      color: "var(--secondary-light)",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {step.n}
-                  </span>
-                  <h3
-                    style={{
-                      fontFamily: "var(--display-font)",
-                      fontSize: "1.4rem",
-                      fontWeight: 600,
-                      color: "#fdfcf7",
-                    }}
-                  >
-                    {step.title}
-                  </h3>
-                  <p style={{ fontSize: "0.9rem", color: "rgba(253,252,247,0.76)", lineHeight: 1.66 }}>
-                    {step.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Ordering Process */}
       <section style={{ paddingBottom: "clamp(48px, 7vw, 76px)" }}>
         <div className="section-container">
@@ -265,7 +178,7 @@ export default function AboutClient() {
       <section>
         <div className="section-container">
           <div
-            className="surface-card"
+            className="surface-dark"
             style={{
               padding: "clamp(28px, 4.5vw, 48px)",
               display: "flex",
@@ -276,17 +189,19 @@ export default function AboutClient() {
             }}
           >
             <div>
-              <span className="eyebrow" style={{ marginBottom: 8 }}>
+              <span className="eyebrow eyebrow-light" style={{ marginBottom: 8 }}>
                 {t("about_cta_eyebrow")}
               </span>
-              <h2 className="h2-section">{t("about_cta_title")}</h2>
+              <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
+                {t("about_cta_title")}
+              </h2>
             </div>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link href="/contact" className="btn-editorial btn-primary-solid">
+              <Link href="/contact" className="btn-editorial btn-gold-light">
                 {t("about_cta_primary")}
                 <ArrowRightIcon size={15} />
               </Link>
-              <Link href="/collections" className="btn-editorial btn-outline">
+              <Link href="/collections" className="btn-editorial btn-outline-light">
                 {t("about_cta_secondary")}
               </Link>
             </div>

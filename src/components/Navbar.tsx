@@ -3,15 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import Logo from "./Logo";
 import VisitingCardFlip from "./VisitingCardFlip";
-import { useLanguage } from "./LanguageContext";
+import { t } from "@/lib/i18n";
 import { ArrowRightIcon, CloseIcon } from "@/components/ui/Icons";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -90,7 +88,7 @@ export default function Navbar() {
             </button>
           </nav>
 
-          {/* Mobile Controls */}
+          {/* Mobile Menu Toggle */}
           <div className="nav-mobile-controls">
             <button
               type="button"
@@ -122,50 +120,41 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Drawer */}
-        <AnimatePresence initial={false}>
-          {mobileMenuOpen && (
-            <motion.nav
-              id="mobile-nav-drawer"
-              className="mobile-drawer"
-              aria-label={t("nav_aria")}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22 }}
-              style={{ overflow: "hidden" }}
+        {/* Mobile Drawer (consistent with desktop nav) */}
+        {mobileMenuOpen && (
+          <nav
+            id="mobile-nav-drawer"
+            className="mobile-drawer"
+            aria-label={t("nav_aria")}
+          >
+            {navLinks.map((link) => {
+              const active = isActive(link.path);
+              return (
+                <Link
+                  key={link.path}
+                  href={link.path}
+                  className={`mobile-nav-link${active ? " active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span>{link.label}</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              className="nav-card-btn"
+              style={{ width: "100%", marginTop: 14, minHeight: 44 }}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setCardOpen(true);
+              }}
             >
-              {[...navLinks, { label: t("nav_help"), path: "/ai-assistant" }].map(
-                (link) => {
-                  const active = isActive(link.path);
-                  return (
-                    <Link
-                      key={link.path}
-                      href={link.path}
-                      className={`mobile-nav-link${active ? " active" : ""}`}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      <span>{link.label}</span>
-                      <ArrowRightIcon size={15} />
-                    </Link>
-                  );
-                }
-              )}
-              <button
-                type="button"
-                className="nav-card-btn"
-                style={{ width: "100%", marginTop: 14, minHeight: 44 }}
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setCardOpen(true);
-                }}
-              >
-                {t("nav_card")}
-              </button>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+              {t("nav_card")}
+            </button>
+          </nav>
+        )}
       </header>
 
       <VisitingCardFlip isOpen={cardOpen} onClose={() => setCardOpen(false)} />

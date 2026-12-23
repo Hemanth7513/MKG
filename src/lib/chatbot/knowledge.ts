@@ -17,6 +17,7 @@ export type ChatIntentId =
   | "email"
   | "location"
   | "products"
+  | "other_items"
   | "wholesale"
   | "price"
   | "timing"
@@ -125,12 +126,23 @@ export const CHAT_INTENTS: readonly ChatIntent[] = [
   {
     id: "products",
     phrases: ["what do you sell", "what products", "view collections", "wholesale collections", "3 piece", "three piece", "coord set", "co-ord", "fancy wear", "ladies wear", "catalogue photos"],
-    tokens: ["product", "products", "collection", "collections", "catalogue", "catalog", "items", "variety", "varieties", "fabric", "fabrics", "lehanga", "lehangas", "lehenga", "lehengas", "nightwear", "nighty", "legging", "leggings", "fancy", "coord", "kurti", "kurtis", "suit", "suits", "saree", "sarees", "garments"],
+    tokens: ["product", "products", "collection", "collections", "catalogue", "catalog", "items", "variety", "varieties", "fabric", "fabrics", "lehanga", "lehangas", "lehenga", "lehengas", "nightwear", "nighty", "legging", "leggings", "fancy", "coord", "garments"],
     answer:
       "Our wholesale ladies wear collections include:\n\n• **3-Piece Sets** (Top, Bottom & Dupatta)\n• **Lehangas** (Bridal & Festive)\n• **Nightwear** (Pure Combed Cotton)\n• **Leggings** (50+ Shades, 4-Way Stretch)\n• **Fancy Wear** (Fusion Edit)\n• **Co-ord Sets** (Full Size-Set Bundles)\n\nFresh wholesale catalogues arrive every 10 days. You may shortlist categories on our Collections page to build one WhatsApp quote.",
     actions: [
       { label: "Explore Collections", href: "/collections" },
       { label: "Request Catalogue on WhatsApp", href: buildWhatsAppUrl(buildGeneralEnquiryMessage()) },
+    ],
+  },
+  {
+    id: "other_items",
+    phrases: ["do you sell sarees", "do you have kurtis", "do you sell kurtis", "unstitched dress"],
+    tokens: ["saree", "sarees", "kurti", "kurtis", "kurta", "dupatta", "chunni", "unstitched", "blouse"],
+    answer:
+      "Our core listed wholesale collections are **3-Piece Sets**, **Lehangas**, **Nightwear**, **Leggings**, **Fancy Wear**, and **Co-ord Sets**.\n\nPlease confirm directly with our showroom team on WhatsApp or by phone regarding current availability of other ladies wear items.",
+    actions: [
+      { label: "Check on WhatsApp", href: buildWhatsAppUrl(buildGeneralEnquiryMessage()) },
+      { label: "Call +91 94903 35556", href: "tel:+919490335556" },
     ],
   },
   {

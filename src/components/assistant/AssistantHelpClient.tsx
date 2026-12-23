@@ -2,13 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { useLanguage } from "@/components/LanguageContext";
+import { t } from "@/lib/i18n";
 import { BUSINESS, toTelHref } from "@/lib/business";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export default function AssistantHelpClient() {
-  const { t } = useLanguage();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const steps = [
@@ -155,31 +153,20 @@ export default function AssistantHelpClient() {
                       {expanded ? "−" : "+"}
                     </span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {expanded && (
-                      <motion.div
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={btnId}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        style={{ overflow: "hidden" }}
+                  {expanded && (
+                    <div id={panelId} role="region" aria-labelledby={btnId}>
+                      <p
+                        style={{
+                          padding: "0 24px 20px 54px",
+                          color: "var(--muted)",
+                          fontSize: "0.92rem",
+                          lineHeight: 1.68,
+                        }}
                       >
-                        <p
-                          style={{
-                            padding: "0 24px 20px 54px",
-                            color: "var(--muted)",
-                            fontSize: "0.92rem",
-                            lineHeight: 1.68,
-                          }}
-                        >
-                          {faq.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                        {faq.a}
+                      </p>
+                    </div>
+                  )}
                 </div>
               );
             })}

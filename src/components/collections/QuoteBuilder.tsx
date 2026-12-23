@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { useLanguage } from "@/components/LanguageContext";
+import { t } from "@/lib/i18n";
 import { getCollectionById } from "@/lib/collections";
 import { buildQuoteMessage, buildWhatsAppUrl, copyToClipboard } from "@/lib/whatsapp";
 import { CopyIcon, CheckIcon, WhatsAppIcon } from "@/components/ui/Icons";
@@ -37,7 +36,6 @@ export default function QuoteBuilder({
   lastRemoved,
   onUndoRemove,
 }: QuoteBuilderProps) {
-  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -63,15 +61,10 @@ export default function QuoteBuilder({
   if (items.length === 0 && !lastRemoved) return null;
 
   return (
-    <AnimatePresence>
-      <motion.aside
-        key="quote-dock"
+    <div className="quote-dock-layer">
+      <aside
         className="quote-dock"
         aria-label={t("quote_title")}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 20 }}
-        transition={{ duration: 0.24 }}
         style={{ padding: "12px 16px" }}
       >
         {items.length === 0 && lastRemoved ? (
@@ -154,7 +147,6 @@ export default function QuoteBuilder({
               </div>
             </div>
 
-            {/* Undo inline strip when one item was just removed */}
             {lastRemoved && (
               <div
                 style={{
@@ -185,287 +177,276 @@ export default function QuoteBuilder({
               </div>
             )}
 
-            {/* Expanded Editor */}
-            <AnimatePresence initial={false}>
-              {expanded && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.22 }}
-                  style={{ overflow: "hidden" }}
-                >
+            {expanded && (
+              <div
+                style={{
+                  marginTop: 12,
+                  paddingTop: 12,
+                  borderTop: "1px solid rgba(255,255,255,0.14)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                  maxHeight: "44vh",
+                  overflowY: "auto",
+                }}
+              >
+                {localizedLines.map((line) => (
                   <div
+                    key={line.id}
                     style={{
-                      marginTop: 12,
-                      paddingTop: 12,
-                      borderTop: "1px solid rgba(255,255,255,0.14)",
                       display: "flex",
-                      flexDirection: "column",
-                      gap: 10,
-                      maxHeight: "48vh",
-                      overflowY: "auto",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                      fontSize: "0.86rem",
                     }}
                   >
-                    {localizedLines.map((line) => (
-                      <div
-                        key={line.id}
+                    <span style={{ fontWeight: 600, minWidth: 0 }}>{line.title}</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        aria-label={t("quote_decrease", { item: line.title })}
+                        onClick={() => onUpdateSets(line.id, -1)}
                         style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 8,
-                          fontSize: "0.86rem",
+                          width: 30,
+                          height: 30,
+                          borderRadius: "var(--radius-sm)",
+                          border: "1px solid rgba(255,255,255,0.3)",
+                          background: "transparent",
+                          color: "#fdfcf7",
+                          cursor: "pointer",
                         }}
                       >
-                        <span style={{ fontWeight: 600, minWidth: 0 }}>{line.title}</span>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                          <button
-                            type="button"
-                            aria-label={t("quote_decrease", { item: line.title })}
-                            onClick={() => onUpdateSets(line.id, -1)}
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: "var(--radius-sm)",
-                              border: "1px solid rgba(255,255,255,0.3)",
-                              background: "transparent",
-                              color: "#fdfcf7",
-                              cursor: "pointer",
-                            }}
-                          >
-                            −
-                          </button>
-                          <span
-                            className="tabular-nums"
-                            style={{ minWidth: 56, textAlign: "center", fontSize: "0.8rem" }}
-                          >
-                            {line.sets} {line.sets === 1 ? t("quote_set") : t("quote_sets")}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={t("quote_increase", { item: line.title })}
-                            onClick={() => onUpdateSets(line.id, 1)}
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: "var(--radius-sm)",
-                              border: "1px solid rgba(255,255,255,0.3)",
-                              background: "transparent",
-                              color: "#fdfcf7",
-                              cursor: "pointer",
-                            }}
-                          >
-                            +
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={t("quote_remove", { item: line.title })}
-                            onClick={() => onRemoveItem(line.id)}
-                            style={{
-                              background: "transparent",
-                              border: "none",
-                              color: "rgba(253,252,247,0.68)",
-                              cursor: "pointer",
-                              padding: "4px 6px",
-                              fontSize: "0.85rem",
-                            }}
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
-                        gap: 8,
-                        marginTop: 4,
-                      }}
-                    >
-                      <input
-                        type="text"
-                        value={shopName}
-                        onChange={(e) => onChangeShop(e.target.value)}
-                        placeholder={t("quote_shop_placeholder")}
-                        aria-label={t("quote_shop_placeholder")}
-                        maxLength={80}
+                        −
+                      </button>
+                      <span
+                        className="tabular-nums"
+                        style={{ minWidth: 56, textAlign: "center", fontSize: "0.82rem" }}
+                      >
+                        {line.sets} {line.sets === 1 ? t("quote_set") : t("quote_sets")}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={t("quote_increase", { item: line.title })}
+                        onClick={() => onUpdateSets(line.id, 1)}
                         style={{
-                          padding: "8px 11px",
+                          width: 30,
+                          height: 30,
                           borderRadius: "var(--radius-sm)",
-                          border: "1px solid rgba(255,255,255,0.24)",
-                          background: "rgba(255,255,255,0.08)",
+                          border: "1px solid rgba(255,255,255,0.3)",
+                          background: "transparent",
                           color: "#fdfcf7",
-                          fontSize: "0.8rem",
-                        }}
-                      />
-                      <input
-                        type="text"
-                        value={city}
-                        onChange={(e) => onChangeCity(e.target.value)}
-                        placeholder={t("quote_city_placeholder")}
-                        aria-label={t("quote_city_placeholder")}
-                        maxLength={80}
-                        style={{
-                          padding: "8px 11px",
-                          borderRadius: "var(--radius-sm)",
-                          border: "1px solid rgba(255,255,255,0.24)",
-                          background: "rgba(255,255,255,0.08)",
-                          color: "#fdfcf7",
-                          fontSize: "0.8rem",
-                        }}
-                      />
-                    </div>
-
-                    {showPreview && (
-                      <div
-                        style={{
-                          padding: "10px 12px",
-                          borderRadius: "var(--radius-sm)",
-                          background: "rgba(0,0,0,0.28)",
-                          border: "1px solid rgba(255,255,255,0.14)",
+                          cursor: "pointer",
                         }}
                       >
-                        <p
-                          style={{
-                            fontSize: "0.64rem",
-                            letterSpacing: "0.1em",
-                            textTransform: "uppercase",
-                            color: "var(--secondary-light)",
-                            marginBottom: 4,
-                          }}
-                        >
-                          {t("quote_preview_label")}
-                        </p>
-                        <pre
-                          style={{
-                            whiteSpace: "pre-wrap",
-                            fontFamily: "var(--sans-font)",
-                            fontSize: "0.78rem",
-                            lineHeight: 1.55,
-                            color: "rgba(253,252,247,0.9)",
-                            margin: 0,
-                          }}
-                        >
-                          {message}
-                        </pre>
-                      </div>
-                    )}
-
-                    {copyStatus === "fail" && (
-                      <p role="alert" style={{ fontSize: "0.76rem", color: "#f6b4b4" }}>
-                        {t("quote_copy_failed")}
-                      </p>
-                    )}
-
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                        gap: 10,
-                        paddingTop: 4,
-                      }}
-                    >
-                      <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-                        <button
-                          type="button"
-                          onClick={() => setShowPreview((v) => !v)}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            color: "rgba(253,252,247,0.82)",
-                            fontSize: "0.75rem",
-                            textDecoration: "underline",
-                            cursor: "pointer",
-                          }}
-                        >
-                          {showPreview ? t("quote_hide_preview") : t("quote_show_preview")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleCopy}
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 5,
-                            background: "none",
-                            border: "none",
-                            color: "var(--secondary-light)",
-                            fontSize: "0.75rem",
-                            fontWeight: 600,
-                            cursor: "pointer",
-                          }}
-                        >
-                          {copyStatus === "ok" ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-                          {copyStatus === "ok" ? t("quote_copied") : t("quote_copy")}
-                        </button>
-                      </div>
-
-                      {confirmClear ? (
-                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                          <span style={{ fontSize: "0.74rem", color: "#f6b4b4" }}>
-                            {t("quote_confirm_clear")}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setConfirmClear(false);
-                              setExpanded(false);
-                              onClearAll();
-                            }}
-                            style={{
-                              background: "#9f2d2d",
-                              border: "none",
-                              color: "#fff",
-                              padding: "4px 9px",
-                              borderRadius: "var(--radius-sm)",
-                              fontSize: "0.72rem",
-                              cursor: "pointer",
-                            }}
-                          >
-                            {t("quote_clear")}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmClear(false)}
-                            style={{
-                              background: "none",
-                              border: "none",
-                              color: "rgba(253,252,247,0.72)",
-                              fontSize: "0.72rem",
-                              cursor: "pointer",
-                            }}
-                          >
-                            {t("quote_cancel")}
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmClear(true)}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            color: "rgba(253,252,247,0.65)",
-                            fontSize: "0.75rem",
-                            cursor: "pointer",
-                          }}
-                        >
-                          {t("quote_clear")}
-                        </button>
-                      )}
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t("quote_remove", { item: line.title })}
+                        onClick={() => onRemoveItem(line.id)}
+                        style={{
+                          background: "transparent",
+                          border: "none",
+                          color: "rgba(253,252,247,0.7)",
+                          cursor: "pointer",
+                          padding: "4px 6px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        ✕
+                      </button>
                     </div>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                ))}
+
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(170px, 100%), 1fr))",
+                    gap: 8,
+                    marginTop: 4,
+                  }}
+                >
+                  <input
+                    type="text"
+                    value={shopName}
+                    onChange={(e) => onChangeShop(e.target.value)}
+                    placeholder={t("quote_shop_placeholder")}
+                    aria-label={t("quote_shop_placeholder")}
+                    maxLength={80}
+                    style={{
+                      padding: "9px 11px",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid rgba(255,255,255,0.24)",
+                      background: "rgba(255,255,255,0.08)",
+                      color: "#fdfcf7",
+                      fontSize: "1rem",
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => onChangeCity(e.target.value)}
+                    placeholder={t("quote_city_placeholder")}
+                    aria-label={t("quote_city_placeholder")}
+                    maxLength={80}
+                    style={{
+                      padding: "9px 11px",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid rgba(255,255,255,0.24)",
+                      background: "rgba(255,255,255,0.08)",
+                      color: "#fdfcf7",
+                      fontSize: "1rem",
+                    }}
+                  />
+                </div>
+
+                {showPreview && (
+                  <div
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: "var(--radius-sm)",
+                      background: "rgba(0,0,0,0.28)",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontSize: "0.64rem",
+                        letterSpacing: "0.1em",
+                        textTransform: "uppercase",
+                        color: "var(--secondary-light)",
+                        marginBottom: 4,
+                      }}
+                    >
+                      {t("quote_preview_label")}
+                    </p>
+                    <pre
+                      style={{
+                        whiteSpace: "pre-wrap",
+                        fontFamily: "var(--sans-font)",
+                        fontSize: "0.78rem",
+                        lineHeight: 1.55,
+                        color: "rgba(253,252,247,0.9)",
+                        margin: 0,
+                      }}
+                    >
+                      {message}
+                    </pre>
+                  </div>
+                )}
+
+                {copyStatus === "fail" && (
+                  <p role="alert" style={{ fontSize: "0.76rem", color: "#f6b4b4" }}>
+                    {t("quote_copy_failed")}
+                  </p>
+                )}
+
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 10,
+                    paddingTop: 4,
+                  }}
+                >
+                  <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowPreview((v) => !v)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "rgba(253,252,247,0.82)",
+                        fontSize: "0.75rem",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {showPreview ? t("quote_hide_preview") : t("quote_show_preview")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopy}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                        background: "none",
+                        border: "none",
+                        color: "var(--secondary-light)",
+                        fontSize: "0.75rem",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {copyStatus === "ok" ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+                      {copyStatus === "ok" ? t("quote_copied") : t("quote_copy")}
+                    </button>
+                  </div>
+
+                  {confirmClear ? (
+                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <span style={{ fontSize: "0.74rem", color: "#f6b4b4" }}>
+                        {t("quote_confirm_clear")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmClear(false);
+                          setExpanded(false);
+                          onClearAll();
+                        }}
+                        style={{
+                          background: "#9f2d2d",
+                          border: "none",
+                          color: "#fff",
+                          padding: "4px 9px",
+                          borderRadius: "var(--radius-sm)",
+                          fontSize: "0.72rem",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {t("quote_clear")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClear(false)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "rgba(253,252,247,0.72)",
+                          fontSize: "0.72rem",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {t("quote_cancel")}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(true)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "rgba(253,252,247,0.68)",
+                        fontSize: "0.75rem",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {t("quote_clear")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </>
         )}
-      </motion.aside>
-    </AnimatePresence>
+      </aside>
+    </div>
   );
 }

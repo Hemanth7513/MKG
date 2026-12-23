@@ -1,11 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { useLanguage } from "@/components/LanguageContext";
+import { t } from "@/lib/i18n";
 
 export default function NotFound() {
-  const { t } = useLanguage();
-
   return (
     <main
       style={{
@@ -16,7 +12,16 @@ export default function NotFound() {
         padding: "64px 20px",
       }}
     >
-      <div style={{ maxWidth: 540, textAlign: "center", display: "flex", flexDirection: "column", gap: 14, alignItems: "center" }}>
+      <div
+        style={{
+          maxWidth: 540,
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+          alignItems: "center",
+        }}
+      >
         <span className="eyebrow eyebrow-plain">{t("not_found_eyebrow")}</span>
         <h1 className="h1-hero" style={{ fontSize: "clamp(2.2rem, 5vw, 3.6rem)" }}>
           {t("not_found_title")}
