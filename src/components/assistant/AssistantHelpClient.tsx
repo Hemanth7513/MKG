@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { t } from "@/lib/i18n";
+import { EditorialReveal, MaskedReveal } from "@/lib/motion";
 import { BUSINESS, toTelHref } from "@/lib/business";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -35,9 +37,10 @@ export default function AssistantHelpClient() {
             {t("help_eyebrow")}
           </span>
           <h1 className="h1-hero">
-            {t("help_title_l1")}
-            <br />
-            <span className="text-italic-gold">{t("help_title_l2")}</span>
+            <MaskedReveal immediate>{t("help_title_l1")}</MaskedReveal>
+            <MaskedReveal immediate delay={0.1}>
+              <span className="text-italic-gold">{t("help_title_l2")}</span>
+            </MaskedReveal>
           </h1>
           <p
             style={{
@@ -63,35 +66,37 @@ export default function AssistantHelpClient() {
 
       <section style={{ paddingBottom: "clamp(44px, 6vw, 72px)" }}>
         <div className="section-container">
-          <div className="surface-dark" style={{ padding: "clamp(28px, 4.5vw, 50px)" }}>
-            <span className="eyebrow eyebrow-light" style={{ marginBottom: 14 }}>
-              {t("help_steps_eyebrow")}
-            </span>
-            <div className="steps-grid-3">
-              {steps.map((s) => (
-                <div key={s.num} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span
-                    className="tabular-nums"
-                    style={{
-                      fontFamily: "var(--display-font)",
-                      fontSize: "2.1rem",
-                      fontStyle: "italic",
-                      color: "var(--secondary-light)",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {s.num}
-                  </span>
-                  <h2 style={{ fontFamily: "var(--display-font)", fontSize: "1.4rem", fontWeight: 600, color: "#fdfcf7" }}>
-                    {s.title}
-                  </h2>
-                  <p style={{ fontSize: "0.9rem", color: "rgba(253,252,247,0.76)", lineHeight: 1.65 }}>
-                    {s.desc}
-                  </p>
-                </div>
-              ))}
+          <EditorialReveal immediate delay={0.08}>
+            <div className="surface-dark" style={{ padding: "clamp(28px, 4.5vw, 50px)" }}>
+              <span className="eyebrow eyebrow-light" style={{ marginBottom: 14 }}>
+                {t("help_steps_eyebrow")}
+              </span>
+              <div className="steps-grid-3">
+                {steps.map((s) => (
+                  <div key={s.num} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <span
+                      className="tabular-nums"
+                      style={{
+                        fontFamily: "var(--display-font)",
+                        fontSize: "2.1rem",
+                        fontStyle: "italic",
+                        color: "var(--secondary-light)",
+                        lineHeight: 1,
+                      }}
+                    >
+                      {s.num}
+                    </span>
+                    <h2 style={{ fontFamily: "var(--display-font)", fontSize: "1.4rem", fontWeight: 600, color: "#fdfcf7" }}>
+                      {s.title}
+                    </h2>
+                    <p style={{ fontSize: "0.9rem", color: "rgba(253,252,247,0.76)", lineHeight: 1.65 }}>
+                      {s.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </EditorialReveal>
         </div>
       </section>
 
@@ -101,7 +106,9 @@ export default function AssistantHelpClient() {
             <span className="eyebrow" style={{ marginBottom: 10 }}>
               {t("help_faq_eyebrow")}
             </span>
-            <h2 className="h2-section">{t("help_faq_title")}</h2>
+            <h2 className="h2-section">
+              <MaskedReveal>{t("help_faq_title")}</MaskedReveal>
+            </h2>
           </div>
 
           <div className="surface-card" style={{ overflow: "hidden" }}>
@@ -153,20 +160,31 @@ export default function AssistantHelpClient() {
                       {expanded ? "−" : "+"}
                     </span>
                   </button>
-                  {expanded && (
-                    <div id={panelId} role="region" aria-labelledby={btnId}>
-                      <p
-                        style={{
-                          padding: "0 24px 20px 54px",
-                          color: "var(--muted)",
-                          fontSize: "0.92rem",
-                          lineHeight: 1.68,
-                        }}
+                  <AnimatePresence initial={false}>
+                    {expanded && (
+                      <motion.div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={btnId}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22 }}
+                        style={{ overflow: "hidden" }}
                       >
-                        {faq.a}
-                      </p>
-                    </div>
-                  )}
+                        <p
+                          style={{
+                            padding: "0 24px 20px 54px",
+                            color: "var(--muted)",
+                            fontSize: "0.92rem",
+                            lineHeight: 1.68,
+                          }}
+                        >
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}

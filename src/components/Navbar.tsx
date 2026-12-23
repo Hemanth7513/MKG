@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import Logo from "./Logo";
 import VisitingCardFlip from "./VisitingCardFlip";
 import { t } from "@/lib/i18n";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { ArrowRightIcon, CloseIcon } from "@/components/ui/Icons";
 
 export default function Navbar() {
@@ -75,17 +77,25 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                 >
                   {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      transition={SPRING_SNAPPY}
+                      className="nav-active-underline"
+                    />
+                  )}
                 </Link>
               );
             })}
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               className="nav-card-btn"
               onClick={() => setCardOpen(true)}
             >
               {t("nav_card")}
-            </button>
+            </motion.button>
           </nav>
 
           {/* Mobile Menu Toggle */}
@@ -120,41 +130,48 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Drawer (consistent with desktop nav) */}
-        {mobileMenuOpen && (
-          <nav
-            id="mobile-nav-drawer"
-            className="mobile-drawer"
-            aria-label={t("nav_aria")}
-          >
-            {navLinks.map((link) => {
-              const active = isActive(link.path);
-              return (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  className={`mobile-nav-link${active ? " active" : ""}`}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <span>{link.label}</span>
-                  <ArrowRightIcon size={15} />
-                </Link>
-              );
-            })}
-            <button
-              type="button"
-              className="nav-card-btn"
-              style={{ width: "100%", marginTop: 14, minHeight: 44 }}
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setCardOpen(true);
-              }}
+        {/* Animated Mobile Drawer */}
+        <AnimatePresence initial={false}>
+          {mobileMenuOpen && (
+            <motion.nav
+              id="mobile-nav-drawer"
+              className="mobile-drawer"
+              aria-label={t("nav_aria")}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              style={{ overflow: "hidden" }}
             >
-              {t("nav_card")}
-            </button>
-          </nav>
-        )}
+              {navLinks.map((link) => {
+                const active = isActive(link.path);
+                return (
+                  <Link
+                    key={link.path}
+                    href={link.path}
+                    className={`mobile-nav-link${active ? " active" : ""}`}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span>{link.label}</span>
+                    <ArrowRightIcon size={15} />
+                  </Link>
+                );
+              })}
+              <button
+                type="button"
+                className="nav-card-btn"
+                style={{ width: "100%", marginTop: 14, minHeight: 44 }}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setCardOpen(true);
+                }}
+              >
+                {t("nav_card")}
+              </button>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <VisitingCardFlip isOpen={cardOpen} onClose={() => setCardOpen(false)} />

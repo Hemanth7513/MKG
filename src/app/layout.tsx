@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { MotionProvider } from "@/lib/motion";
 import Navbar from "@/components/Navbar";
+import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
 import ChatBot from "@/components/ChatBot";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -10,7 +12,7 @@ import { BUSINESS, SITE_URL } from "@/lib/business";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
@@ -128,12 +130,16 @@ export default function RootLayout({
             __html: JSON.stringify(localBusinessJsonLd),
           }}
         />
-        <Navbar />
-        <div id="main-content">{children}</div>
-        <Footer />
-        <ChatBot />
-        <ScrollToTop />
-        <Analytics />
+        <MotionProvider>
+          <Navbar />
+          <div id="main-content">
+            <PageTransition>{children}</PageTransition>
+          </div>
+          <Footer />
+          <ChatBot />
+          <ScrollToTop />
+          <Analytics />
+        </MotionProvider>
       </body>
     </html>
   );

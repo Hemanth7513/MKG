@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import VisitingCardFlip from "@/components/VisitingCardFlip";
 import { t } from "@/lib/i18n";
+import { EditorialReveal, MaskedReveal } from "@/lib/motion";
 import {
   BUSINESS,
   getContactName,
@@ -140,9 +142,10 @@ export default function ContactClient() {
               {t("contact_eyebrow")} • {t("wholesale_tag")}
             </span>
             <h1 className="h1-hero">
-              {t("contact_hero_l1")}
-              <br />
-              <span className="text-italic-gold">{t("contact_hero_l2")}</span>
+              <MaskedReveal immediate>{t("contact_hero_l1")}</MaskedReveal>
+              <MaskedReveal immediate delay={0.1}>
+                <span className="text-italic-gold">{t("contact_hero_l2")}</span>
+              </MaskedReveal>
             </h1>
           </div>
 
@@ -160,11 +163,16 @@ export default function ContactClient() {
         <div className="section-container">
           <div className="split-grid">
             {/* LEFT: Direct Contact Hierarchy + Showroom Address */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <a
+            <EditorialReveal
+              immediate
+              delay={0.08}
+              style={{ display: "flex", flexDirection: "column", gap: 14 }}
+            >
+              <motion.a
                 href={buildWhatsAppUrl(buildGeneralEnquiryMessage())}
                 target="_blank"
                 rel="noopener noreferrer"
+                whileHover={{ y: -2 }}
                 className="surface-dark"
                 style={{
                   display: "flex",
@@ -200,7 +208,7 @@ export default function ContactClient() {
                   </p>
                 </div>
                 <ArrowRightIcon size={16} />
-              </a>
+              </motion.a>
 
               {BUSINESS.contacts.map((person) => (
                 <div
@@ -377,10 +385,14 @@ export default function ContactClient() {
                   </a>
                 </div>
               </div>
-            </div>
+            </EditorialReveal>
 
             {/* RIGHT: Map + Validated Wholesale Enquiry Form */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+            <EditorialReveal
+              immediate
+              delay={0.14}
+              style={{ display: "flex", flexDirection: "column", gap: 22 }}
+            >
               <div
                 style={{
                   border: "1px solid var(--border)",
@@ -549,8 +561,10 @@ export default function ContactClient() {
                 </div>
 
                 {submitted && (
-                  <div
+                  <motion.div
                     role="status"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
                     style={{
                       padding: "10px 14px",
                       background: "#e6f2ea",
@@ -561,7 +575,7 @@ export default function ContactClient() {
                     }}
                   >
                     {t("contact_success")}
-                  </div>
+                  </motion.div>
                 )}
 
                 {enquiryCopyState === "fail" && (
@@ -585,7 +599,7 @@ export default function ContactClient() {
                   </button>
                 </div>
               </form>
-            </div>
+            </EditorialReveal>
           </div>
         </div>
       </section>

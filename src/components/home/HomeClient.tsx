@@ -1,7 +1,11 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { t } from "@/lib/i18n";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { EDITORIAL_EASE, MaskedReveal } from "@/lib/motion";
 import { ArrowRightIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
 export default function HomeClient() {
@@ -10,20 +14,45 @@ export default function HomeClient() {
   return (
     <main className="home-cover">
       <div className="section-container">
-        <div className="home-cover-inner">
-          <span className="eyebrow eyebrow-plain">{t("hero_eyebrow")}</span>
+        <motion.div
+          className="home-cover-inner"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+        >
+          <motion.span
+            className="eyebrow eyebrow-plain"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05, ease: EDITORIAL_EASE }}
+          >
+            {t("hero_eyebrow")}
+          </motion.span>
 
           <h1 className="h1-hero">
-            {t("hero_title_line1")}
-            <br />
-            <span className="text-italic-gold">{t("hero_title_line2")}</span>
+            <MaskedReveal immediate delay={0.08}>
+              {t("hero_title_line1")}
+            </MaskedReveal>
+            <MaskedReveal immediate delay={0.18}>
+              <span className="text-italic-gold">{t("hero_title_line2")}</span>
+            </MaskedReveal>
           </h1>
 
-          <div className="textile-rule" aria-hidden="true" style={{ maxWidth: 260 }}>
+          <motion.div
+            className="textile-rule"
+            aria-hidden="true"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 0.55, delay: 0.24, ease: EDITORIAL_EASE }}
+            style={{ maxWidth: 260, transformOrigin: "center" }}
+          >
             <span className="textile-diamond" />
-          </div>
+          </motion.div>
 
-          <p
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.28, ease: EDITORIAL_EASE }}
             style={{
               maxWidth: 540,
               fontSize: "var(--p-size)",
@@ -32,9 +61,12 @@ export default function HomeClient() {
             }}
           >
             {t("hero_subtitle")}
-          </p>
+          </motion.p>
 
-          <div
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.36, ease: EDITORIAL_EASE }}
             style={{
               display: "flex",
               gap: 12,
@@ -56,8 +88,8 @@ export default function HomeClient() {
               <WhatsAppIcon size={16} />
               {t("hero_whatsapp")}
             </a>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </main>
   );

@@ -1,8 +1,11 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { t } from "@/lib/i18n";
 import { COLLECTIONS } from "@/lib/collections";
+import { EditorialReveal, MaskedReveal } from "@/lib/motion";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 
 export default function AboutClient() {
@@ -28,9 +31,10 @@ export default function AboutClient() {
             {t("brand_short")} • {t("about_eyebrow")}
           </span>
           <h1 className="h1-hero">
-            {t("about_hero_l1")}
-            <br />
-            <span className="text-italic-gold">{t("about_hero_l2")}</span>
+            <MaskedReveal immediate>{t("about_hero_l1")}</MaskedReveal>
+            <MaskedReveal immediate delay={0.1}>
+              <span className="text-italic-gold">{t("about_hero_l2")}</span>
+            </MaskedReveal>
           </h1>
         </div>
       </section>
@@ -39,7 +43,11 @@ export default function AboutClient() {
       <section style={{ paddingBottom: "clamp(48px, 7vw, 76px)" }}>
         <div className="section-container">
           <div className="split-grid-even" style={{ alignItems: "stretch" }}>
-            <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
+            <EditorialReveal
+              immediate
+              delay={0.08}
+              style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}
+            >
               <span className="eyebrow">{t("about_intro_title")}</span>
               <h2 className="h2-section" style={{ fontSize: "clamp(1.7rem, 3.2vw, 2.5rem)" }}>
                 {t("brand_legal")}
@@ -61,53 +69,57 @@ export default function AboutClient() {
               >
                 {t("about_monogram_tag")}
               </p>
-            </div>
+            </EditorialReveal>
 
-            <div className="editorial-frame">
-              <div
-                className="editorial-frame-inner"
-                style={{ aspectRatio: "3 / 4", maxHeight: 540, background: "#f2eee4" }}
-              >
-                <Image
-                  src="/images/lehanga.png"
-                  alt="Traditional bridal and festive lehanga from Mohan Krishna Garments"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 44vw"
-                  style={{ objectFit: "contain", padding: 14 }}
-                />
+            <EditorialReveal immediate delay={0.14}>
+              <div className="editorial-frame">
+                <div
+                  className="editorial-frame-inner"
+                  style={{ aspectRatio: "3 / 4", maxHeight: 540, background: "#f2eee4" }}
+                >
+                  <Image
+                    src="/images/lehanga.png"
+                    alt="Traditional bridal and festive lehanga from Mohan Krishna Garments"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 44vw"
+                    style={{ objectFit: "contain", padding: 14 }}
+                  />
+                </div>
               </div>
-            </div>
+            </EditorialReveal>
           </div>
         </div>
       </section>
 
       {/* Verified Highlights */}
       <section aria-label={t("highlights_eyebrow")} style={{ paddingBottom: "clamp(48px, 7vw, 76px)" }}>
-        <div className="highlights-grid">
-          <div className="highlight-cell">
-            <p className="highlight-value">
-              25<span className="highlight-suffix">+</span>
-            </p>
-            <p className="highlight-label">{t("highlight_years_label")}</p>
+        <EditorialReveal>
+          <div className="highlights-grid">
+            <div className="highlight-cell">
+              <p className="highlight-value">
+                25<span className="highlight-suffix">+</span>
+              </p>
+              <p className="highlight-label">{t("highlight_years_label")}</p>
+            </div>
+            <div className="highlight-cell">
+              <p className="highlight-value">
+                50<span className="highlight-suffix">+</span>
+              </p>
+              <p className="highlight-label">{t("highlight_shades_label")}</p>
+            </div>
+            <div className="highlight-cell">
+              <p className="highlight-value">
+                {t("highlight_cycle_val")}
+                <span className="highlight-suffix">{t("highlight_cycle_unit")}</span>
+              </p>
+              <p className="highlight-label">{t("highlight_cycle_label")}</p>
+            </div>
+            <div className="highlight-cell">
+              <p className="highlight-value">{COLLECTIONS.length}</p>
+              <p className="highlight-label">{t("highlight_categories_label")}</p>
+            </div>
           </div>
-          <div className="highlight-cell">
-            <p className="highlight-value">
-              50<span className="highlight-suffix">+</span>
-            </p>
-            <p className="highlight-label">{t("highlight_shades_label")}</p>
-          </div>
-          <div className="highlight-cell">
-            <p className="highlight-value">
-              {t("highlight_cycle_val")}
-              <span className="highlight-suffix">{t("highlight_cycle_unit")}</span>
-            </p>
-            <p className="highlight-label">{t("highlight_cycle_label")}</p>
-          </div>
-          <div className="highlight-cell">
-            <p className="highlight-value">{COLLECTIONS.length}</p>
-            <p className="highlight-label">{t("highlight_categories_label")}</p>
-          </div>
-        </div>
+        </EditorialReveal>
       </section>
 
       {/* Core Principles */}
@@ -117,26 +129,29 @@ export default function AboutClient() {
             <span className="eyebrow" style={{ marginBottom: 10 }}>
               {t("about_values_eyebrow")}
             </span>
-            <h2 className="h2-section">{t("about_values_title")}</h2>
+            <h2 className="h2-section">
+              <MaskedReveal>{t("about_values_title")}</MaskedReveal>
+            </h2>
           </div>
 
           <div className="steps-grid-3">
-            {values.map((v) => (
-              <article
-                key={v.num}
-                className="surface-card"
-                style={{ padding: "28px 24px", display: "flex", flexDirection: "column", gap: 12 }}
-              >
-                <span className="index-num" style={{ color: "var(--secondary)" }}>
-                  {v.num}
-                </span>
-                <h3 className="h3-card" style={{ fontSize: "1.55rem" }}>
-                  {v.title}
-                </h3>
-                <p style={{ color: "var(--muted)", fontSize: "0.94rem", lineHeight: 1.68 }}>
-                  {v.desc}
-                </p>
-              </article>
+            {values.map((v, idx) => (
+              <EditorialReveal key={v.num} delay={idx * 0.06}>
+                <article
+                  className="surface-card"
+                  style={{ padding: "28px 24px", height: "100%", display: "flex", flexDirection: "column", gap: 12 }}
+                >
+                  <span className="index-num" style={{ color: "var(--secondary)" }}>
+                    {v.num}
+                  </span>
+                  <h3 className="h3-card" style={{ fontSize: "1.55rem" }}>
+                    {v.title}
+                  </h3>
+                  <p style={{ color: "var(--muted)", fontSize: "0.94rem", lineHeight: 1.68 }}>
+                    {v.desc}
+                  </p>
+                </article>
+              </EditorialReveal>
             ))}
           </div>
         </div>
@@ -149,26 +164,29 @@ export default function AboutClient() {
             <span className="eyebrow" style={{ marginBottom: 10 }}>
               {t("order_eyebrow")}
             </span>
-            <h2 className="h2-section">{t("order_title")}</h2>
+            <h2 className="h2-section">
+              <MaskedReveal>{t("order_title")}</MaskedReveal>
+            </h2>
           </div>
 
           <div className="steps-grid-4">
-            {orderSteps.map((item) => (
-              <div
-                key={item.n}
-                className="surface-card"
-                style={{ padding: "24px 20px", display: "flex", flexDirection: "column", gap: 8 }}
-              >
-                <span className="index-num" style={{ color: "var(--secondary)" }}>
-                  {item.n}
-                </span>
-                <h3 className="h3-card" style={{ fontSize: "1.25rem" }}>
-                  {item.title}
-                </h3>
-                <p style={{ fontSize: "0.88rem", color: "var(--muted)", lineHeight: 1.62 }}>
-                  {item.desc}
-                </p>
-              </div>
+            {orderSteps.map((item, idx) => (
+              <EditorialReveal key={item.n} delay={idx * 0.05}>
+                <div
+                  className="surface-card"
+                  style={{ padding: "24px 20px", height: "100%", display: "flex", flexDirection: "column", gap: 8 }}
+                >
+                  <span className="index-num" style={{ color: "var(--secondary)" }}>
+                    {item.n}
+                  </span>
+                  <h3 className="h3-card" style={{ fontSize: "1.25rem" }}>
+                    {item.title}
+                  </h3>
+                  <p style={{ fontSize: "0.88rem", color: "var(--muted)", lineHeight: 1.62 }}>
+                    {item.desc}
+                  </p>
+                </div>
+              </EditorialReveal>
             ))}
           </div>
         </div>
@@ -177,35 +195,37 @@ export default function AboutClient() {
       {/* CTA */}
       <section>
         <div className="section-container">
-          <div
-            className="surface-dark"
-            style={{
-              padding: "clamp(28px, 4.5vw, 48px)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 20,
-            }}
-          >
-            <div>
-              <span className="eyebrow eyebrow-light" style={{ marginBottom: 8 }}>
-                {t("about_cta_eyebrow")}
-              </span>
-              <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
-                {t("about_cta_title")}
-              </h2>
+          <EditorialReveal>
+            <div
+              className="surface-dark"
+              style={{
+                padding: "clamp(28px, 4.5vw, 48px)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 20,
+              }}
+            >
+              <div>
+                <span className="eyebrow eyebrow-light" style={{ marginBottom: 8 }}>
+                  {t("about_cta_eyebrow")}
+                </span>
+                <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
+                  {t("about_cta_title")}
+                </h2>
+              </div>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                <Link href="/contact" className="btn-editorial btn-gold-light">
+                  {t("about_cta_primary")}
+                  <ArrowRightIcon size={15} />
+                </Link>
+                <Link href="/collections" className="btn-editorial btn-outline-light">
+                  {t("about_cta_secondary")}
+                </Link>
+              </div>
             </div>
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link href="/contact" className="btn-editorial btn-gold-light">
-                {t("about_cta_primary")}
-                <ArrowRightIcon size={15} />
-              </Link>
-              <Link href="/collections" className="btn-editorial btn-outline-light">
-                {t("about_cta_secondary")}
-              </Link>
-            </div>
-          </div>
+          </EditorialReveal>
         </div>
       </section>
     </main>

@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { t } from "@/lib/i18n";
+import { EDITORIAL_EASE } from "@/lib/motion";
 import { CloseIcon } from "@/components/ui/Icons";
 
 export default function VisitingCardFlip({
@@ -36,8 +38,6 @@ export default function VisitingCardFlip({
     };
   }, [isOpen, handleClose]);
 
-  if (!isOpen) return null;
-
   const downloadImage = (e: React.MouseEvent) => {
     e.stopPropagation();
     const imageSrc = isFlipped
@@ -55,103 +55,125 @@ export default function VisitingCardFlip({
   };
 
   return (
-    <div
-      className="vc-modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("vc_title")}
-      onClick={handleClose}
-    >
-      <div className="vc-modal-content" onClick={(e) => e.stopPropagation()}>
-        <button
-          ref={closeBtnRef}
-          type="button"
-          className="vc-modal-close"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="vc-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("vc_title")}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24 }}
           onClick={handleClose}
-          aria-label={t("vc_close")}
         >
-          <CloseIcon size={18} />
-        </button>
-
-        <p className="eyebrow eyebrow-plain eyebrow-light" style={{ marginBottom: 6 }}>
-          {t("vc_label")}
-        </p>
-        <h2
-          className="h2-section"
-          style={{ color: "#fdfcf7", marginBottom: 24, fontSize: "clamp(1.7rem, 3.4vw, 2.2rem)" }}
-        >
-          {t("vc_title")}
-        </h2>
-
-        <div
-          className="visiting-card-wrapper"
-          onClick={() => setIsFlipped((v) => !v)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setIsFlipped((v) => !v);
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label={t("vc_flip_aria")}
-          aria-pressed={isFlipped}
-        >
-          <div className={`visiting-card-inner${isFlipped ? " flipped" : ""}`}>
-            <div className="visiting-card-face visiting-card-front">
-              <Image
-                src="/images/visiting-card-front.png"
-                alt="Mohan Krishna Garments visiting card front"
-                fill
-                sizes="(max-width: 600px) 90vw, 460px"
-                style={{ objectFit: "contain" }}
-              />
-            </div>
-            <div className="visiting-card-face visiting-card-back">
-              <Image
-                src="/images/visiting-card-back.png"
-                alt="Mohan Krishna Garments visiting card back with verified phone numbers and Vijayawada showroom address"
-                fill
-                sizes="(max-width: 600px) 90vw, 460px"
-                style={{ objectFit: "contain" }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <p
-          style={{
-            marginTop: 18,
-            marginBottom: 18,
-            fontSize: "0.78rem",
-            color: "rgba(253,252,247,0.72)",
-            textAlign: "center",
-          }}
-        >
-          {isFlipped ? t("vc_hint_back") : t("vc_hint_front")}
-        </p>
-
-        <button
-          type="button"
-          onClick={downloadImage}
-          className="btn-editorial btn-gold-light"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="15"
-            height="15"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
+          <motion.div
+            className="vc-modal-content"
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+            onClick={(e) => e.stopPropagation()}
           >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          {t("vc_download")}
-        </button>
-      </div>
-    </div>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              className="vc-modal-close"
+              onClick={handleClose}
+              aria-label={t("vc_close")}
+            >
+              <CloseIcon size={18} />
+            </button>
+
+            <p className="eyebrow eyebrow-plain eyebrow-light" style={{ marginBottom: 6 }}>
+              {t("vc_label")}
+            </p>
+            <h2
+              className="h2-section"
+              style={{ color: "#fdfcf7", marginBottom: 24, fontSize: "clamp(1.7rem, 3.4vw, 2.2rem)" }}
+            >
+              {t("vc_title")}
+            </h2>
+
+            <div
+              className="visiting-card-wrapper"
+              onClick={() => setIsFlipped((v) => !v)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setIsFlipped((v) => !v);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label={t("vc_flip_aria")}
+              aria-pressed={isFlipped}
+            >
+              <motion.div
+                className="visiting-card-inner"
+                animate={{ rotateY: isFlipped ? 180 : 0 }}
+                transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+                style={{ transformStyle: "preserve-3d" }}
+              >
+                <div className="visiting-card-face visiting-card-front">
+                  <Image
+                    src="/images/visiting-card-front.png"
+                    alt="Mohan Krishna Garments visiting card front"
+                    fill
+                    sizes="(max-width: 600px) 90vw, 460px"
+                    style={{ objectFit: "contain" }}
+                  />
+                </div>
+                <div className="visiting-card-face visiting-card-back">
+                  <Image
+                    src="/images/visiting-card-back.png"
+                    alt="Mohan Krishna Garments visiting card back with verified phone numbers and Vijayawada showroom address"
+                    fill
+                    sizes="(max-width: 600px) 90vw, 460px"
+                    style={{ objectFit: "contain" }}
+                  />
+                </div>
+              </motion.div>
+            </div>
+
+            <p
+              style={{
+                marginTop: 18,
+                marginBottom: 18,
+                fontSize: "0.78rem",
+                color: "rgba(253,252,247,0.72)",
+                textAlign: "center",
+              }}
+            >
+              {isFlipped ? t("vc_hint_back") : t("vc_hint_front")}
+            </p>
+
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={downloadImage}
+              className="btn-editorial btn-gold-light"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              {t("vc_download")}
+            </motion.button>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
