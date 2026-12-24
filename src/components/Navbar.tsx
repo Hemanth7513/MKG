@@ -4,12 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLanguage } from "./LanguageContext";
 import { HERITAGE_EASE } from "@/lib/framer";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { language, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -44,9 +42,9 @@ export default function Navbar() {
   }, [mobileMenuOpen]);
 
   const navLinks = [
-    { name: language === "en" ? "Collections" : t("nav_collections"), path: "/collections" },
-    { name: language === "en" ? "About" : t("nav_about"), path: "/about" },
-    { name: language === "en" ? "Contact" : t("nav_contact"), path: "/contact" },
+    { name: "Collections", path: "/collections" },
+    { name: "About", path: "/about" },
+    { name: "Contact", path: "/contact" },
   ];
 
   return (

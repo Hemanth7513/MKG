@@ -6,19 +6,11 @@ import { FadeRise } from "@/lib/framer";
 import StitchDivider from "@/components/StitchDivider";
 import VisitingCardFlip from "@/components/VisitingCardFlip";
 import { KalamkariDivider } from "@/components/KalamkariMotifs";
-import { useLanguage, Language } from "@/components/LanguageContext";
 import { STORE_INFO } from "@/lib/data";
 
 const emptySubscribe = () => () => {};
 
-const LANG_OPTIONS: { code: Language; label: string }[] = [
-  { code: "en", label: "English" },
-  { code: "te", label: "తెలుగు" },
-  { code: "hi", label: "हिन्दी" },
-];
-
 export default function Footer() {
-  const { language, setLanguage } = useLanguage();
   const [cardOpen, setCardOpen] = useState(false);
 
   const year = useSyncExternalStore(
@@ -168,51 +160,18 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Quiet utility row: copyright + language switcher tucked gracefully at the bottom */}
-          <div
+          <p
             style={{
               marginTop: 24,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 16,
+              textAlign: "center",
               fontSize: "0.66rem",
               letterSpacing: "0.14em",
               textTransform: "uppercase",
-              color: "rgba(249, 241, 226, 0.5)",
+              color: "rgba(249, 241, 226, 0.48)",
             }}
           >
-            <p>© {year} {STORE_INFO.fullName}. Exclusive Wholesale Dealers.</p>
-
-            <div role="group" aria-label="Language" style={{ display: "inline-flex", gap: 14, alignItems: "center" }}>
-              {LANG_OPTIONS.map((opt) => {
-                const active = language === opt.code;
-                return (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    onClick={() => setLanguage(opt.code)}
-                    aria-pressed={active}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      borderBottom: active ? "1px solid var(--secondary-light)" : "1px solid transparent",
-                      padding: "2px 0",
-                      color: active ? "var(--secondary-light)" : "rgba(249, 241, 226, 0.58)",
-                      fontSize: "0.7rem",
-                      fontWeight: active ? 700 : 500,
-                      letterSpacing: opt.code === "en" ? "0.1em" : "0.02em",
-                      cursor: "pointer",
-                      transition: "color 0.2s ease",
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            © {year} {STORE_INFO.fullName}. Exclusive Wholesale Dealers.
+          </p>
         </div>
       </footer>
 
