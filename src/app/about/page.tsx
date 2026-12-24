@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import { FadeRise, ParallaxLayer, HeritageTiltCard, HERITAGE_EASE } from "@/lib/framer";
-import CounterStat from "@/components/CounterStat";
 import StitchDivider from "@/components/StitchDivider";
 import {
   KalamkariDivider,
@@ -178,28 +177,6 @@ export default function AboutPage() {
               </HeritageTiltCard>
             </FadeRise>
           </div>
-        </div>
-      </section>
-
-      {/* ── MILESTONES BENTO STRIP ── */}
-      <section style={{ paddingBottom: "clamp(36px, 5vw, 60px)" }}>
-        <div className="section-container">
-          <FadeRise>
-            <div className="bento-stats">
-              <CounterStat end={1999} label="Founded in One Town, Vijayawada" />
-              <CounterStat end={2} suffix=" Hubs" label="Ahmedabad & Surat Direct Mills" />
-              <CounterStat end={10} suffix=" Days" label="Fresh Catalogue Rotation" />
-              <div className="stat-card">
-                <div className="stat-number" style={{ fontSize: "clamp(2rem, 3.4vw, 2.8rem)" }}>
-                  AP &amp; TS
-                </div>
-                <div style={{ width: 28, height: 1.5, background: "var(--secondary)", marginTop: 12 }} />
-                <div className="stat-label" style={{ marginTop: 10 }}>
-                  Active Wholesale Retail Network
-                </div>
-              </div>
-            </div>
-          </FadeRise>
         </div>
       </section>
 
