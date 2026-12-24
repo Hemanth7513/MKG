@@ -55,7 +55,7 @@ export default function Catalogue3DCarousel({
     const handleResize = () => {
       const mobile = window.innerWidth < 768;
       setPerspective(mobile ? 820 : 1200);
-      setCardSpread(mobile ? 182 : 248);
+      setCardSpread(mobile ? 186 : 284);
     };
     handleResize();
     window.addEventListener("resize", handleResize);

@@ -695,7 +695,7 @@ body {
 
 .nav-container.scrolled {
   padding: 10px clamp(18px, 4vw, 52px);
-  background: rgba(247, 238, 219, 0.95);
+  background: #f6edda;
   border-bottom-color: var(--border-gold);
   box-shadow: 0 6px 24px rgba(46, 29, 22, 0.08);
 }
