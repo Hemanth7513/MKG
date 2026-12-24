@@ -2,10 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { FadeRise } from "@/lib/framer";
-import StitchDivider from "@/components/StitchDivider";
 import VisitingCardFlip from "@/components/VisitingCardFlip";
-import { KalamkariDivider } from "@/components/KalamkariMotifs";
 import { STORE_INFO } from "@/lib/data";
 
 const emptySubscribe = () => () => {};
@@ -23,154 +20,98 @@ export default function Footer() {
     <>
       <footer
         style={{
-          padding: "clamp(54px, 7vw, 88px) 0 clamp(28px, 4vw, 40px)",
-          background: "linear-gradient(180deg, #4c110b 0%, #2f0906 100%)",
+          padding: "clamp(28px, 4vw, 40px) 0",
+          background: "#4c110b",
           color: "#f9f1e2",
-          borderTop: "2px solid rgba(228, 193, 112, 0.36)",
+          borderTop: "1px solid rgba(228, 193, 112, 0.34)",
         }}
       >
         <div className="section-container">
-          <div style={{ textAlign: "center", marginBottom: "clamp(20px, 3vw, 32px)" }}>
-            <FadeRise>
-              <KalamkariDivider
-                width={210}
-                color="#e4c170"
-                accent="#8ca06e"
-                gold="#e4c170"
-                style={{ margin: "0 auto 16px", opacity: 0.78 }}
-              />
-              <h2
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "16px 28px",
+              paddingBottom: 20,
+              borderBottom: "1px solid rgba(249, 241, 226, 0.12)",
+            }}
+          >
+            <div>
+              <p
                 style={{
                   fontFamily: "var(--display-font)",
                   fontWeight: 600,
-                  fontSize: "clamp(2.8rem, 7.6vw, 5.8rem)",
-                  letterSpacing: "-0.015em",
-                  lineHeight: 0.94,
-                  marginBottom: 14,
+                  fontSize: "1.45rem",
+                  lineHeight: 1.05,
+                  color: "#f9f1e2",
                 }}
               >
                 Mohan Krishna
-              </h2>
+              </p>
               <p
                 style={{
-                  color: "var(--secondary-light)",
-                  fontWeight: 600,
-                  letterSpacing: "0.24em",
-                  fontSize: "0.66rem",
+                  marginTop: 4,
+                  fontSize: "0.64rem",
+                  letterSpacing: "0.18em",
                   textTransform: "uppercase",
+                  color: "var(--secondary-light)",
                 }}
               >
-                {STORE_INFO.legalName} · Vijayawada · Since {STORE_INFO.establishedYear}
+                One Town, Vijayawada · Wholesale Only
               </p>
-            </FadeRise>
-          </div>
+            </div>
 
-          <StitchDivider label="WHOLESALE ATELIER" color="var(--secondary-light)" />
-
-          <nav
-            aria-label="Footer navigation"
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "clamp(20px, 4vw, 44px)",
-              flexWrap: "wrap",
-              marginTop: 8,
-              marginBottom: "clamp(28px, 4vw, 42px)",
-              fontFamily: "var(--display-font)",
-              fontWeight: 600,
-              letterSpacing: "0.04em",
-              fontSize: "1.02rem",
-            }}
-          >
-            {[
-              ["Home", "/"],
-              ["Collections", "/collections"],
-              ["About", "/about"],
-              ["Contact", "/contact"],
-              ["Help & FAQ", "/ai-assistant"],
-            ].map(([label, href]) => (
-              <Link key={href} href={href} className="footer-link">
-                {label}
-              </Link>
-            ))}
-            <button
-              type="button"
-              onClick={() => setCardOpen(true)}
-              className="footer-link"
+            <nav
+              aria-label="Footer navigation"
               style={{
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                fontFamily: "inherit",
-                fontWeight: "inherit",
-                fontSize: "inherit",
-                letterSpacing: "inherit",
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "10px 26px",
+                fontFamily: "var(--display-font)",
+                fontSize: "0.98rem",
+                fontWeight: 600,
               }}
             >
-              Visiting Card
-            </button>
-          </nav>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: 24,
-              padding: "28px 0",
-              borderTop: "1px solid rgba(255,255,255,0.1)",
-              borderBottom: "1px solid rgba(255,255,255,0.1)",
-              fontSize: "0.84rem",
-              color: "rgba(249, 241, 226, 0.74)",
-              textAlign: "center",
-            }}
-          >
-            <div>
-              <p style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--secondary-light)", marginBottom: 6 }}>
-                Showroom
-              </p>
-              <p style={{ lineHeight: 1.68 }}>
-                {STORE_INFO.addressLines[0]}
-                <br />
-                One Town, Vijayawada — 520001, AP
-              </p>
-            </div>
-            <div>
-              <p style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--secondary-light)", marginBottom: 6 }}>
-                Wholesale Desk
-              </p>
-              <p style={{ lineHeight: 1.72 }}>
-                <a href={STORE_INFO.contacts.gupta.primaryHref} className="footer-link">
-                  {STORE_INFO.contacts.gupta.name}: {STORE_INFO.contacts.gupta.primary}
-                </a>
-                <br />
-                <a href={STORE_INFO.contacts.kishore.primaryHref} className="footer-link">
-                  {STORE_INFO.contacts.kishore.name}: {STORE_INFO.contacts.kishore.primary}
-                </a>
-              </p>
-            </div>
-            <div>
-              <p style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--secondary-light)", marginBottom: 6 }}>
-                Hours
-              </p>
-              <p style={{ lineHeight: 1.72 }}>
-                {STORE_INFO.hoursLong}
-                <br />
-                Sunday: Closed · Wholesale Only
-              </p>
-            </div>
+              <Link href="/collections" className="footer-link">
+                Collections
+              </Link>
+              <Link href="/about" className="footer-link">
+                About
+              </Link>
+              <Link href="/contact" className="footer-link">
+                Contact
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCardOpen(true)}
+                className="footer-link"
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  fontSize: "inherit",
+                  fontWeight: "inherit",
+                }}
+              >
+                Visiting Card
+              </button>
+            </nav>
           </div>
 
           <p
             style={{
-              marginTop: 24,
-              textAlign: "center",
+              marginTop: 16,
               fontSize: "0.66rem",
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: "rgba(249, 241, 226, 0.48)",
+              letterSpacing: "0.1em",
+              color: "rgba(249, 241, 226, 0.52)",
+              textAlign: "center",
             }}
           >
-            © {year} {STORE_INFO.fullName}. Exclusive Wholesale Dealers.
+            © {year} {STORE_INFO.fullName}
           </p>
         </div>
       </footer>
