@@ -1,37 +1,37 @@
-import { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/data";
+import { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = 'https://mkg-three.vercel.app'
   return [
     {
-      url: SITE_URL,
+      url: baseUrl,
       lastModified: new Date(),
-      changeFrequency: "yearly",
+      changeFrequency: 'yearly',
       priority: 1.0,
     },
     {
-      url: `${SITE_URL}/about`,
+      url: `${baseUrl}/about`,
       lastModified: new Date(),
-      changeFrequency: "monthly",
+      changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
-      url: `${SITE_URL}/collections`,
+      url: `${baseUrl}/collections`,
       lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/contact`,
+      url: `${baseUrl}/contact`,
       lastModified: new Date(),
-      changeFrequency: "monthly",
+      changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/ai-assistant`,
+      url: `${baseUrl}/ai-assistant`,
       lastModified: new Date(),
-      changeFrequency: "monthly",
+      changeFrequency: 'monthly',
       priority: 0.5,
     },
-  ];
+  ]
 }

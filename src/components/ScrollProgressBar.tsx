@@ -1,15 +1,14 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 
 export default function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+    stiffness: 220,
+    damping: 32,
     restDelta: 0.001,
   });
-  const opacity = useTransform(scrollYProgress, [0, 0.04], [0, 1]);
 
   return (
     <motion.div
@@ -20,10 +19,9 @@ export default function ScrollProgressBar() {
         left: 0,
         right: 0,
         height: 2,
-        background: "linear-gradient(90deg, #741c13 0%, #b98a3f 65%, #5d6b47 100%)",
+        background: "linear-gradient(90deg, #004d40 0%, #c5a028 60%, #e4c158 100%)",
         transformOrigin: "0% 50%",
         scaleX,
-        opacity,
         zIndex: 9998,
         pointerEvents: "none",
       }}

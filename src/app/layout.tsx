@@ -1,29 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Cormorant_Garamond,
-  Plus_Jakarta_Sans,
-  Noto_Sans_Telugu,
-  Noto_Sans_Devanagari,
-} from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { LanguageProvider } from "@/components/LanguageContext";
-import { SplashProvider } from "@/components/SplashContext";
-import SmoothScrollShell from "@/components/SmoothScrollShell";
-import Navbar from "@/components/Navbar";
-import PageTransition from "@/components/PageTransition";
-import Footer from "@/components/Footer";
-import LandingSplash from "@/components/LandingSplash";
-import ScrollProgressBar from "@/components/ScrollProgressBar";
+import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/next";
+import { LanguageProvider } from "@/components/LanguageContext";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import ScrollProgressBar from "@/components/ScrollProgressBar";
 import ChatBot from "@/components/ChatBot";
 import ScrollToTop from "@/components/ScrollToTop";
-
-import { MotionProvider } from "@/lib/framer";
-import { SITE_URL } from "@/lib/data";
+import { BUSINESS, SITE_URL } from "@/lib/business";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600"],
   style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
@@ -31,51 +21,51 @@ const cormorant = Cormorant_Garamond({
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const notoTelugu = Noto_Sans_Telugu({
-  subsets: ["telugu"],
-  variable: "--font-telugu",
-  display: "swap",
-});
-
-const notoDevanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  variable: "--font-devanagari",
-  display: "swap",
-});
-
 export const viewport: Viewport = {
-  themeColor: "#7d1f16",
+  themeColor: "#06211c",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+    default: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear in Vijayawada",
     template: "%s | Mohan Krishna Garments",
   },
   description:
-    "Exclusive Wholesale Dealers for Ladies Wear in Vijayawada since 1999. Specializing in 3-Piece Sets, Lehangas, Fancy Wear, Nightwear, Leggings & Co-ord Sets.",
+    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999. 3-Piece Sets, Lehangas, Nightwear, Leggings, Fancy Wear & Co-ord Sets.",
   manifest: "/manifest.json",
+  alternates: {
+    canonical: SITE_URL,
+  },
   openGraph: {
     type: "website",
-    locale: "en_IN",
-    url: SITE_URL,
-    siteName: "Mohan Krishna Garments",
-    title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+    siteName: BUSINESS.brandName,
+    title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear in Vijayawada",
     description:
-      "Exclusive Wholesale Dealers for Ladies Wear in One Town, Vijayawada since 1999. Direct from Ahmedabad & Surat mills.",
-    images: [{ url: "/images/three-piece.jpg", alt: "Mohan Krishna Garments Wholesale Collection" }],
+      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999. Fresh catalogues every 10 days.",
+    url: SITE_URL,
+    locale: "en_IN",
+    images: [
+      {
+        url: "/images/three-piece.jpg",
+        width: 717,
+        height: 1024,
+        alt: "Mohan Krishna Garments wholesale ladies wear collection",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
     description:
-      "Exclusive Wholesale Dealers for Ladies Wear in Vijayawada since 1999.",
+      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
     images: ["/images/three-piece.jpg"],
   },
   appleWebApp: {
@@ -89,34 +79,69 @@ export const metadata: Metadata = {
   },
 };
 
+const localBusinessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ClothingStore",
+  name: BUSINESS.brandName,
+  legalName: BUSINESS.legalName,
+  description:
+    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
+  url: SITE_URL,
+  image: `${SITE_URL}/images/three-piece.jpg`,
+  logo: `${SITE_URL}/logo.png`,
+  email: BUSINESS.email,
+  telephone: BUSINESS.primaryPhoneDigits,
+  foundingDate: String(BUSINESS.establishedYear),
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: `${BUSINESS.address.line1}, ${BUSINESS.address.line2}`,
+    addressLocality: BUSINESS.address.city,
+    postalCode: BUSINESS.address.postalCode,
+    addressCountry: BUSINESS.address.country,
+  },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ],
+      opens: "10:00",
+      closes: "20:00",
+    },
+  ],
+  sameAs: [BUSINESS.mapsUrl],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} ${notoTelugu.variable} ${notoDevanagari.variable}`}
-    >
+    <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
       <body>
-        <MotionProvider>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd),
+          }}
+        />
+        <MotionConfig reducedMotion="user">
           <LanguageProvider>
-            <SplashProvider>
-              <ScrollProgressBar />
-              <LandingSplash />
-              <div className="mesh-bg" />
-              <Navbar />
-              <SmoothScrollShell>
-                <PageTransition>{children}</PageTransition>
-                <Footer />
-              </SmoothScrollShell>
-              <Analytics />
-              <ChatBot />
-              <ScrollToTop />
-            </SplashProvider>
+            <ScrollProgressBar />
+            <Navbar />
+            <div id="main-content">{children}</div>
+            <Footer />
+            <ChatBot />
+            <ScrollToTop />
+            <Analytics />
           </LanguageProvider>
-        </MotionProvider>
+        </MotionConfig>
       </body>
     </html>
   );

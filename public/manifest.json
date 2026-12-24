@@ -1,11 +1,11 @@
 {
   "name": "Mohan Krishna Garments",
   "short_name": "MK Garments",
-  "description": "Vijayawada's premier wholesale ladies wear destination — since 1999",
+  "description": "Exclusive wholesale ladies wear showroom in One Town, Vijayawada — since 1999",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6efe0",
-  "theme_color": "#7d1f16",
+  "background_color": "#06211c",
+  "theme_color": "#06211c",
   "orientation": "portrait",
   "icons": [
     {
