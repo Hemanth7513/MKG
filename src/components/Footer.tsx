@@ -2,8 +2,10 @@
 
 import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { EditorialReveal, MaskedReveal } from "@/lib/motion";
+import { FadeRise } from "@/lib/framer";
 import StitchDivider from "@/components/StitchDivider";
+import { KalamkariDivider } from "@/components/KalamkariMotifs";
+import { STORE_INFO } from "@/lib/data";
 
 const emptySubscribe = () => () => {};
 
@@ -17,41 +19,47 @@ export default function Footer() {
   return (
     <footer
       style={{
-        padding: "clamp(56px, 7vw, 96px) 0 clamp(28px, 4vw, 44px)",
-        background: "linear-gradient(180deg, #4e110b 0%, #330a06 100%)",
-        color: "#fcf8ef",
-        borderTop: "2px solid rgba(228, 193, 112, 0.35)",
-        marginTop: "clamp(48px, 6vw, 80px)",
+        padding: "clamp(54px, 7vw, 90px) 0 clamp(28px, 4vw, 42px)",
+        background: "linear-gradient(180deg, #4c110b 0%, #300906 100%)",
+        color: "#f9f1e2",
+        borderTop: "2px solid rgba(228, 193, 112, 0.36)",
+        marginTop: "clamp(48px, 6vw, 76px)",
       }}
     >
       <div className="section-container">
-        <div style={{ textAlign: "center", marginBottom: "clamp(24px, 4vw, 40px)" }}>
-          <h2
-            style={{
-              fontFamily: "var(--display-font)",
-              fontWeight: 600,
-              fontStyle: "italic",
-              fontSize: "clamp(2.8rem, 8.5vw, 7rem)",
-              letterSpacing: "-0.02em",
-              lineHeight: 0.94,
-              marginBottom: 14,
-            }}
-          >
-            <MaskedReveal splitBy="chars">Mohan Krishna</MaskedReveal>
-          </h2>
-          <EditorialReveal delay={0.12}>
+        <div style={{ textAlign: "center", marginBottom: "clamp(20px, 3vw, 32px)" }}>
+          <FadeRise>
+            <KalamkariDivider
+              width={220}
+              color="#e4c170"
+              accent="#8ca06e"
+              gold="#e4c170"
+              style={{ margin: "0 auto 16px", opacity: 0.78 }}
+            />
+            <h2
+              style={{
+                fontFamily: "var(--display-font)",
+                fontWeight: 600,
+                fontSize: "clamp(2.8rem, 8vw, 6.2rem)",
+                letterSpacing: "-0.015em",
+                lineHeight: 0.94,
+                marginBottom: 14,
+              }}
+            >
+              Mohan Krishna
+            </h2>
             <p
               style={{
                 color: "var(--secondary-light)",
                 fontWeight: 700,
                 letterSpacing: "0.24em",
-                fontSize: "0.7rem",
+                fontSize: "0.68rem",
                 textTransform: "uppercase",
               }}
             >
-              Sri Lakshmi Ganapathi Enterprises • Vijayawada • Since 1999
+              {STORE_INFO.legalName} • Vijayawada • Since {STORE_INFO.establishedYear}
             </p>
-          </EditorialReveal>
+          </FadeRise>
         </div>
 
         <StitchDivider label="WHOLESALE ATELIER" color="var(--secondary-light)" />
@@ -63,20 +71,20 @@ export default function Footer() {
             justifyContent: "center",
             gap: "clamp(20px, 4vw, 48px)",
             flexWrap: "wrap",
-            marginTop: 12,
-            marginBottom: "clamp(32px, 4vw, 48px)",
+            marginTop: 8,
+            marginBottom: "clamp(28px, 4vw, 44px)",
+            fontFamily: "var(--display-font)",
             fontWeight: 600,
-            letterSpacing: "0.18em",
-            fontSize: "0.68rem",
-            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+            fontSize: "1rem",
           }}
         >
           {[
             ["Home", "/"],
             ["Collections", "/collections"],
-            ["Our Legacy", "/about"],
-            ["Visit Us", "/contact"],
-            ["AI Assistant", "/ai-assistant"],
+            ["About", "/about"],
+            ["Contact", "/contact"],
+            ["Help & FAQ", "/ai-assistant"],
           ].map(([label, href]) => (
             <Link key={href} href={href} className="footer-link">
               {label}
@@ -93,7 +101,7 @@ export default function Footer() {
             borderTop: "1px solid rgba(255,255,255,0.1)",
             borderBottom: "1px solid rgba(255,255,255,0.1)",
             fontSize: "0.84rem",
-            color: "rgba(253,252,247,0.7)",
+            color: "rgba(249, 241, 226, 0.74)",
             textAlign: "center",
           }}
         >
@@ -102,7 +110,7 @@ export default function Footer() {
               Showroom
             </p>
             <p style={{ lineHeight: 1.65 }}>
-              3rd Floor, A Block, Naaganna Trade One Mall
+              {STORE_INFO.addressLines[0]}
               <br />
               One Town, Vijayawada — 520001, AP
             </p>
@@ -112,12 +120,12 @@ export default function Footer() {
               Wholesale Desk
             </p>
             <p style={{ lineHeight: 1.7 }}>
-              <a href="tel:+919440175226" className="footer-link">
-                K.L.N. Gupta: +91 94401 75226
+              <a href={STORE_INFO.contacts.gupta.primaryHref} className="footer-link">
+                {STORE_INFO.contacts.gupta.name}: {STORE_INFO.contacts.gupta.primary}
               </a>
               <br />
-              <a href="tel:+919347982187" className="footer-link">
-                K. Krishna Kishore: +91 93479 82187
+              <a href={STORE_INFO.contacts.kishore.primaryHref} className="footer-link">
+                {STORE_INFO.contacts.kishore.name}: {STORE_INFO.contacts.kishore.primary}
               </a>
             </p>
           </div>
@@ -126,7 +134,7 @@ export default function Footer() {
               Hours
             </p>
             <p style={{ lineHeight: 1.7 }}>
-              Mon – Sat: 10:00 AM – 8:00 PM
+              {STORE_INFO.hoursLong}
               <br />
               Sunday: Closed • Wholesale Only
             </p>
@@ -140,10 +148,10 @@ export default function Footer() {
             fontSize: "0.66rem",
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "rgba(253,252,247,0.42)",
+            color: "rgba(249, 241, 226, 0.45)",
           }}
         >
-          © {year} Mohan Krishna Garments &amp; Cloth. Exclusive Wholesale Dealers.
+          © {year} {STORE_INFO.fullName}. Exclusive Wholesale Dealers.
         </p>
       </div>
     </footer>

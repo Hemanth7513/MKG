@@ -1,34 +1,42 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useCallback, useState } from "react";
 import Image from "next/image";
-import {
-  gsap,
-  useGSAP,
-  SplitText,
-  SILK_EASE,
-  ROYAL_EASE,
-  prefersReducedMotion,
-} from "@/lib/gsap";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { useSplash } from "@/components/SplashContext";
+import { HERITAGE_EASE } from "@/lib/framer";
 
 const SPLASH_KEY = "mkg_splash_seen";
 
 export default function LandingSplash() {
-  const [mounted, setMounted] = useState(true);
+  const pathname = usePathname();
   const { markSplashDone } = useSplash();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const outerRingRef = useRef<SVGCircleElement>(null);
-  const medallionRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLParagraphElement>(null);
-  const ruleRef = useRef<HTMLDivElement>(null);
-  const tlRef = useRef<gsap.core.Timeline | null>(null);
-  const exitingRef = useRef(false);
+  const [visible, setVisible] = useState(false);
 
-  const dismissFast = React.useCallback(() => {
-    if (exitingRef.current) return;
-    exitingRef.current = true;
-    tlRef.current?.kill();
+  const dismiss = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(SPLASH_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    setVisible(false);
+    markSplashDone();
+  }, [markSplashDone]);
+
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem(SPLASH_KEY) === "1";
+    } catch {
+      seen = false;
+    }
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (seen || pathname !== "/" || reduceMotion) {
+      markSplashDone();
+      return;
+    }
 
     try {
       window.sessionStorage.setItem(SPLASH_KEY, "1");
@@ -36,254 +44,124 @@ export default function LandingSplash() {
       // Ignore storage errors
     }
 
-    const root = rootRef.current;
-    markSplashDone();
-    if (!root || prefersReducedMotion()) {
-      setMounted(false);
-      return;
-    }
+    const showTimer = window.setTimeout(() => setVisible(true), 0);
+    const hideTimer = window.setTimeout(() => {
+      dismiss();
+    }, 920);
 
-    gsap.to(root, {
-      yPercent: -100,
-      duration: 0.36,
-      ease: ROYAL_EASE,
-      onComplete: () => setMounted(false),
-    });
-  }, [markSplashDone]);
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [pathname, markSplashDone, dismiss]);
 
   useEffect(() => {
+    if (!visible) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
-        dismissFast();
-      }
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") dismiss();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [dismissFast]);
-
-  useGSAP(
-    () => {
-      if (!mounted) return;
-      const root = rootRef.current;
-      if (!root) return;
-
-      let alreadySeen = false;
-      try {
-        alreadySeen = window.sessionStorage.getItem(SPLASH_KEY) === "1";
-      } catch {
-        alreadySeen = false;
-      }
-
-      if (alreadySeen || prefersReducedMotion()) {
-        markSplashDone();
-        setMounted(false);
-        return;
-      }
-
-      try {
-        window.sessionStorage.setItem(SPLASH_KEY, "1");
-      } catch {
-        // Ignore storage errors
-      }
-
-      const split = titleRef.current
-        ? SplitText.create(titleRef.current, {
-            type: "words",
-            tag: "span",
-            mask: "words",
-            wordsClass: "gsap-split-word",
-          })
-        : null;
-
-      const tl = gsap.timeline({ defaults: { ease: SILK_EASE } });
-      tlRef.current = tl;
-
-      if (outerRingRef.current) {
-        gsap.set(outerRingRef.current, { drawSVG: "0%" });
-        tl.to(outerRingRef.current, { drawSVG: "100%", duration: 0.65 }, 0.04);
-      }
-
-      if (medallionRef.current) {
-        tl.fromTo(
-          medallionRef.current,
-          { scale: 0.85, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.5 },
-          0.08
-        );
-      }
-
-      if (split && split.words.length) {
-        tl.from(
-          split.words,
-          { yPercent: 110, opacity: 0, duration: 0.45, stagger: 0.06 },
-          0.2
-        );
-      }
-
-      if (ruleRef.current) {
-        tl.fromTo(
-          ruleRef.current,
-          { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 1, duration: 0.35 },
-          0.34
-        );
-      }
-
-      tl.add(() => {
-        exitingRef.current = true;
-        markSplashDone();
-      }, 0.85);
-
-      tl.to(
-        root,
-        {
-          yPercent: -100,
-          duration: 0.55,
-          ease: ROYAL_EASE,
-          onComplete: () => setMounted(false),
-        },
-        0.88
-      );
-
-      return () => {
-        tl.kill();
-        split?.revert();
-      };
-    },
-    { scope: rootRef, dependencies: [mounted] }
-  );
-
-  if (!mounted) return null;
+  }, [visible, dismiss]);
 
   return (
-    <div
-      ref={rootRef}
-      onClick={dismissFast}
-      role="presentation"
-      aria-hidden="true"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 10000,
-        background:
-          "radial-gradient(circle at 50% 42%, #fcf6e8 0%, #f1e3c7 68%, #e8d5b0 100%)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 20,
-        cursor: "pointer",
-        userSelect: "none",
-        overflow: "hidden",
-      }}
-    >
-      <div
-        style={{
-          position: "relative",
-          width: 148,
-          height: 148,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <svg
-          viewBox="0 0 148 148"
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          onClick={dismiss}
+          role="presentation"
+          aria-hidden="true"
+          initial={{ y: 0, opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0.98 }}
+          transition={{ duration: 0.62, ease: HERITAGE_EASE }}
           style={{
-            position: "absolute",
+            position: "fixed",
             inset: 0,
-            width: "100%",
-            height: "100%",
-            transform: "rotate(-90deg)",
-          }}
-        >
-          <circle
-            cx="74"
-            cy="74"
-            r="70"
-            fill="none"
-            stroke="rgba(125, 31, 22, 0.14)"
-            strokeWidth="1.2"
-          />
-          <circle
-            ref={outerRingRef}
-            cx="74"
-            cy="74"
-            r="70"
-            fill="none"
-            stroke="#7d1f16"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        <div
-          ref={medallionRef}
-          style={{
-            width: 114,
-            height: 114,
-            borderRadius: "50%",
-            background: "#ffffff",
-            padding: 8,
+            zIndex: 10000,
+            background: "radial-gradient(circle at 50% 42%, #faf3e4 0%, #eedfc0 72%, #e3cfa8 100%)",
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow:
-              "0 14px 36px rgba(125, 31, 22, 0.14), 0 0 0 1px rgba(179, 130, 44, 0.35)",
-            overflow: "hidden",
+            gap: 20,
+            cursor: "pointer",
+            userSelect: "none",
           }}
         >
-          <Image
-            src="/logo.png"
-            alt="Mohan Krishna Garments"
-            width={98}
-            height={98}
-            priority
+          <div
             style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "contain",
-              borderRadius: "50%",
+              position: "relative",
+              width: 146,
+              height: 146,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
-          />
-        </div>
-      </div>
+          >
+            <svg
+              viewBox="0 0 146 146"
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", transform: "rotate(-90deg)" }}
+            >
+              <circle cx="73" cy="73" r="69" fill="none" stroke="rgba(116, 28, 19, 0.14)" strokeWidth="1.2" />
+              <motion.circle
+                cx="73"
+                cy="73"
+                r="69"
+                fill="none"
+                stroke="#741c13"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.68, ease: HERITAGE_EASE }}
+              />
+            </svg>
 
-      <div
-        style={{
-          textAlign: "center",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <p
-          ref={titleRef}
-          style={{
-            fontFamily: "var(--display-font)",
-            fontSize: "clamp(1.75rem, 4vw, 2.3rem)",
-            fontWeight: 600,
-            fontStyle: "italic",
-            color: "#7d1f16",
-            letterSpacing: "0.02em",
-            lineHeight: 1.05,
-            margin: 0,
-          }}
-        >
-          Mohan Krishna
-        </p>
+            <motion.div
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.45, ease: HERITAGE_EASE }}
+              style={{
+                width: 112,
+                height: 112,
+                borderRadius: "50%",
+                background: "#fffaf0",
+                padding: 8,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 14px 36px rgba(116, 28, 19, 0.14), 0 0 0 1px rgba(185, 138, 63, 0.36)",
+                overflow: "hidden",
+              }}
+            >
+              <Image
+                src="/logo.png"
+                alt="Mohan Krishna Garments"
+                width={96}
+                height={96}
+                priority
+                style={{ width: 96, height: 96, objectFit: "contain", borderRadius: "50%" }}
+              />
+            </motion.div>
+          </div>
 
-        <div
-          ref={ruleRef}
-          style={{
-            width: 68,
-            height: 1,
-            background: "linear-gradient(90deg, transparent, #b3822c, transparent)",
-            transformOrigin: "center",
-          }}
-        />
-      </div>
-    </div>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.15, ease: HERITAGE_EASE }}
+            style={{
+              fontFamily: "var(--display-font)",
+              fontSize: "clamp(1.85rem, 4vw, 2.35rem)",
+              fontWeight: 600,
+              color: "var(--primary)",
+              letterSpacing: "0.015em",
+              margin: 0,
+            }}
+          >
+            Mohan Krishna
+          </motion.p>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -1,32 +1,20 @@
 "use client";
 
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { gsap, useGSAP, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
+import { HERITAGE_EASE } from "@/lib/framer";
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const el = containerRef.current;
-      if (!el || prefersReducedMotion()) return;
-
-      gsap.fromTo(
-        el,
-        { opacity: 0.02, y: 12 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          ease: SILK_EASE,
-          clearProps: "transform",
-        }
-      );
-    },
-    { scope: containerRef, dependencies: [pathname] }
+  return (
+    <motion.div
+      key={pathname}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.48, ease: HERITAGE_EASE }}
+    >
+      {children}
+    </motion.div>
   );
-
-  return <div ref={containerRef}>{children}</div>;
 }

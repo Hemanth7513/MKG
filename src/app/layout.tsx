@@ -18,9 +18,12 @@ import { Analytics } from "@vercel/analytics/next";
 import ChatBot from "@/components/ChatBot";
 import ScrollToTop from "@/components/ScrollToTop";
 
+import { MotionProvider } from "@/lib/framer";
+import { SITE_URL } from "@/lib/data";
+
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
@@ -35,14 +38,12 @@ const jakarta = Plus_Jakarta_Sans({
 
 const notoTelugu = Noto_Sans_Telugu({
   subsets: ["telugu"],
-  weight: ["400", "600", "700"],
   variable: "--font-telugu",
   display: "swap",
 });
 
 const notoDevanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
-  weight: ["400", "600", "700"],
   variable: "--font-devanagari",
   display: "swap",
 });
@@ -52,10 +53,31 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+    template: "%s | Mohan Krishna Garments",
+  },
   description:
-    "Exclusive Wholesale Dealers for Ladies Wear in Vijayawada. Specializing in 3-Piece Sets, Lehangas, Fancy Wear, Nightwear, Leggings & Co-ord Sets.",
+    "Exclusive Wholesale Dealers for Ladies Wear in Vijayawada since 1999. Specializing in 3-Piece Sets, Lehangas, Fancy Wear, Nightwear, Leggings & Co-ord Sets.",
   manifest: "/manifest.json",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: "Mohan Krishna Garments",
+    title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+    description:
+      "Exclusive Wholesale Dealers for Ladies Wear in One Town, Vijayawada since 1999. Direct from Ahmedabad & Surat mills.",
+    images: [{ url: "/images/three-piece.jpg", alt: "Mohan Krishna Garments Wholesale Collection" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
+    description:
+      "Exclusive Wholesale Dealers for Ladies Wear in Vijayawada since 1999.",
+    images: ["/images/three-piece.jpg"],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -78,21 +100,23 @@ export default function RootLayout({
       className={`${cormorant.variable} ${jakarta.variable} ${notoTelugu.variable} ${notoDevanagari.variable}`}
     >
       <body>
-        <LanguageProvider>
-          <SplashProvider>
-            <ScrollProgressBar />
-            <LandingSplash />
-            <div className="mesh-bg" />
-            <Navbar />
-            <SmoothScrollShell>
-              <PageTransition>{children}</PageTransition>
-              <Footer />
-            </SmoothScrollShell>
-            <Analytics />
-            <ChatBot />
-            <ScrollToTop />
-          </SplashProvider>
-        </LanguageProvider>
+        <MotionProvider>
+          <LanguageProvider>
+            <SplashProvider>
+              <ScrollProgressBar />
+              <LandingSplash />
+              <div className="mesh-bg" />
+              <Navbar />
+              <SmoothScrollShell>
+                <PageTransition>{children}</PageTransition>
+                <Footer />
+              </SmoothScrollShell>
+              <Analytics />
+              <ChatBot />
+              <ScrollToTop />
+            </SplashProvider>
+          </LanguageProvider>
+        </MotionProvider>
       </body>
     </html>
   );

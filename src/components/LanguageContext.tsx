@@ -39,7 +39,14 @@ const translations: Record<Language, Record<string, string>> = {
     nav_collections: "COLLECTIONS",
     nav_about: "OUR LEGACY",
     nav_contact: "CONTACT",
-    nav_card: "VISITING CARD",
+    nav_card: "CARD",
+    nav_card_full: "VISITING CARD",
+    nav_help: "AI HELP",
+    hero_enquiry: "Wholesale Enquiry",
+    cta_full_catalogue: "Full Catalogue",
+    cta_partner_heading: "Ready to stock your showroom?",
+    cta_build_quote: "Build Quote List",
+    cta_visit_store: "Visit Vijayawada Store",
   },
   hi: {
     hero_title: "थोक उत्कृष्टता",
@@ -69,7 +76,14 @@ const translations: Record<Language, Record<string, string>> = {
     nav_collections: "कलेक्शंस",
     nav_about: "विरासत",
     nav_contact: "संपर्क",
-    nav_card: "विजिटिंग कार्ड",
+    nav_card: "कार्ड",
+    nav_card_full: "विजिटिंग कार्ड",
+    nav_help: "सहायता",
+    hero_enquiry: "थोक पूछताछ",
+    cta_full_catalogue: "पूरा कैटलॉग",
+    cta_partner_heading: "क्या आप अपने शोरूम के लिए स्टॉक तैयार कर रहे हैं?",
+    cta_build_quote: "कोटेशन सूची बनाएं",
+    cta_visit_store: "विजयवाड़ा स्टोर आएं",
   },
   te: {
     hero_title: "హోల్ సేల్ అత్యున్నత ప్రమాణాలు",
@@ -99,7 +113,14 @@ const translations: Record<Language, Record<string, string>> = {
     nav_collections: "కలెక్షన్స్",
     nav_about: "మా కథ",
     nav_contact: "సంప్రదించండి",
-    nav_card: "విజిటింగ్ కార్డ్",
+    nav_card: "కార్డ్",
+    nav_card_full: "విజిటింగ్ కార్డ్",
+    nav_help: "సహాయం",
+    hero_enquiry: "హోల్ సేల్ విచారణ",
+    cta_full_catalogue: "పూర్తి క్యాటలాగ్",
+    cta_partner_heading: "మీ షోరూమ్ కోసం స్టాక్ తీసుకోవడానికి సిద్ధమా?",
+    cta_build_quote: "కోట్ లిస్ట్ తయారు చేయండి",
+    cta_visit_store: "విజయవాడ స్టోర్‌కు రండి",
   },
 };
 
@@ -143,11 +164,16 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const setLanguage = (lang: Language) => {
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
+      document.documentElement.lang = lang;
       window.dispatchEvent(new Event(LANG_EVENT));
     } catch {
       // Ignore storage errors
     }
   };
+
+  React.useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const t = (key: string) => {
     return translations[language][key] || key;

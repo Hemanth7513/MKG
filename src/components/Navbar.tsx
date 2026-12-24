@@ -3,121 +3,128 @@
 import Logo from "./Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import VisitingCardFlip from "./VisitingCardFlip";
 import { useLanguage, Language } from "./LanguageContext";
-import { gsap, useGSAP, ScrollTrigger, ZARI_EASE, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
+import { HERITAGE_EASE } from "@/lib/framer";
 
-const LANG_OPTIONS: { code: Language; label: string; aria: string }[] = [
-  { code: "en", label: "EN", aria: "Switch language to English" },
-  { code: "te", label: "తె", aria: "Switch language to Telugu" },
-  { code: "hi", label: "हि", aria: "Switch language to Hindi" },
+const LANG_OPTIONS: { code: Language; short: string; label: string }[] = [
+  { code: "en", short: "EN", label: "English" },
+  { code: "te", short: "తె", label: "తెలుగు" },
+  { code: "hi", short: "हि", label: "हिन्दी" },
 ];
+
+const GlobeIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    style={{ width: 13, height: 13, flexShrink: 0, opacity: 0.72 }}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="2" y1="12" x2="22" y2="12" />
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  </svg>
+);
+
+const CardIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    style={{ width: 13, height: 13, flexShrink: 0 }}
+  >
+    <rect x="2" y="5" width="20" height="14" rx="2" />
+    <line x1="2" y1="10" x2="22" y2="10" />
+  </svg>
+);
 
 export default function Navbar() {
   const pathname = usePathname();
   const { language, setLanguage, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const [langMenuPath, setLangMenuPath] = useState<string | null>(null);
 
-  const navLinksWrapRef = useRef<HTMLDivElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const langMenuRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(() => {
-    const trigger = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => {
-        const isScrolled = self.scroll() > 36;
-        setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
-      },
+  const mobileMenuOpen = mobileMenuPath === pathname;
+  const langMenuOpen = langMenuPath === pathname;
+
+  const setMobileMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    setMobileMenuPath((prevPath) => {
+      const prevOpen = prevPath === pathname;
+      const shouldOpen = typeof next === "function" ? next(prevOpen) : next;
+      return shouldOpen ? pathname : null;
     });
-    return () => trigger.kill();
-  });
+  };
 
-  useGSAP(
-    () => {
-      const container = navLinksWrapRef.current;
-      const indicator = indicatorRef.current;
-      const activeEl = linkRefs.current[pathname];
+  const setLangMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    setLangMenuPath((prevPath) => {
+      const prevOpen = prevPath === pathname;
+      const shouldOpen = typeof next === "function" ? next(prevOpen) : next;
+      return shouldOpen ? pathname : null;
+    });
+  };
 
-      if (!container || !indicator) return;
+  const activeLangOption = LANG_OPTIONS.find((opt) => opt.code === language) ?? LANG_OPTIONS[0];
 
-      if (!activeEl) {
-        gsap.to(indicator, { opacity: 0, duration: 0.2 });
-        return;
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && !langMenuOpen) return;
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuPath(null);
+        setLangMenuPath(null);
       }
+    };
 
-      const containerRect = container.getBoundingClientRect();
-      const activeRect = activeEl.getBoundingClientRect();
-      const left = activeRect.left - containerRect.left;
-
-      if (prefersReducedMotion()) {
-        gsap.set(indicator, { x: left, width: activeRect.width, opacity: 1 });
-        return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (langMenuOpen && langMenuRef.current && !langMenuRef.current.contains(target)) {
+        setLangMenuPath(null);
       }
-
-      gsap.to(indicator, {
-        x: left,
-        width: activeRect.width,
-        opacity: 1,
-        duration: 0.42,
-        ease: ZARI_EASE,
-      });
-    },
-    { scope: navLinksWrapRef, dependencies: [pathname, language, scrolled] }
-  );
-
-  useGSAP(
-    () => {
-      const drawer = mobileDrawerRef.current;
-      if (!drawer) return;
-
-      if (prefersReducedMotion()) {
-        drawer.style.display = mobileMenuOpen ? "flex" : "none";
-        drawer.style.height = "auto";
-        drawer.style.opacity = mobileMenuOpen ? "1" : "0";
-        return;
+      if (mobileMenuOpen && navRef.current && !navRef.current.contains(target)) {
+        setMobileMenuPath(null);
       }
+    };
 
-      if (mobileMenuOpen) {
-        gsap.set(drawer, { display: "flex", height: "auto", opacity: 1 });
-        const fullHeight = drawer.scrollHeight;
-        gsap.fromTo(
-          drawer,
-          { height: 0, opacity: 0 },
-          { height: fullHeight, opacity: 1, duration: 0.34, ease: SILK_EASE }
-        );
-      } else {
-        gsap.to(drawer, {
-          height: 0,
-          opacity: 0,
-          duration: 0.22,
-          ease: "power2.in",
-          onComplete: () => {
-            if (mobileDrawerRef.current) {
-              mobileDrawerRef.current.style.display = "none";
-            }
-          },
-        });
-      }
-    },
-    { dependencies: [mobileMenuOpen] }
-  );
+    window.addEventListener("keydown", handleKey);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [mobileMenuOpen, langMenuOpen]);
 
+  // Ultra-clean editorial navigation echoing "07 Heritage"
   const navLinks = [
-    { name: t("nav_home"), path: "/" },
-    { name: t("nav_collections"), path: "/collections" },
-    { name: t("nav_about"), path: "/about" },
-    { name: t("nav_contact"), path: "/contact" },
+    { name: language === "en" ? "Collections" : t("nav_collections"), path: "/collections" },
+    { name: language === "en" ? "About" : t("nav_about"), path: "/about" },
+    { name: language === "en" ? "Contact" : t("nav_contact"), path: "/contact" },
   ];
 
   return (
     <>
-      <nav className={`nav-container ${scrolled ? "scrolled" : ""}`} aria-label="Main navigation">
+      <nav ref={navRef} className={`nav-container ${scrolled ? "scrolled" : ""}`} aria-label="Main navigation">
         <div className="nav-inner">
           <Link
             href="/"
@@ -131,158 +138,174 @@ export default function Navbar() {
                 color: "var(--primary)",
                 fontFamily: "var(--display-font)",
                 fontWeight: 700,
-                fontSize: "1.22rem",
-                letterSpacing: "0.01em",
+                fontSize: scrolled ? "1.32rem" : "1.46rem",
+                letterSpacing: "0.005em",
                 whiteSpace: "nowrap",
+                transition: "font-size 0.3s ease",
               }}
             >
               MK Garments
             </span>
           </Link>
 
-          {/* Clean, Uncluttered Desktop Links */}
-          <div className="nav-links nav-links-desktop">
-            <div
-              ref={navLinksWrapRef}
-              style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                gap: 26,
-              }}
-            >
+          {/* Serene Desktop Navigation — just Collections · About · Contact + quiet utility icons */}
+          <div className="nav-links nav-links-desktop" style={{ gap: 32 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
               {navLinks.map((link) => {
                 const active = pathname === link.path;
                 return (
                   <Link
                     key={link.path}
                     href={link.path}
-                    ref={(el) => {
-                      linkRefs.current[link.path] = el;
-                    }}
                     className={`nav-link-item ${active ? "active" : ""}`}
                     style={{ padding: "6px 0", display: "inline-block" }}
                   >
                     {link.name}
+                    {active && (
+                      <motion.span
+                        layoutId="heritage-nav-underline"
+                        transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: 1.5,
+                          background: "var(--primary)",
+                        }}
+                      />
+                    )}
                   </Link>
                 );
               })}
-
-              <span
-                ref={indicatorRef}
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  height: 1.5,
-                  width: 0,
-                  opacity: 0,
-                  background: "var(--primary)",
-                  pointerEvents: "none",
-                }}
-              />
             </div>
 
             <div
-              role="group"
-              aria-label="Language switcher"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                background: "rgba(125, 31, 22, 0.06)",
-                borderRadius: 100,
-                padding: 2,
-                border: "1px solid var(--border)",
+                gap: 8,
+                paddingLeft: 18,
+                borderLeft: "1px solid var(--border)",
               }}
             >
-              {LANG_OPTIONS.map((opt) => {
-                const active = language === opt.code;
-                return (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    onClick={() => setLanguage(opt.code)}
-                    aria-label={opt.aria}
-                    aria-pressed={active}
-                    style={{
-                      border: "none",
-                      borderRadius: 100,
-                      padding: "4px 8px",
-                      fontSize: "0.62rem",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      background: active ? "var(--primary)" : "transparent",
-                      color: active ? "#fcf8ef" : "var(--foreground)",
-                      transition: "all 0.2s ease",
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
+              {/* Quiet Language Dropdown */}
+              <div ref={langMenuRef} style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  onClick={() => setLangMenuOpen((v) => !v)}
+                  aria-label={`Change language (current: ${activeLangOption.label})`}
+                  aria-haspopup="menu"
+                  aria-expanded={langMenuOpen}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    padding: "5px 8px",
+                    borderRadius: 3,
+                    border: "1px solid transparent",
+                    background: langMenuOpen ? "var(--surface)" : "transparent",
+                    color: "var(--foreground)",
+                    fontSize: "0.68rem",
+                    fontWeight: 600,
+                    letterSpacing: "0.08em",
+                    cursor: "pointer",
+                  }}
+                >
+                  <GlobeIcon />
+                  <span>{activeLangOption.short}</span>
+                </button>
 
-            <button
-              type="button"
-              className="nav-card-btn"
-              onClick={() => setCardOpen(true)}
-              aria-label="View Visiting Card"
-            >
-              {t("nav_card")}
-            </button>
+                <AnimatePresence>
+                  {langMenuOpen && (
+                    <motion.div
+                      role="menu"
+                      aria-label="Select language"
+                      initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                      transition={{ duration: 0.2, ease: HERITAGE_EASE }}
+                      style={{
+                        position: "absolute",
+                        top: "calc(100% + 8px)",
+                        right: 0,
+                        minWidth: 124,
+                        background: "var(--surface-card)",
+                        border: "1px solid var(--border-gold)",
+                        borderRadius: 6,
+                        boxShadow: "var(--shadow-md)",
+                        padding: 4,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                        zIndex: 2100,
+                      }}
+                    >
+                      {LANG_OPTIONS.map((opt) => {
+                        const active = language === opt.code;
+                        return (
+                          <button
+                            key={opt.code}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={active}
+                            onClick={() => {
+                              setLanguage(opt.code);
+                              setLangMenuOpen(false);
+                            }}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              width: "100%",
+                              border: "none",
+                              borderRadius: 4,
+                              padding: "7px 10px",
+                              fontSize: "0.78rem",
+                              fontWeight: active ? 700 : 500,
+                              cursor: "pointer",
+                              background: active ? "rgba(116, 28, 19, 0.08)" : "transparent",
+                              color: active ? "var(--primary)" : "var(--foreground)",
+                              textAlign: "left",
+                            }}
+                          >
+                            <span>{opt.label}</span>
+                            {active && <span aria-hidden="true">✓</span>}
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <button
+                type="button"
+                className="nav-card-btn"
+                onClick={() => setCardOpen(true)}
+                aria-label="View Visiting Card"
+                title="Digital Visiting Card"
+                style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+              >
+                <CardIcon />
+                <span>{t("nav_card")}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Mobile controls */}
+          {/* Mobile Controls */}
           <div className="nav-mobile-controls" style={{ display: "none", alignItems: "center", gap: 8 }}>
-            <div
-              role="group"
-              aria-label="Language switcher"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                background: "rgba(125, 31, 22, 0.06)",
-                borderRadius: 100,
-                padding: 2,
-                border: "1px solid var(--border)",
-              }}
-            >
-              {LANG_OPTIONS.map((opt) => {
-                const active = language === opt.code;
-                return (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    onClick={() => setLanguage(opt.code)}
-                    aria-label={opt.aria}
-                    aria-pressed={active}
-                    style={{
-                      border: "none",
-                      borderRadius: 100,
-                      padding: "4px 7px",
-                      fontSize: "0.6rem",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      background: active ? "var(--primary)" : "transparent",
-                      color: active ? "#fcf8ef" : "var(--foreground)",
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileMenuOpen}
               style={{
-                width: 36,
-                height: 36,
-                borderRadius: "50%",
-                border: "1px solid var(--border)",
-                background: "var(--surface)",
+                width: 38,
+                height: 38,
+                borderRadius: 4,
+                border: "1px solid var(--border-gold)",
+                background: "var(--surface-card)",
                 color: "var(--primary)",
                 display: "inline-flex",
                 alignItems: "center",
@@ -306,50 +329,103 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile dropdown */}
-        <div
-          ref={mobileDrawerRef}
-          style={{
-            display: "none",
-            width: "100%",
-            maxWidth: 1360,
-            overflow: "hidden",
-            flexDirection: "column",
-            gap: 6,
-            paddingTop: 12,
-            marginTop: 8,
-            borderTop: "1px solid var(--border)",
-          }}
-        >
-          {[...navLinks, { name: "AI HELP", path: "/ai-assistant" }].map((link) => (
-            <Link
-              key={link.path}
-              href={link.path}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`nav-link-item ${pathname === link.path ? "active" : ""}`}
+        {/* Mobile Drawer */}
+        <AnimatePresence initial={false}>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: HERITAGE_EASE }}
               style={{
-                padding: "9px 4px",
+                width: "100%",
+                maxWidth: 1320,
+                overflow: "hidden",
                 display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
+                flexDirection: "column",
+                gap: 4,
+                marginTop: 8,
+                borderTop: "1px solid var(--border-gold)",
               }}
             >
-              <span>{link.name}</span>
-              <span style={{ opacity: 0.45 }}>→</span>
-            </Link>
-          ))}
-          <button
-            type="button"
-            className="nav-card-btn"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setCardOpen(true);
-            }}
-            style={{ width: "100%", marginTop: 4, padding: "10px 16px" }}
-          >
-            {t("nav_card")}
-          </button>
-        </div>
+              <div style={{ paddingTop: 10, display: "flex", flexDirection: "column", gap: 4 }}>
+                {[
+                  { name: language === "en" ? "Home" : t("nav_home"), path: "/" },
+                  ...navLinks,
+                  { name: t("nav_help"), path: "/ai-assistant" },
+                ].map((link) => (
+                  <Link
+                    key={link.path}
+                    href={link.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`nav-link-item ${pathname === link.path ? "active" : ""}`}
+                    style={{
+                      padding: "9px 4px",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span>{link.name}</span>
+                    <span style={{ opacity: 0.45 }}>→</span>
+                  </Link>
+                ))}
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    paddingTop: 10,
+                    marginTop: 6,
+                    paddingBottom: 6,
+                    borderTop: "1px solid var(--border)",
+                  }}
+                >
+                  <div role="group" aria-label="Language switcher" style={{ display: "inline-flex", gap: 4 }}>
+                    {LANG_OPTIONS.map((opt) => {
+                      const active = language === opt.code;
+                      return (
+                        <button
+                          key={opt.code}
+                          type="button"
+                          onClick={() => setLanguage(opt.code)}
+                          aria-pressed={active}
+                          style={{
+                            border: `1px solid ${active ? "var(--primary)" : "var(--border-gold)"}`,
+                            borderRadius: 3,
+                            padding: "5px 11px",
+                            fontSize: "0.7rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                            background: active ? "var(--primary)" : "transparent",
+                            color: active ? "#f9f1e2" : "var(--foreground)",
+                          }}
+                        >
+                          {opt.short}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="nav-card-btn"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setCardOpen(true);
+                    }}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px" }}
+                  >
+                    <CardIcon />
+                    <span>{t("nav_card_full")}</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       <VisitingCardFlip isOpen={cardOpen} onClose={() => setCardOpen(false)} />

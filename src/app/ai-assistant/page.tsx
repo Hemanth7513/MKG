@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { MaskedReveal, EditorialReveal } from "@/lib/motion";
-import Magnetic from "@/components/Magnetic";
-import { gsap, useGSAP, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
+import { motion, AnimatePresence } from "framer-motion";
+import { FadeRise, HERITAGE_EASE } from "@/lib/framer";
+import { KalamkariDivider } from "@/components/KalamkariMotifs";
+import { STORE_INFO, buildWhatsAppUrl } from "@/lib/data";
 
 const steps = [
   {
@@ -33,87 +34,55 @@ const faqs = [
 ];
 
 const contacts = [
-  { label: "Call Desk", value: "+91 93479 82187", sub: "K. Krishna Kishore", href: "tel:+919347982187", isDark: true },
-  { label: "WhatsApp", value: "+91 93479 82187", sub: "Fast catalogue replies", href: "https://wa.me/919347982187?text=Hello%2C%20I%20need%20help%20with%20a%20wholesale%20enquiry.", isDark: false },
-  { label: "Email", value: "bza.gupta@gmail.com", sub: "Replies within 24 hrs", href: "mailto:bza.gupta@gmail.com", isDark: false },
+  { label: "Call Desk", value: STORE_INFO.contacts.kishore.primary, sub: STORE_INFO.contacts.kishore.name, href: STORE_INFO.contacts.kishore.primaryHref, isDark: true },
+  { label: "WhatsApp", value: STORE_INFO.contacts.kishore.primary, sub: "Fast catalogue replies", href: buildWhatsAppUrl("Hello, I need help with a wholesale enquiry."), isDark: false },
+  { label: "Email", value: STORE_INFO.email, sub: "Replies within 24 hrs", href: `mailto:${STORE_INFO.email}`, isDark: false },
 ];
 
 export default function HelpPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const answerRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useGSAP(
-    () => {
-      answerRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const isOpen = openFaq === idx;
-        if (prefersReducedMotion()) {
-          gsap.set(el, { height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 });
-          return;
-        }
-        if (isOpen) {
-          gsap.set(el, { height: "auto" });
-          const h = el.scrollHeight;
-          gsap.fromTo(
-            el,
-            { height: 0, opacity: 0 },
-            { height: h, opacity: 1, duration: 0.35, ease: SILK_EASE }
-          );
-        } else {
-          gsap.to(el, { height: 0, opacity: 0, duration: 0.25, ease: "power2.in" });
-        }
-      });
-    },
-    { dependencies: [openFaq] }
-  );
 
   const openChatAssistant = () => {
     window.dispatchEvent(new Event("mkg-open-chat"));
   };
 
   return (
-    <main style={{ minHeight: "100vh", paddingTop: "clamp(112px, 14vh, 144px)", paddingBottom: 96 }}>
+    <main style={{ minHeight: "100vh", paddingTop: "clamp(108px, 13vh, 136px)", paddingBottom: 88 }}>
       {/* ── HEADER ── */}
-      <section style={{ paddingBottom: "clamp(36px, 5vw, 60px)" }}>
+      <section style={{ paddingBottom: "clamp(32px, 5vw, 56px)" }}>
         <div className="section-container">
-          <span className="eyebrow" style={{ marginBottom: 12 }}>
-            Help &amp; Support
-          </span>
-          <h1 className="h1-hero">
-            <MaskedReveal immediate waitForSplash splitBy="words">
-              MK Assistant,
-            </MaskedReveal>
-            <MaskedReveal immediate waitForSplash splitBy="words" delay={0.1}>
-              <span className="text-outline">Always Ready</span>
-            </MaskedReveal>
-          </h1>
-          <p style={{ marginTop: 18, maxWidth: 540, color: "var(--muted)", fontSize: "var(--p-size)", lineHeight: 1.72 }}>
-            Get instant answers in English, Telugu, or Hindi, or connect straight to our wholesale desk.
-          </p>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 26 }}>
-            <Magnetic strength={0.22}>
+          <FadeRise immediate>
+            <span className="eyebrow" style={{ marginBottom: 12 }}>
+              Help &amp; Support
+            </span>
+            <h1 className="h1-hero">
+              MK Assistant, <span className="text-outline">Always Ready</span>
+            </h1>
+            <KalamkariDivider width={220} style={{ margin: "18px 0" }} />
+            <p style={{ maxWidth: 540, color: "var(--muted)", fontSize: "var(--p-size)", lineHeight: 1.72 }}>
+              Get instant answers in English, Telugu, or Hindi, or connect straight to our wholesale desk.
+            </p>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 26 }}>
               <button type="button" onClick={openChatAssistant} className="btn-primary btn-gold">
                 Launch Live Chat Assistant
               </button>
-            </Magnetic>
-            <Magnetic strength={0.2}>
               <Link href="/collections" className="btn-primary">
                 Browse Collections
               </Link>
-            </Magnetic>
-          </div>
+            </div>
+          </FadeRise>
         </div>
       </section>
 
       {/* ── STEPS ── */}
-      <section style={{ paddingBottom: "clamp(48px, 7vw, 80px)" }}>
+      <section style={{ paddingBottom: "clamp(44px, 6vw, 72px)" }}>
         <div className="section-container">
-          <EditorialReveal variant="curtain">
-            <div className="surface-dark" style={{ padding: "clamp(32px, 5vw, 56px)" }}>
-              <span className="eyebrow" style={{ color: "var(--secondary-light)", marginBottom: 12 }}>
+          <FadeRise>
+            <div className="surface-dark" style={{ padding: "clamp(32px, 5vw, 54px)" }}>
+              <span className="eyebrow eyebrow-plain" style={{ color: "var(--secondary-light)", marginBottom: 12 }}>
                 How It Works
               </span>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 28, marginTop: 16 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 28, marginTop: 14 }}>
                 {steps.map((s) => (
                   <div key={s.number} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <span
@@ -122,31 +91,31 @@ export default function HelpPage() {
                     >
                       {s.number}
                     </span>
-                    <h2 style={{ fontFamily: "var(--display-font)", fontSize: "1.5rem", fontWeight: 600, color: "#fdfcf7" }}>
+                    <h2 style={{ fontFamily: "var(--display-font)", fontSize: "1.55rem", fontWeight: 600, color: "#f9f1e2" }}>
                       {s.title}
                     </h2>
-                    <p style={{ fontSize: "0.9rem", color: "rgba(253,252,247,0.7)", lineHeight: 1.65 }}>
+                    <p style={{ fontSize: "0.9rem", color: "rgba(249, 241, 226, 0.74)", lineHeight: 1.65 }}>
                       {s.desc}
                     </p>
                   </div>
                 ))}
               </div>
             </div>
-          </EditorialReveal>
+          </FadeRise>
         </div>
       </section>
 
       {/* ── FAQ ACCORDION ── */}
-      <section style={{ paddingBottom: "clamp(48px, 7vw, 80px)" }}>
+      <section style={{ paddingBottom: "clamp(44px, 6vw, 72px)" }}>
         <div className="section-container">
-          <div style={{ marginBottom: 28 }}>
-            <span className="eyebrow" style={{ marginBottom: 10 }}>
-              Frequently Asked
-            </span>
-            <h2 className="h2-section">
-              <MaskedReveal splitBy="words">Common Questions</MaskedReveal>
-            </h2>
-          </div>
+          <FadeRise>
+            <div style={{ marginBottom: 26 }}>
+              <span className="eyebrow" style={{ marginBottom: 8 }}>
+                Frequently Asked
+              </span>
+              <h2 className="h2-section">Common Questions</h2>
+            </div>
+          </FadeRise>
 
           <div className="surface-card" style={{ overflow: "hidden", padding: 0 }}>
             {faqs.map((faq, i) => {
@@ -174,23 +143,28 @@ export default function HelpPage() {
                     }}
                   >
                     <span style={{ fontFamily: "var(--sans-font)", fontWeight: 600, fontSize: "0.98rem", color: "var(--primary)", display: "flex", alignItems: "center", gap: 14 }}>
-                      <span className="index-num">0{i + 1}</span>
+                      <span className="index-num">{String(i + 1).padStart(2, "0")}</span>
                       {faq.q}
                     </span>
                     <span style={{ fontSize: "1.25rem", color: "var(--secondary)", flexShrink: 0, lineHeight: 1 }}>
                       {isExpanded ? "−" : "+"}
                     </span>
                   </button>
-                  <div
-                    ref={(el) => {
-                      answerRefs.current[i] = el;
-                    }}
-                    style={{ overflow: "hidden", height: i === 0 ? "auto" : 0, opacity: i === 0 ? 1 : 0 }}
-                  >
-                    <p style={{ color: "var(--muted)", lineHeight: 1.72, fontSize: "0.92rem", padding: "0 26px 22px 58px" }}>
-                      {faq.a}
-                    </p>
-                  </div>
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: HERITAGE_EASE }}
+                        style={{ overflow: "hidden" }}
+                      >
+                        <p style={{ color: "var(--muted)", lineHeight: 1.72, fontSize: "0.92rem", padding: "0 26px 22px 58px" }}>
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
@@ -221,10 +195,10 @@ export default function HelpPage() {
                 <p style={{ fontSize: "0.64rem", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: c.isDark ? "var(--secondary-light)" : "var(--secondary)" }}>
                   {c.label}
                 </p>
-                <p style={{ fontWeight: 700, fontSize: "1.05rem", color: c.isDark ? "#fdfcf7" : "var(--primary)" }}>
+                <p style={{ fontWeight: 700, fontSize: "1.05rem", color: c.isDark ? "#f9f1e2" : "var(--primary)" }}>
                   {c.value}
                 </p>
-                <p style={{ fontSize: "0.78rem", color: c.isDark ? "rgba(253,252,247,0.7)" : "var(--muted)" }}>
+                <p style={{ fontSize: "0.78rem", color: c.isDark ? "rgba(249, 241, 226, 0.72)" : "var(--muted)" }}>
                   {c.sub}
                 </p>
               </a>

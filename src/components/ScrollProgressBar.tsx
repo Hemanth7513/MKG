@@ -1,34 +1,17 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
+import { motion, useScroll, useSpring } from "framer-motion";
 
 export default function ScrollProgressBar() {
-  const barRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(() => {
-    const bar = barRef.current;
-    if (!bar) return;
-
-    const setScaleX = gsap.quickSetter(bar, "scaleX");
-    setScaleX(0);
-
-    const trigger = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => {
-        setScaleX(self.progress);
-      },
-    });
-
-    return () => {
-      trigger.kill();
-    };
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
   });
 
   return (
-    <div
-      ref={barRef}
+    <motion.div
       aria-hidden="true"
       style={{
         position: "fixed",
@@ -36,12 +19,11 @@ export default function ScrollProgressBar() {
         left: 0,
         right: 0,
         height: 2.5,
-        background: "linear-gradient(90deg, #7d1f16 0%, #b3822c 60%, #e4c170 100%)",
+        background: "linear-gradient(90deg, #741c13 0%, #b98a3f 55%, #5d6b47 100%)",
         transformOrigin: "0% 50%",
-        transform: "scaleX(0)",
+        scaleX,
         zIndex: 9998,
         pointerEvents: "none",
-        boxShadow: "0 0 8px rgba(179, 130, 44, 0.35)",
       }}
     />
   );

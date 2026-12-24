@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, useGSAP, SILK_EASE, prefersReducedMotion } from "@/lib/gsap";
+import { useEffect, useRef } from "react";
+import { motion, useInView, animate } from "framer-motion";
+import { HERITAGE_EASE } from "@/lib/framer";
 
 interface CounterStatProps {
   end: number;
@@ -17,61 +18,27 @@ export default function CounterStat({
   suffix = "",
   prefix = "",
   label,
-  duration = 1.6,
+  duration = 1.4,
   dark = false,
 }: CounterStatProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(cardRef, { once: true, amount: 0.3 });
 
-  useGSAP(
-    () => {
-      const card = cardRef.current;
-      const numEl = numRef.current;
-      if (!card || !numEl) return;
+  useEffect(() => {
+    const el = numRef.current;
+    if (!inView || !el) return;
 
-      if (prefersReducedMotion()) {
-        numEl.textContent = String(end);
-        if (lineRef.current) gsap.set(lineRef.current, { scaleX: 1 });
-        return;
-      }
+    const controls = animate(0, end, {
+      duration,
+      ease: HERITAGE_EASE,
+      onUpdate: (latest) => {
+        el.textContent = String(Math.round(latest));
+      },
+    });
 
-      const counter = { val: 0 };
-      numEl.textContent = "0";
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: card,
-          start: "top 88%",
-          once: true,
-        },
-      });
-
-      tl.to(counter, {
-        val: end,
-        duration,
-        ease: SILK_EASE,
-        snap: { val: 1 },
-        onUpdate: () => {
-          numEl.textContent = String(Math.round(counter.val));
-        },
-      });
-
-      if (lineRef.current) {
-        tl.fromTo(
-          lineRef.current,
-          { scaleX: 0 },
-          { scaleX: 1, duration: 0.75, ease: SILK_EASE },
-          0.15
-        );
-      }
-
-      return () => {
-        tl.kill();
-      };
-    },
-    { scope: cardRef, dependencies: [end, duration] }
-  );
+    return () => controls.stop();
+  }, [inView, end, duration]);
 
   return (
     <div
@@ -81,15 +48,12 @@ export default function CounterStat({
         dark
           ? {
               background: "rgba(255, 255, 255, 0.03)",
-              borderColor: "rgba(216, 180, 84, 0.2)",
+              borderColor: "rgba(228, 193, 112, 0.22)",
             }
           : undefined
       }
     >
-      <div
-        className="stat-number"
-        style={dark ? { color: "#fdfcf7" } : undefined}
-      >
+      <div className="stat-number" style={dark ? { color: "#f9f1e2" } : undefined}>
         {prefix}
         <span ref={numRef}>{end}</span>
         <span
@@ -99,8 +63,11 @@ export default function CounterStat({
           {suffix}
         </span>
       </div>
-      <div
-        ref={lineRef}
+      <motion.div
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.7, delay: 0.12, ease: HERITAGE_EASE }}
         style={{
           width: 28,
           height: 1.5,
@@ -111,11 +78,7 @@ export default function CounterStat({
       />
       <div
         className="stat-label"
-        style={
-          dark
-            ? { color: "rgba(253, 252, 247, 0.66)", marginTop: 10 }
-            : { marginTop: 10 }
-        }
+        style={dark ? { color: "rgba(249, 241, 226, 0.7)", marginTop: 10 } : { marginTop: 10 }}
       >
         {label}
       </div>

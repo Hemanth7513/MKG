@@ -45,6 +45,7 @@ interface SpeechRecognitionLike {
   lang: string;
   onstart: (() => void) | null;
   onend: (() => void) | null;
+  onerror: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   start: () => void;
   stop: () => void;
@@ -341,6 +342,19 @@ const LABELS: Record<Language, { title: string; online: string; placeholder: str
 };
 
 // ── Language & Scoring Matcher Engine ──────────────────────────────────────
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function matchesTerm(lowerText: string, term: string): boolean {
+  const lowerTerm = term.toLowerCase();
+  // Use direct substring match for Indic scripts since \b is ASCII-only.
+  if (/[\u0900-\u097F\u0C00-\u0C7F]/.test(lowerTerm) || lowerTerm.includes(" ")) {
+    return lowerText.includes(lowerTerm);
+  }
+  return new RegExp(`\\b${escapeRegex(lowerTerm)}\\b`, "i").test(lowerText);
+}
+
 function detectLanguage(input: string, currentWebsiteLang: Language): Language {
   if (/[\u0C00-\u0C7F]/.test(input)) return "te";
   if (/[\u0900-\u097F]/.test(input)) return "hi";
@@ -349,19 +363,19 @@ function detectLanguage(input: string, currentWebsiteLang: Language): Language {
   const teluguTranslit = [
     "ekkada", "ekada", "ekda", "enti", "entha", "enta", "eppudu", "epudu", "evaru",
     "cheppandi", "chepandi", "cheppu", "dharalu", "dhara", "kavali", "namaskaram",
-    "timings enti", "unnara", "rates entha", "kurtilu", "lehanga", "ledu", "sarees",
+    "timings enti", "unnara", "rates entha", "kurtilu", "ledu",
     "battalu", "dhanyavadalu", "andi", "vachindi", "kavalenu", "isthara", "istara",
     "unda", "unnaya", "moostaru", "terustaru", "pampistara", "vyaparam",
     "yazamani", "garu", "ravachhu", "ravacha", "undi",
   ];
-  if (teluguTranslit.some((w) => lower.includes(w))) return "te";
+  if (teluguTranslit.some((w) => matchesTerm(lower, w))) return "te";
 
   const hindiTranslit = [
     "kya", "hai", "kahan", "kaha", "kab", "kitna", "kitne", "baje", "batao",
-    "shukriya", "dhanyavad", "namaste", "bhaiya", "kapda", "kapde", "bataiye",
+    "shukriya", "dhanyavad", "bhaiya", "kapda", "kapde", "bataiye",
     "chahiye", "hoga", "milega", "kise", "kabse",
   ];
-  if (hindiTranslit.some((w) => lower.includes(w))) return "hi";
+  if (hindiTranslit.some((w) => matchesTerm(lower, w))) return "hi";
 
   return currentWebsiteLang;
 }
@@ -375,13 +389,13 @@ function getBotReply(input: string, replyLang: Language): { text: string; action
     let score = 0;
     if (faq.phrases) {
       for (const phrase of faq.phrases) {
-        if (lower.includes(phrase.toLowerCase())) score += 15;
+        if (matchesTerm(lower, phrase)) score += 15;
       }
     }
     for (const kw of faq.keywords) {
       const kwLower = kw.toLowerCase();
       if (lower === kwLower) score += 10;
-      else if (lower.includes(kwLower)) score += kwLower.length > 3 ? 4 : 2;
+      else if (matchesTerm(lower, kwLower)) score += kwLower.length > 3 ? 4 : 2;
     }
     if (score > maxScore) {
       maxScore = score;
@@ -427,7 +441,7 @@ function FormattedText({ text }: { text: string }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       {parts.map((line, idx) => {
         if (!line.trim()) return <div key={idx} style={{ height: 6 }} />;
-        const tokens = line.split(/(\*\*.*?\*\*)/g);
+        const tokens = line.split(/(\*\*.*?\*\*|\*[^*]+\*)/g);
         return (
           <p key={idx} style={{ margin: 0, padding: 0, lineHeight: 1.55 }}>
             {tokens.map((tok, tIdx) => {
@@ -436,6 +450,13 @@ function FormattedText({ text }: { text: string }) {
                   <strong key={tIdx} style={{ fontWeight: 700, color: "inherit" }}>
                     {tok.slice(2, -2)}
                   </strong>
+                );
+              }
+              if (tok.startsWith("*") && tok.endsWith("*") && tok.length > 2) {
+                return (
+                  <em key={tIdx} style={{ fontStyle: "italic", color: "inherit" }}>
+                    {tok.slice(1, -1)}
+                  </em>
                 );
               }
               return tok;
@@ -534,6 +555,16 @@ export default function ChatBot() {
         recognition.interimResults = false;
         recognition.onstart = () => setIsListening(true);
         recognition.onend = () => setIsListening(false);
+        recognition.onerror = () => {
+          setIsListening(false);
+          setMessages((prev) => [
+            ...prev,
+            {
+              from: "bot",
+              text: "Microphone access wasn't available. You can type your question below anytime!",
+            },
+          ]);
+        };
         recognition.onresult = (event) => {
           const transcript = event.results[0]?.[0]?.transcript;
           if (transcript) setInput(transcript);
@@ -574,7 +605,13 @@ export default function ChatBot() {
 
   const toggleListening = () => {
     if (!recognitionRef.current) {
-      alert("Speech recognition is not supported in this browser. Try Chrome, Safari, or Edge.");
+      setMessages((prev) => [
+        ...prev,
+        {
+          from: "bot",
+          text: "Voice input isn't supported in this browser — try Chrome, Safari, or Edge, or simply type your message below.",
+        },
+      ]);
       return;
     }
 
@@ -625,314 +662,317 @@ export default function ChatBot() {
           aria-label="MK Garments AI Assistant"
           style={{
             position: "fixed",
-            bottom: 96,
+            bottom: 88,
             right: 24,
             width: "min(400px, calc(100vw - 32px))",
-            height: "min(570px, calc(100vh - 120px))",
-              background: "#fff",
-              borderRadius: 22,
-              boxShadow: "0 24px 80px rgba(42, 28, 22, 0.25), 0 0 0 1px rgba(179, 130, 44, 0.28)",
+            height: "min(560px, calc(100vh - 118px))",
+            background: "#fcf8ef",
+            borderRadius: 22,
+            boxShadow: "0 24px 80px rgba(42, 28, 22, 0.25), 0 0 0 1px rgba(179, 130, 44, 0.3)",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            zIndex: 9999,
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              background: "linear-gradient(135deg, #4e110b 0%, #7d1f16 100%)",
+              padding: "14px 16px",
               display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-              zIndex: 9999,
+              alignItems: "center",
+              gap: 10,
+              flexShrink: 0,
+              borderBottom: "1px solid rgba(228, 193, 112, 0.3)",
             }}
           >
-            {/* Header */}
             <div
               style={{
-                background: "linear-gradient(135deg, #5d1710 0%, #7d1f16 100%)",
-                padding: "14px 16px",
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
+                width: 42,
+                height: 42,
+                borderRadius: "50%",
+                overflow: "hidden",
+                border: "2px solid #e4c170",
                 flexShrink: 0,
-                borderBottom: "1px solid rgba(228, 193, 112, 0.28)",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
               }}
             >
-              <div
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: "50%",
-                  overflow: "hidden",
-                  border: "2px solid #C5A028",
-                  flexShrink: 0,
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-                }}
-              >
-                <Image src="/mk-avatar.png" alt="MK Assistant" width={42} height={42} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <Image src="/mk-avatar.png" alt="MK Assistant" width={42} height={42} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ color: "#fcf8ef", fontWeight: 800, fontSize: "0.9rem", letterSpacing: "0.4px" }}>
+                {LABELS[currentLang].title}
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ color: "#fff", fontWeight: 800, fontSize: "0.9rem", letterSpacing: "0.4px" }}>
-                  {LABELS[currentLang].title}
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4caf50", display: "inline-block", boxShadow: "0 0 6px #4caf50" }} />
-                  <span style={{ color: "rgba(255,255,255,0.78)", fontSize: "0.7rem", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {LABELS[currentLang].online}
-                  </span>
-                </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#66bb6a", display: "inline-block", boxShadow: "0 0 6px #66bb6a" }} />
+                <span style={{ color: "rgba(252,248,239,0.8)", fontSize: "0.7rem", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {LABELS[currentLang].online}
+                </span>
               </div>
-
-              {/* Language pills inside chat */}
-              <div style={{ display: "flex", gap: 3, background: "rgba(255,255,255,0.08)", padding: 2, borderRadius: 100 }}>
-                {(["en", "te", "hi"] as Language[]).map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => setLanguage(lang)}
-                    aria-label={`Chat language ${lang.toUpperCase()}`}
-                    style={{
-                      border: "none",
-                      borderRadius: 100,
-                      padding: "3px 7px",
-                      fontSize: "0.6rem",
-                      fontWeight: 800,
-                      cursor: "pointer",
-                      background: currentLang === lang ? "#C5A028" : "transparent",
-                      color: currentLang === lang ? "#002d25" : "rgba(255,255,255,0.75)",
-                    }}
-                  >
-                    {lang === "en" ? "EN" : lang === "te" ? "తె" : "हि"}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close chat assistant"
-                style={{
-                  background: "rgba(255,255,255,0.12)",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "#fff",
-                  borderRadius: 10,
-                  width: 32,
-                  height: 32,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <CloseIcon />
-              </button>
             </div>
 
-            {/* Messages */}
-            <div
-              style={{
-                flex: 1,
-                overflowY: "auto",
-                padding: "16px 16px 10px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 12,
-                background: "#fdfcf7",
-              }}
-            >
-              {messages.map((msg, i) => {
-                const displayText = msg.isWelcome ? WELCOMES[currentLang] : msg.text;
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: msg.from === "user" ? "flex-end" : "flex-start",
-                      gap: 6,
-                    }}
-                  >
-                    <div
-                      style={{
-                        maxWidth: "86%",
-                        padding: "12px 16px",
-                        borderRadius: msg.from === "user" ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
-                        background: msg.from === "user" ? "linear-gradient(135deg, #004d40, #002d25)" : "#fff",
-                        color: msg.from === "user" ? "#fff" : "#002d25",
-                        fontSize: "0.86rem",
-                        border: msg.from === "user" ? "none" : "1px solid rgba(0, 77, 64, 0.08)",
-                        boxShadow: msg.from === "user" ? "0 4px 14px rgba(0, 77, 64, 0.22)" : "0 2px 10px rgba(0,0,0,0.05)",
-                      }}
-                    >
-                      <FormattedText text={displayText} />
-                    </div>
-
-                    {msg.actions && msg.actions.length > 0 && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxWidth: "90%", marginTop: 2 }}>
-                        {msg.actions.map((act, actIdx) => {
-                          const isInternal = act.href?.startsWith("/");
-                          const sharedStyle: React.CSSProperties = {
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 6,
-                            padding: "6px 12px",
-                            borderRadius: 14,
-                            background: "linear-gradient(135deg, #004d40, #00695c)",
-                            color: "#fff",
-                            textDecoration: "none",
-                            fontSize: "0.75rem",
-                            fontWeight: 700,
-                            boxShadow: "0 2px 6px rgba(0, 77, 64, 0.2)",
-                          };
-
-                          if (isInternal && act.href) {
-                            return (
-                              <Link key={actIdx} href={act.href} onClick={() => setOpen(false)} style={sharedStyle}>
-                                {act.label}
-                              </Link>
-                            );
-                          }
-
-                          return (
-                            <a
-                              key={actIdx}
-                              href={act.href}
-                              target={act.href?.startsWith("http") ? "_blank" : undefined}
-                              rel={act.href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                              style={sharedStyle}
-                            >
-                              {act.label}
-                            </a>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {typing && (
-                <div
-                  ref={typingRef}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "12px 16px",
-                    background: "#fff",
-                    borderRadius: "18px 18px 18px 4px",
-                    width: "fit-content",
-                    boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
-                  }}
-                >
-                  {[0, 1, 2].map((n) => (
-                    <span
-                      key={n}
-                      className="mk-typing-dot"
-                      style={{ width: 7, height: 7, borderRadius: "50%", background: "#C5A028", display: "block" }}
-                    />
-                  ))}
-                </div>
-              )}
-              <div ref={bottomRef} />
-            </div>
-
-            {/* Quick Replies */}
-            <div style={{ padding: "8px 14px", display: "flex", gap: 6, overflowX: "auto", background: "#f7f5ee", borderTop: "1px solid rgba(0,77,64,0.06)" }}>
-              {QUICK_REPLIES[currentLang].map((qr) => (
+            {/* Language pills inside chat */}
+            <div style={{ display: "flex", gap: 3, background: "rgba(255,255,255,0.1)", padding: 2, borderRadius: 100 }}>
+              {(["en", "te", "hi"] as Language[]).map((lang) => (
                 <button
-                  key={qr}
+                  key={lang}
                   type="button"
-                  onClick={() => sendMessage(qr)}
+                  onClick={() => setLanguage(lang)}
+                  aria-label={`Chat language ${lang.toUpperCase()}`}
                   style={{
-                    padding: "6px 12px",
-                    borderRadius: 16,
-                    border: "1px solid rgba(0,77,64,0.22)",
-                    background: "#fff",
-                    color: "#004d40",
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
+                    border: "none",
+                    borderRadius: 100,
+                    padding: "3px 7px",
+                    fontSize: "0.6rem",
+                    fontWeight: 800,
                     cursor: "pointer",
-                    whiteSpace: "nowrap",
-                    fontFamily: "inherit",
+                    background: currentLang === lang ? "#e4c170" : "transparent",
+                    color: currentLang === lang ? "#2a1c16" : "rgba(252,248,239,0.8)",
                   }}
                 >
-                  {qr}
+                  {lang === "en" ? "EN" : lang === "te" ? "తె" : "हि"}
                 </button>
               ))}
             </div>
 
-            {/* Input Form */}
-            <form
-              onSubmit={handleSubmit}
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close chat assistant"
               style={{
+                background: "rgba(255,255,255,0.12)",
+                border: "none",
+                cursor: "pointer",
+                color: "#fcf8ef",
+                borderRadius: 10,
+                width: 32,
+                height: 32,
                 display: "flex",
-                gap: 8,
-                padding: "12px 14px",
-                borderTop: "1px solid rgba(0,77,64,0.08)",
-                background: "#fff",
+                alignItems: "center",
+                justifyContent: "center",
                 flexShrink: 0,
               }}
             >
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={LABELS[currentLang].placeholder}
-                aria-label="Ask MK Assistant"
+              <CloseIcon />
+            </button>
+          </div>
+
+          {/* Messages */}
+          <div
+            onWheel={(e) => e.stopPropagation()}
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              padding: "16px 16px 10px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              background: "#f6efe0",
+            }}
+          >
+            {messages.map((msg, i) => {
+              const displayText = msg.isWelcome ? WELCOMES[currentLang] : msg.text;
+              return (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: msg.from === "user" ? "flex-end" : "flex-start",
+                    gap: 6,
+                  }}
+                >
+                  <div
+                    style={{
+                      maxWidth: "86%",
+                      padding: "12px 16px",
+                      borderRadius: msg.from === "user" ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
+                      background: msg.from === "user" ? "linear-gradient(135deg, #7d1f16, #4e110b)" : "#fcf8ef",
+                      color: msg.from === "user" ? "#fcf8ef" : "#2a1c16",
+                      fontSize: "0.86rem",
+                      border: msg.from === "user" ? "none" : "1px solid rgba(125, 31, 22, 0.12)",
+                      boxShadow: msg.from === "user" ? "0 4px 14px rgba(125, 31, 22, 0.22)" : "0 2px 10px rgba(42, 28, 22, 0.05)",
+                    }}
+                  >
+                    <FormattedText text={displayText} />
+                  </div>
+
+                  {msg.actions && msg.actions.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxWidth: "90%", marginTop: 2 }}>
+                      {msg.actions.map((act, actIdx) => {
+                        const isInternal = act.href?.startsWith("/");
+                        const sharedStyle: React.CSSProperties = {
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "6px 12px",
+                          borderRadius: 14,
+                          background: "linear-gradient(135deg, #7d1f16, #5d1710)",
+                          color: "#fcf8ef",
+                          textDecoration: "none",
+                          fontSize: "0.75rem",
+                          fontWeight: 700,
+                          boxShadow: "0 2px 6px rgba(125, 31, 22, 0.2)",
+                        };
+
+                        if (isInternal && act.href) {
+                          return (
+                            <Link key={actIdx} href={act.href} onClick={() => setOpen(false)} style={sharedStyle}>
+                              {act.label}
+                            </Link>
+                          );
+                        }
+
+                        return (
+                          <a
+                            key={actIdx}
+                            href={act.href}
+                            target={act.href?.startsWith("http") ? "_blank" : undefined}
+                            rel={act.href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                            style={sharedStyle}
+                          >
+                            {act.label}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {typing && (
+              <div
+                ref={typingRef}
                 style={{
-                  flex: 1,
-                  border: "1.5px solid rgba(0,77,64,0.2)",
-                  borderRadius: 12,
-                  padding: "10px 14px",
-                  fontSize: "0.85rem",
-                  outline: "none",
-                  fontFamily: "inherit",
-                  background: "#fdfcf7",
-                  color: "#002d25",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "12px 16px",
+                  background: "#fcf8ef",
+                  borderRadius: "18px 18px 18px 4px",
+                  width: "fit-content",
+                  border: "1px solid rgba(125, 31, 22, 0.1)",
+                  boxShadow: "0 2px 10px rgba(42, 28, 22, 0.05)",
                 }}
-              />
+              >
+                {[0, 1, 2].map((n) => (
+                  <span
+                    key={n}
+                    className="mk-typing-dot"
+                    style={{ width: 7, height: 7, borderRadius: "50%", background: "#b3822c", display: "block" }}
+                  />
+                ))}
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          {/* Quick Replies */}
+          <div className="no-scrollbar" style={{ padding: "8px 14px", display: "flex", gap: 6, overflowX: "auto", background: "#eee3cc", borderTop: "1px solid rgba(125, 31, 22, 0.1)" }}>
+            {QUICK_REPLIES[currentLang].map((qr) => (
               <button
+                key={qr}
                 type="button"
-                onClick={toggleListening}
-                aria-label={isListening ? "Stop voice input" : "Start voice input"}
+                onClick={() => sendMessage(qr)}
                 style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 12,
-                  border: "none",
-                  background: isListening ? "#d32f2f" : "rgba(0,77,64,0.08)",
-                  color: isListening ? "#fff" : "#004d40",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  padding: "6px 12px",
+                  borderRadius: 16,
+                  border: "1px solid rgba(125, 31, 22, 0.22)",
+                  background: "#fcf8ef",
+                  color: "#7d1f16",
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
                   cursor: "pointer",
-                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                  fontFamily: "inherit",
                 }}
-                title="Voice Search"
               >
-                {isListening ? (
-                  <span style={{ display: "inline-flex", transform: "scale(1.1)" }}>
-                    <MicIcon />
-                  </span>
-                ) : (
+                {qr}
+              </button>
+            ))}
+          </div>
+
+          {/* Input Form */}
+          <form
+            onSubmit={handleSubmit}
+            style={{
+              display: "flex",
+              gap: 8,
+              padding: "12px 14px",
+              borderTop: "1px solid rgba(125, 31, 22, 0.1)",
+              background: "#fcf8ef",
+              flexShrink: 0,
+            }}
+          >
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={LABELS[currentLang].placeholder}
+              aria-label="Ask MK Assistant"
+              style={{
+                flex: 1,
+                border: "1.5px solid rgba(125, 31, 22, 0.2)",
+                borderRadius: 12,
+                padding: "10px 14px",
+                fontSize: "0.85rem",
+                outline: "none",
+                fontFamily: "inherit",
+                background: "#fff",
+                color: "#2a1c16",
+              }}
+            />
+            <button
+              type="button"
+              onClick={toggleListening}
+              aria-label={isListening ? "Stop voice input" : "Start voice input"}
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                border: "none",
+                background: isListening ? "#b71c1c" : "rgba(125, 31, 22, 0.08)",
+                color: isListening ? "#fcf8ef" : "#7d1f16",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+              title="Voice Search"
+            >
+              {isListening ? (
+                <span style={{ display: "inline-flex", transform: "scale(1.1)" }}>
                   <MicIcon />
-                )}
-              </button>
-              <button
-                type="submit"
-                disabled={!input.trim()}
-                aria-label="Send message"
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 12,
-                  border: "none",
-                  background: input.trim() ? "linear-gradient(135deg, #004d40, #00695c)" : "rgba(0,0,0,0.08)",
-                  color: input.trim() ? "#fff" : "rgba(0,0,0,0.3)",
-                  cursor: input.trim() ? "pointer" : "default",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <SendIcon />
-              </button>
-            </form>
+                </span>
+              ) : (
+                <MicIcon />
+              )}
+            </button>
+            <button
+              type="submit"
+              disabled={!input.trim()}
+              aria-label="Send message"
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                border: "none",
+                background: input.trim() ? "linear-gradient(135deg, #7d1f16, #5d1710)" : "rgba(42, 28, 22, 0.08)",
+                color: input.trim() ? "#fcf8ef" : "rgba(42, 28, 22, 0.3)",
+                cursor: input.trim() ? "pointer" : "default",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <SendIcon />
+            </button>
+          </form>
         </div>
       )}
 
@@ -944,8 +984,8 @@ export default function ChatBot() {
           position: "fixed",
           bottom: 24,
           right: 24,
-          width: 58,
-          height: 58,
+          width: 56,
+          height: 56,
           borderRadius: "50%",
           background: "linear-gradient(135deg, #7d1f16 0%, #4e110b 100%)",
           border: "1.5px solid #e4c170",
@@ -956,7 +996,6 @@ export default function ChatBot() {
           justifyContent: "center",
           boxShadow: "0 12px 32px rgba(42, 28, 22, 0.34)",
           zIndex: 9999,
-          outline: "none",
           transition: "transform 0.28s var(--ease-expo)",
         }}
         aria-label={open ? "Close chat assistant" : "Open chat assistant"}
@@ -970,11 +1009,11 @@ export default function ChatBot() {
               position: "absolute",
               top: 2,
               right: 2,
-              width: 14,
-              height: 14,
+              width: 13,
+              height: 13,
               borderRadius: "50%",
-              background: "#C5A028",
-              border: "2px solid #fff",
+              background: "#e4c170",
+              border: "2px solid #fcf8ef",
             }}
           />
         )}
