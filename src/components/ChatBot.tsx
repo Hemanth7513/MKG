@@ -469,7 +469,7 @@ function FormattedText({ text }: { text: string }) {
 }
 
 const ChatIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" style={{ width: 26, height: 26 }}>
+  <svg viewBox="0 0 24 24" fill="none" style={{ width: 20, height: 20 }}>
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="currentColor" opacity={0.92} />
   </svg>
 );
@@ -504,7 +504,6 @@ export default function ChatBot() {
   ]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [hasNew, setHasNew] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -577,7 +576,6 @@ export default function ChatBot() {
   useEffect(() => {
     const handleOpenEvent = () => {
       setOpen(true);
-      setHasNew(false);
     };
     window.addEventListener("mkg-open-chat", handleOpenEvent);
     return () => window.removeEventListener("mkg-open-chat", handleOpenEvent);
@@ -625,11 +623,7 @@ export default function ChatBot() {
   };
 
   const toggleChat = () => {
-    setOpen((prev) => {
-      const next = !prev;
-      if (next) setHasNew(false);
-      return next;
-    });
+    setOpen((prev) => !prev);
   };
 
   const sendMessage = (text: string) => {
@@ -984,17 +978,17 @@ export default function ChatBot() {
           position: "fixed",
           bottom: 24,
           right: 24,
-          width: 56,
-          height: 56,
+          width: 48,
+          height: 48,
           borderRadius: "50%",
-          background: "linear-gradient(135deg, #7d1f16 0%, #4e110b 100%)",
-          border: "1.5px solid #e4c170",
-          color: "#fcf8ef",
+          background: "rgba(76, 17, 11, 0.94)",
+          border: "1px solid rgba(228, 193, 112, 0.55)",
+          color: "#f9f1e2",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxShadow: "0 12px 32px rgba(42, 28, 22, 0.34)",
+          boxShadow: "0 8px 24px rgba(42, 24, 16, 0.24)",
           zIndex: 9999,
           transition: "transform 0.28s var(--ease-expo)",
         }}
@@ -1002,21 +996,6 @@ export default function ChatBot() {
         id="mk-chatbot-bubble"
       >
         {open ? <CloseIcon /> : <ChatIcon />}
-
-        {hasNew && !open && (
-          <span
-            style={{
-              position: "absolute",
-              top: 2,
-              right: 2,
-              width: 13,
-              height: 13,
-              borderRadius: "50%",
-              background: "#e4c170",
-              border: "2px solid #fcf8ef",
-            }}
-          />
-        )}
       </button>
     </>
   );

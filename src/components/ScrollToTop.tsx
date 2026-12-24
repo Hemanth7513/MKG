@@ -9,7 +9,7 @@ export default function ScrollToTop() {
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 280);
+    const onScroll = () => setVisible(window.scrollY > 520);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
