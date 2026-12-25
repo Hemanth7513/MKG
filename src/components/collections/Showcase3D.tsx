@@ -2,11 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
 import { useLanguage } from "@/components/LanguageContext";
-import { buildCategoryEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
-import { ArrowLeftIcon, ArrowRightIcon, ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { ArrowLeftIcon, ArrowRightIcon, ExpandIcon } from "@/components/ui/Icons";
 
 interface Showcase3DProps {
   items: readonly CollectionItem[];
@@ -53,9 +52,6 @@ export default function Showcase3D({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeIndex, items.length, onSelectIndex]);
-
-  const activeItem = items[activeIndex];
-  const title = t(activeItem.titleKey);
 
   return (
     <div>
@@ -256,78 +252,6 @@ export default function Showcase3D({
         {t("cat_swipe_hint")}
       </p>
 
-      {/* Active Category Detail */}
-      <div className="section-container" style={{ marginTop: 26 }}>
-        <AnimatePresence mode="wait">
-          <motion.article
-            key={activeItem.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
-            className="surface-card"
-            style={{
-              maxWidth: 860,
-              margin: "0 auto",
-              padding: "clamp(22px, 3.5vw, 34px)",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-              gap: 24,
-              alignItems: "center",
-            }}
-          >
-            <div>
-              <span className="eyebrow" style={{ marginBottom: 8 }}>
-                {t("cat_ref_label")} {activeItem.num} • {t(activeItem.tagKey)}
-              </span>
-              <h2 className="h2-section" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", marginBottom: 8 }}>
-                {title}
-              </h2>
-              <p style={{ color: "var(--muted)", fontSize: "0.92rem", lineHeight: 1.65 }}>
-                {t(activeItem.descKey)}
-              </p>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <dl style={{ display: "grid", gap: 6, fontSize: "0.84rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                  <dt style={{ color: "var(--muted)" }}>{t("cat_moq_label")}</dt>
-                  <dd style={{ fontWeight: 600, color: "var(--primary)" }}>{t(activeItem.moqKey)}</dd>
-                </div>
-                {activeItem.fabricKey && (
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                    <dt style={{ color: "var(--muted)" }}>{t("cat_fabric_label")}</dt>
-                    <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
-                      {t(activeItem.fabricKey)}
-                    </dd>
-                  </div>
-                )}
-                {activeItem.coloursKey && (
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                    <dt style={{ color: "var(--muted)" }}>{t("cat_colours_label")}</dt>
-                    <dd style={{ fontWeight: 600, color: "var(--primary)" }}>{t(activeItem.coloursKey)}</dd>
-                  </div>
-                )}
-              </dl>
-
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <a
-                  href={buildWhatsAppUrl(
-                    buildCategoryEnquiryMessage(title, activeItem.num)
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-editorial btn-primary-solid btn-sm"
-                  style={{ flex: "1 1 180px" }}
-                >
-                  <WhatsAppIcon size={15} />
-                  {t("cat_whatsapp_btn")}
-                </a>
-              </div>
-            </div>
-          </motion.article>
-        </AnimatePresence>
-      </div>
     </div>
   );
 }
