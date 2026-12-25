@@ -2,19 +2,14 @@
 
 import React, { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
-import { STORE_EASE } from "@/components/ui/MotionPrimitives";
 import {
   COLLECTIONS,
   getCollectionById,
   getCollectionIndex,
   type CollectionItem,
 } from "@/lib/collections";
-import { buildCategoryEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
-import { ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
 import ImageLightbox from "./ImageLightbox";
 
 const Showcase3D = dynamic(() => import("./Showcase3D"), {
@@ -33,7 +28,6 @@ export default function CollectionsClient() {
   const categoryParam = searchParams.get("category");
   const selectedCategory = getCollectionById(categoryParam) ? categoryParam : null;
 
-  const [viewMode, setViewMode] = useState<"3d" | "grid">("3d");
   const [lightboxItem, setLightboxItem] = useState<CollectionItem | null>(null);
 
   const selectCategory = useCallback(
@@ -53,10 +47,6 @@ export default function CollectionsClient() {
     },
     [selectCategory]
   );
-
-  const visibleItems = selectedCategory
-    ? COLLECTIONS.filter((c) => c.id === selectedCategory)
-    : COLLECTIONS;
 
   const lightboxIndex = lightboxItem ? getCollectionIndex(lightboxItem.id) : 0;
 
@@ -108,31 +98,24 @@ export default function CollectionsClient() {
                 background: "var(--surface)",
               }}
             >
-              {(["3d", "grid"] as const).map((mode) => {
-                const active = viewMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setViewMode(mode)}
-                    style={{
-                      border: "none",
-                      borderRadius: 2,
-                      padding: "9px 16px",
-                      fontSize: "0.72rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
-                      cursor: "pointer",
-                      background: active ? "var(--primary)" : "transparent",
-                      color: active ? "#fdfcf7" : "var(--primary)",
-                    }}
-                  >
-                    {mode === "grid" ? t("view_grid") : t("view_3d")}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                aria-pressed={true}
+                style={{
+                  border: "none",
+                  borderRadius: 2,
+                  padding: "9px 16px",
+                  fontSize: "0.72rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  cursor: "default",
+                  background: "var(--primary)",
+                  color: "#fdfcf7",
+                }}
+              >
+                {t("view_3d")}
+              </button>
             </div>
           </div>
 
@@ -182,164 +165,15 @@ export default function CollectionsClient() {
         </div>
       </section>
 
-      {/* Main Catalogue View */}
-      {viewMode === "grid" ? (
-        <section>
-          <div className="section-container">
-            <motion.div layout className="lookbook-grid">
-              <AnimatePresence mode="popLayout">
-                {visibleItems.map((item) => {
-                  const title = t(item.titleKey);
-                  return (
-                    <motion.article
-                      layout
-                      key={item.id}
-                      initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.34, ease: STORE_EASE }}
-                      whileHover={{ y: -4 }}
-                      className="catalogue-card"
-                    >
-                      <div className="catalogue-media">
-                        <Image
-                          src={item.img}
-                          alt={title}
-                          fill
-                          sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="catalogue-img"
-                        />
-                        <span className="tag-flag">{t(item.tagKey)}</span>
-                        <span className="ref-flag">
-                          {t("cat_ref_label")} {item.num}
-                        </span>
-                        <button
-                          type="button"
-                          className="zoom-trigger"
-                          aria-label={`${t("view_enlarge")}: ${title}`}
-                          onClick={() => setLightboxItem(item)}
-                        >
-                          <ExpandIcon size={15} />
-                        </button>
-                      </div>
-
-                      <div
-                        style={{
-                          padding: "20px",
-                          display: "flex",
-                          flexDirection: "column",
-                          flexGrow: 1,
-                          gap: 12,
-                        }}
-                      >
-                        <h2 className="h3-card">{title}</h2>
-
-                        <p
-                          style={{
-                            fontSize: "0.9rem",
-                            color: "var(--muted)",
-                            lineHeight: 1.6,
-                            flexGrow: 1,
-                          }}
-                        >
-                          {t(item.descKey)}
-                        </p>
-
-                        <dl
-                          style={{
-                            display: "grid",
-                            gap: 6,
-                            paddingTop: 12,
-                            borderTop: "1px solid var(--border-subtle)",
-                            fontSize: "0.82rem",
-                          }}
-                        >
-                          <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                            <dt style={{ color: "var(--muted)" }}>{t("cat_moq_label")}</dt>
-                            <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
-                              {t(item.moqKey)}
-                            </dd>
-                          </div>
-                          {item.fabricKey && (
-                            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                              <dt style={{ color: "var(--muted)" }}>{t("cat_fabric_label")}</dt>
-                              <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
-                                {t(item.fabricKey)}
-                              </dd>
-                            </div>
-                          )}
-                          {item.coloursKey && (
-                            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                              <dt style={{ color: "var(--muted)" }}>{t("cat_colours_label")}</dt>
-                              <dd style={{ fontWeight: 600, color: "var(--primary)", textAlign: "right" }}>
-                                {t(item.coloursKey)}
-                              </dd>
-                            </div>
-                          )}
-                        </dl>
-
-                        <ul
-                          style={{
-                            listStyle: "none",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 5,
-                            paddingTop: 10,
-                            borderTop: "1px solid var(--border-subtle)",
-                            fontSize: "0.81rem",
-                            color: "var(--foreground)",
-                          }}
-                        >
-                          {item.detailKeys.map((dk) => (
-                            <li key={dk} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                              <span
-                                aria-hidden="true"
-                                style={{
-                                  width: 5,
-                                  height: 5,
-                                  marginTop: 8,
-                                  transform: "rotate(45deg)",
-                                  background: "var(--secondary)",
-                                  flexShrink: 0,
-                                }}
-                              />
-                              <span>{t(dk)}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div style={{ marginTop: 6 }}>
-                          <a
-                            href={buildWhatsAppUrl(
-                              buildCategoryEnquiryMessage(title, item.num)
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-editorial btn-primary-solid btn-sm"
-                            style={{ width: "100%" }}
-                          >
-                            <WhatsAppIcon size={14} />
-                            {t("cat_whatsapp_btn")}
-                          </a>
-                        </div>
-                      </div>
-                    </motion.article>
-                  );
-                })}
-              </AnimatePresence>
-            </motion.div>
-          </div>
-        </section>
-      ) : (
-        <section>
-          <Showcase3D
-            items={COLLECTIONS}
-            activeIndex={activeIndex}
-            onSelectIndex={handleSelect3DIndex}
-            onEnlarge={setLightboxItem}
-          />
-        </section>
-      )}
+      {/* 3D Showcase */}
+      <section>
+        <Showcase3D
+          items={COLLECTIONS}
+          activeIndex={activeIndex}
+          onSelectIndex={handleSelect3DIndex}
+          onEnlarge={setLightboxItem}
+        />
+      </section>
 
       {/* Disclaimer */}
       <section style={{ marginTop: 40 }}>
