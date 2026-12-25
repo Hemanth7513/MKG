@@ -21,19 +21,19 @@ export default function Showcase3D({
   onEnlarge,
 }: Showcase3DProps) {
   const { t } = useLanguage();
-  const [viewport, setViewport] = useState({ perspective: 1200, spread: 278 });
-  const [sheen, setSheen] = useState({ x: 50, y: 35, active: false });
+  const [viewport, setViewport] = useState({ perspective: 1320, spread: 315 });
+  const [pointer, setPointer] = useState({ x: 50, y: 35, rx: 0, ry: 0, active: false });
   const wheelLockRef = useRef<number>(0);
 
   useEffect(() => {
     const update = () => {
       const w = window.innerWidth;
       if (w < 640) {
-        setViewport({ perspective: 760, spread: 175 });
+        setViewport({ perspective: 780, spread: 185 });
       } else if (w < 1024) {
-        setViewport({ perspective: 980, spread: 235 });
+        setViewport({ perspective: 1080, spread: 260 });
       } else {
-        setViewport({ perspective: 1200, spread: 278 });
+        setViewport({ perspective: 1320, spread: 315 });
       }
     };
     update();
@@ -56,7 +56,6 @@ export default function Showcase3D({
   }, [activeIndex, items.length, onSelectIndex]);
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    // Only capture intentional horizontal trackpad/wheel swipes
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) return;
     const now = Date.now();
     if (now - wheelLockRef.current < 420) return;
@@ -68,30 +67,66 @@ export default function Showcase3D({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setSheen({ x, y, active: true });
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setPointer({
+      x: px * 100,
+      y: py * 100,
+      rx: (0.5 - py) * 9,
+      ry: (px - 0.5) * 10,
+      active: true,
+    });
   };
+
+  const handlePointerLeave = () => {
+    setPointer((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
+  };
+
+  const currentLabel = String(activeIndex + 1).padStart(2, "0");
+  const totalLabel = String(items.length).padStart(2, "0");
 
   return (
     <div>
+      {/* 3D Stage with soft edge fade mask */}
       <div
         onWheel={handleWheel}
         style={{
           position: "relative",
           width: "100%",
-          height: "clamp(380px, 52vw, 460px)",
+          height: "clamp(420px, 56vw, 500px)",
           perspective: `${viewport.perspective}px`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           overflow: "hidden",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
         }}
       >
+        {/* Grounded ambient floor shadow beneath active card */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            bottom: "clamp(10px, 2vw, 22px)",
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: "min(290px, 64vw)",
+            height: 28,
+            borderRadius: "50%",
+            background:
+              "radial-gradient(ellipse at center, rgba(6, 33, 28, 0.22) 0%, rgba(6, 33, 28, 0.06) 52%, transparent 76%)",
+            filter: "blur(6px)",
+            pointerEvents: "none",
+          }}
+        />
+
         <div
           style={{
             position: "relative",
-            width: "min(272px, 68vw)",
+            width: "min(300px, 70vw)",
             aspectRatio: "3 / 4",
             transformStyle: "preserve-3d",
           }}
@@ -106,6 +141,12 @@ export default function Showcase3D({
             const isCenter = offset === 0;
             const isVisible = absOffset <= 2;
 
+            const depthFilter = isCenter
+              ? "none"
+              : absOffset === 1
+                ? "blur(0.8px) brightness(0.95)"
+                : "blur(2.2px) brightness(0.88)";
+
             return (
               <motion.div
                 key={item.id}
@@ -119,30 +160,30 @@ export default function Showcase3D({
                 }}
                 animate={{
                   x: offset * viewport.spread,
-                  z: isCenter ? 60 : absOffset === 1 ? -90 : -190,
-                  rotateY: offset * -20,
-                  scale: isCenter ? 1 : absOffset === 1 ? 0.86 : 0.74,
-                  opacity: isCenter ? 1 : absOffset === 1 ? 0.78 : isVisible ? 0.45 : 0,
+                  z: isCenter ? 72 : absOffset === 1 ? -96 : -210,
+                  rotateY: isCenter ? pointer.ry : offset * -22,
+                  rotateX: isCenter ? pointer.rx : 0,
+                  scale: isCenter ? 1 : absOffset === 1 ? 0.85 : 0.72,
+                  opacity: isCenter ? 1 : absOffset === 1 ? 0.82 : isVisible ? 0.44 : 0,
                 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 260,
-                  damping: 28,
-                  mass: 0.9,
-                }}
+                transition={
+                  isCenter && pointer.active
+                    ? { type: "spring", stiffness: 320, damping: 28, mass: 0.4 }
+                    : { type: "spring", stiffness: 240, damping: 28, mass: 0.9 }
+                }
                 style={{
                   position: "absolute",
                   inset: 0,
                   zIndex: items.length - absOffset,
                   cursor: isCenter ? "grab" : "pointer",
                   pointerEvents: isVisible ? "auto" : "none",
+                  filter: depthFilter,
+                  willChange: "transform, opacity",
                 }}
               >
                 <div
                   onPointerMove={isCenter ? handlePointerMove : undefined}
-                  onPointerLeave={
-                    isCenter ? () => setSheen((s) => ({ ...s, active: false })) : undefined
-                  }
+                  onPointerLeave={isCenter ? handlePointerLeave : undefined}
                   style={{
                     position: "relative",
                     width: "100%",
@@ -161,16 +202,17 @@ export default function Showcase3D({
                     src={item.img}
                     alt={t(item.titleKey)}
                     fill
-                    sizes="280px"
+                    sizes="320px"
+                    priority={absOffset <= 1}
                     style={{
                       objectFit: "cover",
                       objectPosition: "top center",
                       transition: "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
-                      transform: isCenter && sheen.active ? "scale(1.035)" : "scale(1)",
+                      transform: isCenter && pointer.active ? "scale(1.04)" : "scale(1)",
                     }}
                   />
 
-                  {/* Subtle pointer-tracking radial gold sheen (desktop active card only) */}
+                  {/* Pointer-tracking radial gold sheen */}
                   {isCenter && (
                     <div
                       aria-hidden="true"
@@ -178,9 +220,9 @@ export default function Showcase3D({
                         position: "absolute",
                         inset: 0,
                         pointerEvents: "none",
-                        opacity: sheen.active ? 1 : 0,
+                        opacity: pointer.active ? 1 : 0,
                         transition: "opacity 0.32s ease",
-                        background: `radial-gradient(240px circle at ${sheen.x}% ${sheen.y}%, rgba(215, 182, 101, 0.22), transparent 68%)`,
+                        background: `radial-gradient(260px circle at ${pointer.x}% ${pointer.y}%, rgba(215, 182, 101, 0.24), transparent 68%)`,
                       }}
                     />
                   )}
@@ -200,14 +242,15 @@ export default function Showcase3D({
                       <ExpandIcon size={15} />
                     </motion.button>
                   )}
+
                   <div
                     style={{
                       position: "absolute",
                       insetInline: 0,
                       bottom: 0,
-                      padding: "28px 14px 12px",
+                      padding: "36px 16px 14px",
                       background:
-                        "linear-gradient(to top, rgba(6, 33, 28, 0.88) 0%, transparent 100%)",
+                        "linear-gradient(to top, rgba(6, 33, 28, 0.9) 0%, rgba(6, 33, 28, 0.25) 55%, transparent 100%)",
                       color: "#fdfcf7",
                     }}
                   >
@@ -215,7 +258,7 @@ export default function Showcase3D({
                       style={{
                         fontSize: "0.62rem",
                         fontWeight: 600,
-                        letterSpacing: "0.14em",
+                        letterSpacing: "0.16em",
                         color: "var(--secondary-light)",
                         textTransform: "uppercase",
                       }}
@@ -225,8 +268,9 @@ export default function Showcase3D({
                     <p
                       style={{
                         fontFamily: "var(--display-font)",
-                        fontSize: "1.35rem",
+                        fontSize: "1.48rem",
                         fontWeight: 600,
+                        lineHeight: 1.15,
                       }}
                     >
                       {t(item.titleKey)}
@@ -239,14 +283,14 @@ export default function Showcase3D({
         </div>
       </div>
 
-      {/* Controls */}
+      {/* Controls + Minimal Editorial Counter */}
       <div
         style={{
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
           gap: 18,
-          marginTop: 12,
+          marginTop: 14,
         }}
       >
         <motion.button
@@ -261,30 +305,53 @@ export default function Showcase3D({
           <ArrowLeftIcon size={16} />
         </motion.button>
 
-        <div role="tablist" aria-label={t("cat_title")} style={{ display: "flex", gap: 8 }}>
-          {items.map((item, idx) => {
-            const active = idx === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={t(item.titleKey)}
-                onClick={() => onSelectIndex(idx)}
-                style={{
-                  width: active ? 26 : 8,
-                  height: 8,
-                  borderRadius: 2,
-                  border: "none",
-                  background: active ? "var(--primary)" : "rgba(10, 51, 43, 0.22)",
-                  cursor: "pointer",
-                  padding: 0,
-                  transition: "width 0.25s ease, background-color 0.25s ease",
-                }}
-              />
-            );
-          })}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+          }}
+        >
+          <span
+            className="tabular-nums"
+            style={{
+              fontFamily: "var(--display-font)",
+              fontSize: "0.95rem",
+              fontStyle: "italic",
+              color: "var(--primary)",
+              letterSpacing: "0.04em",
+              minWidth: 44,
+              textAlign: "right",
+            }}
+          >
+            {currentLabel} <span style={{ color: "var(--muted)" }}>/ {totalLabel}</span>
+          </span>
+
+          <div role="tablist" aria-label={t("cat_title")} style={{ display: "flex", gap: 8 }}>
+            {items.map((item, idx) => {
+              const active = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={t(item.titleKey)}
+                  onClick={() => onSelectIndex(idx)}
+                  style={{
+                    width: active ? 26 : 8,
+                    height: 8,
+                    borderRadius: 2,
+                    border: "none",
+                    background: active ? "var(--primary)" : "rgba(10, 51, 43, 0.22)",
+                    cursor: "pointer",
+                    padding: 0,
+                    transition: "width 0.25s ease, background-color 0.25s ease",
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
 
         <motion.button
