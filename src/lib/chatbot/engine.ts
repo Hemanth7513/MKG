@@ -1,36 +1,61 @@
 import {
   CHAT_FALLBACK,
   CHAT_INTENTS,
-  CHAT_UNSUPPORTED_LANG,
   type ChatAction,
   type ChatIntentId,
+  type ChatLang,
 } from "./knowledge";
 
 export interface BotReply {
   text: string;
-  intentId: ChatIntentId | "unsupported" | "fallback";
+  lang: ChatLang;
+  intentId: ChatIntentId | "fallback";
   actions?: readonly ChatAction[];
 }
 
-/** Reject any non-Latin scripts cleanly since the assistant is English-only. */
-const NON_LATIN_SCRIPT_RE =
-  /[\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0600-\u06FF\u0400-\u04FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
-function normalizeText(input: string): string {
+function matchesTerm(lowerText: string, term: string): boolean {
+  const lowerTerm = term.toLowerCase();
+  if (/[\u0900-\u097F\u0C00-\u0C7F]/.test(lowerTerm) || lowerTerm.includes(" ")) {
+    return lowerText.includes(lowerTerm);
+  }
+  return new RegExp(`\\b${escapeRegex(lowerTerm)}\\b`, "i").test(lowerText);
+}
+
+export function detectChatLanguage(input: string, fallbackLang: ChatLang): ChatLang {
+  if (/[\u0C00-\u0C7F]/.test(input)) return "te";
+  if (/[\u0900-\u097F]/.test(input)) return "hi";
+
+  const lower = input.toLowerCase();
+  const teluguTranslit = [
+    "ekkada", "ekada", "enti", "entha", "eppudu", "epudu", "evaru",
+    "cheppandi", "chepandi", "dhara", "dharalu", "kavali", "namaskaram",
+    "kurtilu", "battalu", "dhanyavadalu", "isthara", "istara",
+    "unda", "unnaya", "moostaru", "terustaru", "pampistara", "yazamani",
+    "garu", "undi", "andi",
+  ];
+  if (teluguTranslit.some((w) => matchesTerm(lower, w))) return "te";
+
+  const hindiTranslit = [
+    "kya", "hai", "kahan", "kaha", "kab", "kitna", "kitne", "baje", "batao",
+    "shukriya", "dhanyavad", "bhaiya", "kapda", "kapde", "bataiye",
+    "chahiye", "hoga", "milega", "namaste ji", "kaise",
+  ];
+  if (hindiTranslit.some((w) => matchesTerm(lower, w))) return "hi";
+
+  return fallbackLang;
+}
+
+function normalizeLatin(input: string): string {
   return input
     .toLowerCase()
     .normalize("NFC")
-    .replace(/[^a-z0-9\s'-]/g, " ")
+    .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function tokenize(normalized: string): string[] {
-  if (!normalized) return [];
-  return normalized
-    .split(/\s+/)
-    .map((t) => t.replace(/^['-]+|['-]+$/g, ""))
-    .filter(Boolean);
 }
 
 function levenshtein(a: string, b: string): number {
@@ -51,6 +76,7 @@ function levenshtein(a: string, b: string): number {
 }
 
 function isFuzzyMatch(token: string, target: string): boolean {
+  if (/[\u0900-\u097F\u0C00-\u0C7F]/.test(target)) return false;
   if (token === target) return true;
   if (target.length < 5 || token.length < 4) return false;
   if (Math.abs(token.length - target.length) > 2) return false;
@@ -58,14 +84,6 @@ function isFuzzyMatch(token: string, target: string): boolean {
   if (target.length >= 8) return dist <= 2;
   if (target.length >= 6 && token[0] === target[0]) return dist <= 2;
   return dist <= 1;
-}
-
-function containsPhrase(normalizedInput: string, phrase: string): boolean {
-  const normPhrase = normalizeText(phrase);
-  if (!normPhrase) return false;
-  const escaped = normPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`(?:^|\\s)${escaped}(?:$|\\s)`);
-  return re.test(normalizedInput);
 }
 
 const FOLLOWUP_PHRASES = [
@@ -78,32 +96,28 @@ const FOLLOWUP_PHRASES = [
 
 export function resolveChatReply(
   input: string,
+  preferredLang: ChatLang = "en",
   lastIntent?: ChatIntentId | null
 ): BotReply {
-  if (NON_LATIN_SCRIPT_RE.test(input)) {
-    return {
-      text: CHAT_UNSUPPORTED_LANG,
-      intentId: "unsupported",
-    };
-  }
-
-  const normalized = normalizeText(input);
-  const tokens = tokenize(normalized);
+  const replyLang = detectChatLanguage(input, preferredLang);
+  const normalized = normalizeLatin(input);
+  const tokens = normalized.split(/\s+/).filter(Boolean);
 
   if (
     lastIntent &&
     lastIntent !== "greeting" &&
     lastIntent !== "thanks" &&
     lastIntent !== "bye" &&
-    (FOLLOWUP_PHRASES.some((p) => containsPhrase(normalized, p)) ||
+    (FOLLOWUP_PHRASES.some((p) => matchesTerm(normalized, p)) ||
       (tokens.length === 1 && (tokens[0] === "more" || tokens[0] === "details")))
   ) {
     const prev = CHAT_INTENTS.find((intent) => intent.id === lastIntent);
     if (prev) {
       return {
-        text: prev.answer,
+        text: prev.answers[replyLang],
+        lang: replyLang,
         intentId: prev.id,
-        actions: prev.actions,
+        actions: prev.actions ? prev.actions[replyLang] : undefined,
       };
     }
   }
@@ -115,19 +129,22 @@ export function resolveChatReply(
     let score = 0;
 
     for (const phrase of intent.phrases) {
-      if (containsPhrase(normalized, phrase)) {
-        score += 18;
-      }
+      if (matchesTerm(normalized, phrase)) score += 18;
     }
 
-    for (const token of tokens) {
-      if (intent.tokens.includes(token)) {
+    for (const token of intent.tokens) {
+      const lowerTok = token.toLowerCase();
+      if (/[\u0900-\u097F\u0C00-\u0C7F]/.test(lowerTok)) {
+        if (normalized.includes(lowerTok)) score += 10;
+        continue;
+      }
+      if (tokens.includes(lowerTok)) {
         const isGenericModifier =
-          token === "wholesale" && tokens.length > 1 && intent.id === "wholesale";
+          lowerTok === "wholesale" && tokens.length > 1 && intent.id === "wholesale";
         score += isGenericModifier ? 3 : 8;
         continue;
       }
-      if (intent.tokens.some((target) => isFuzzyMatch(token, target))) {
+      if (tokens.some((userTok) => isFuzzyMatch(userTok, lowerTok))) {
         score += 6;
       }
     }
@@ -140,15 +157,17 @@ export function resolveChatReply(
 
   if (bestIntent && bestScore >= 6) {
     return {
-      text: bestIntent.answer,
+      text: bestIntent.answers[replyLang],
+      lang: replyLang,
       intentId: bestIntent.id,
-      actions: bestIntent.actions,
+      actions: bestIntent.actions ? bestIntent.actions[replyLang] : undefined,
     };
   }
 
   return {
-    text: CHAT_FALLBACK.text,
+    text: CHAT_FALLBACK[replyLang].text,
+    lang: replyLang,
     intentId: "fallback",
-    actions: CHAT_FALLBACK.actions,
+    actions: CHAT_FALLBACK[replyLang].actions,
   };
 }

@@ -16,6 +16,7 @@ export default function VisitingCardFlip({
   const { t } = useLanguage();
   const [isFlipped, setIsFlipped] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const handleClose = useCallback(() => {
     setIsFlipped(false);
@@ -24,6 +25,7 @@ export default function VisitingCardFlip({
 
   useEffect(() => {
     if (!isOpen) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleClose();
     };
@@ -35,6 +37,7 @@ export default function VisitingCardFlip({
       window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      openerRef.current?.focus();
     };
   }, [isOpen, handleClose]);
 

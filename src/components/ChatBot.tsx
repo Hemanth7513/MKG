@@ -40,7 +40,7 @@ export default function ChatBot() {
         id="mk-chatbot-bubble"
         className="chat-launcher"
         onClick={toggle}
-        aria-label={open ? CHAT_LABELS.closeAria : CHAT_LABELS.openAria}
+        aria-label={open ? CHAT_LABELS.en.closeAria : CHAT_LABELS.en.openAria}
         aria-expanded={open}
         aria-controls="mk-chatbot-dialog"
       >

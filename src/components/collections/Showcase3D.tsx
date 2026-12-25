@@ -43,6 +43,7 @@ export default function Showcase3D({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (document.querySelector('[role="dialog"]')) return;
       if (e.key === "ArrowLeft") onSelectIndex((activeIndex - 1 + items.length) % items.length);
       else if (e.key === "ArrowRight") onSelectIndex((activeIndex + 1) % items.length);
     };

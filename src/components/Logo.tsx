@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-export default function Logo({ size = 50 }: { size?: number }) {
+export default function Logo({ size = 36 }: { size?: number }) {
   return (
     <Image
       src="/logo.png"
@@ -10,9 +10,12 @@ export default function Logo({ size = 50 }: { size?: number }) {
       width={size * 2}
       height={size * 2}
       style={{
+        width: size,
+        height: size,
         objectFit: "contain",
         borderRadius: "50%",
         display: "block",
+        flexShrink: 0,
       }}
       priority
     />

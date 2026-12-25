@@ -5,11 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  CHAT_GREETING,
+  CHAT_GREETINGS,
   CHAT_LABELS,
   CHAT_QUICK_REPLIES,
   type ChatAction,
   type ChatIntentId,
+  type ChatLang,
 } from "@/lib/chatbot/knowledge";
 import { resolveChatReply } from "@/lib/chatbot/engine";
 import { CloseIcon } from "@/components/ui/Icons";
@@ -18,6 +19,7 @@ interface ChatMessage {
   id: string;
   from: "bot" | "user";
   text: string;
+  isWelcome?: boolean;
   actions?: readonly ChatAction[];
 }
 
@@ -83,9 +85,11 @@ export default function ChatBotPanel({
   open: boolean;
   onClose: () => void;
 }) {
+  const [chatLang, setChatLang] = useState<ChatLang>("en");
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    { id: "welcome", from: "bot", text: CHAT_GREETING },
+    { id: "welcome", from: "bot", text: CHAT_GREETINGS.en, isWelcome: true },
   ]);
+  const labels = CHAT_LABELS[chatLang];
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [lastIntent, setLastIntent] = useState<ChatIntentId | null>(null);
@@ -200,8 +204,11 @@ export default function ChatBotPanel({
       }
 
       replyTimerRef.current = window.setTimeout(() => {
-        const reply = resolveChatReply(trimmed, lastIntent);
-        if (reply.intentId !== "unsupported" && reply.intentId !== "fallback") {
+        const reply = resolveChatReply(trimmed, chatLang, lastIntent);
+        if (reply.lang !== chatLang) {
+          setChatLang(reply.lang);
+        }
+        if (reply.intentId !== "fallback") {
           setLastIntent(reply.intentId);
         }
         const botId = `b-${msgSeqRef.current++}`;
@@ -213,7 +220,7 @@ export default function ChatBotPanel({
         replyTimerRef.current = null;
       }, 260);
     },
-    [lastIntent, stopRecognition]
+    [chatLang, lastIntent, stopRecognition]
   );
 
   const handleToggleMic = () => {
@@ -230,7 +237,7 @@ export default function ChatBotPanel({
     const Ctor = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!Ctor) {
-      setMicNotice(CHAT_LABELS.micUnsupported);
+      setMicNotice(labels.micUnsupported);
       return;
     }
 
@@ -238,24 +245,25 @@ export default function ChatBotPanel({
       const rec = new Ctor();
       rec.continuous = false;
       rec.interimResults = false;
-      rec.lang = "en-IN";
+      const localeMap: Record<ChatLang, string> = { en: "en-IN", hi: "hi-IN", te: "te-IN" };
+      rec.lang = localeMap[chatLang];
 
       rec.onstart = () => {
         setIsListening(true);
-        setMicNotice(CHAT_LABELS.micListening);
+        setMicNotice(labels.micListening);
       };
       rec.onend = () => {
         setIsListening(false);
-        setMicNotice((prev) => (prev === CHAT_LABELS.micListening ? null : prev));
+        setMicNotice((prev) => (prev === labels.micListening ? null : prev));
       };
       rec.onerror = (event) => {
         setIsListening(false);
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          setMicNotice(CHAT_LABELS.micPermissionDenied);
+          setMicNotice(labels.micPermissionDenied);
         } else if (event.error === "aborted") {
           setMicNotice(null);
         } else {
-          setMicNotice(CHAT_LABELS.micError);
+          setMicNotice(labels.micError);
         }
       };
       rec.onresult = (event) => {
@@ -271,7 +279,7 @@ export default function ChatBotPanel({
       rec.start();
     } catch {
       setIsListening(false);
-      setMicNotice(CHAT_LABELS.micError);
+      setMicNotice(labels.micError);
     }
   };
 
@@ -280,7 +288,7 @@ export default function ChatBotPanel({
     setMicNotice(null);
     setLastIntent(null);
     setMessages([
-      { id: `welcome-${msgSeqRef.current++}`, from: "bot", text: CHAT_GREETING },
+      { id: `welcome-${msgSeqRef.current++}`, from: "bot", text: CHAT_GREETINGS[chatLang], isWelcome: true },
     ]);
   };
 
@@ -291,7 +299,7 @@ export default function ChatBotPanel({
           id="mk-chatbot-dialog"
           role="dialog"
           aria-modal="false"
-          aria-label={CHAT_LABELS.dialogAria}
+          aria-label={labels.dialogAria}
           initial={{ opacity: 0, y: 18, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 14, scale: 0.98 }}
@@ -345,7 +353,7 @@ export default function ChatBotPanel({
 
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ color: "#fdfcf7", fontWeight: 700, fontSize: "0.86rem", lineHeight: 1.2 }}>
-                {CHAT_LABELS.title}
+                {labels.title}
               </p>
               <p
                 style={{
@@ -356,14 +364,49 @@ export default function ChatBotPanel({
                   textOverflow: "ellipsis",
                 }}
               >
-                {CHAT_LABELS.subtitle}
+                {labels.subtitle}
               </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Chat reply language"
+              style={{
+                display: "flex",
+                gap: 2,
+                background: "rgba(255,255,255,0.1)",
+                padding: 2,
+                borderRadius: "var(--radius-sm)",
+                flexShrink: 0,
+              }}
+            >
+              {(["en", "te", "hi"] as ChatLang[]).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setChatLang(lang)}
+                  aria-pressed={chatLang === lang}
+                  aria-label={`Reply in ${lang === "en" ? "English" : lang === "te" ? "Telugu" : "Hindi"}`}
+                  style={{
+                    border: "none",
+                    borderRadius: 2,
+                    padding: "3px 6px",
+                    fontSize: "0.64rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    background: chatLang === lang ? "var(--secondary-light)" : "transparent",
+                    color: chatLang === lang ? "var(--primary-deep)" : "rgba(253,252,247,0.82)",
+                  }}
+                >
+                  {lang === "en" ? "EN" : lang === "te" ? "తె" : "हि"}
+                </button>
+              ))}
             </div>
 
             <button
               type="button"
               onClick={resetChat}
-              aria-label={CHAT_LABELS.resetAria}
+              aria-label={labels.resetAria}
               style={{
                 background: "transparent",
                 border: "1px solid rgba(255,255,255,0.22)",
@@ -376,13 +419,13 @@ export default function ChatBotPanel({
                 flexShrink: 0,
               }}
             >
-              {CHAT_LABELS.reset}
+              {labels.reset}
             </button>
 
             <button
               type="button"
               onClick={handleClose}
-              aria-label={CHAT_LABELS.close}
+              aria-label={labels.close}
               style={{
                 background: "transparent",
                 border: "none",
@@ -408,6 +451,7 @@ export default function ChatBotPanel({
             style={{
               flex: 1,
               overflowY: "auto",
+              overscrollBehavior: "contain",
               padding: "14px",
               display: "flex",
               flexDirection: "column",
@@ -417,6 +461,7 @@ export default function ChatBotPanel({
           >
             {messages.map((msg) => {
               const isUser = msg.from === "user";
+              const displayText = msg.isWelcome ? CHAT_GREETINGS[chatLang] : msg.text;
               return (
                 <div
                   key={msg.id}
@@ -438,7 +483,7 @@ export default function ChatBotPanel({
                       fontSize: "0.86rem",
                     }}
                   >
-                    <FormattedText text={msg.text} />
+                    <FormattedText text={displayText} />
                   </div>
 
                   {msg.actions && msg.actions.length > 0 && (
@@ -481,18 +526,32 @@ export default function ChatBotPanel({
 
             {typing && (
               <div
-                aria-label={CHAT_LABELS.typing}
+                aria-label={labels.typing}
                 style={{
                   alignSelf: "flex-start",
-                  padding: "9px 13px",
+                  padding: "10px 14px",
                   borderRadius: "var(--radius-md)",
                   background: "var(--surface)",
                   border: "1px solid var(--border)",
-                  color: "var(--muted)",
-                  fontSize: "0.78rem",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 5,
                 }}
               >
-                …
+                {[0, 1, 2].map((n) => (
+                  <motion.span
+                    key={n}
+                    animate={{ opacity: [0.35, 1, 0.35], y: [0, -2, 0] }}
+                    transition={{ duration: 0.9, repeat: Infinity, delay: n * 0.14 }}
+                    style={{
+                      width: 5,
+                      height: 5,
+                      borderRadius: "50%",
+                      background: "var(--secondary)",
+                      display: "block",
+                    }}
+                  />
+                ))}
               </div>
             )}
 
@@ -511,7 +570,7 @@ export default function ChatBotPanel({
               flexShrink: 0,
             }}
           >
-            {CHAT_QUICK_REPLIES.map((qr) => (
+            {CHAT_QUICK_REPLIES[chatLang].map((qr) => (
               <button
                 key={qr}
                 type="button"
@@ -569,8 +628,8 @@ export default function ChatBotPanel({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={CHAT_LABELS.placeholder}
-              aria-label={CHAT_LABELS.placeholder}
+              placeholder={labels.placeholder}
+              aria-label={labels.placeholder}
               className="field-input"
               style={{ minHeight: 40, padding: "8px 11px", fontSize: "0.86rem", flex: 1 }}
             />
@@ -578,7 +637,7 @@ export default function ChatBotPanel({
             <button
               type="button"
               onClick={handleToggleMic}
-              aria-label={isListening ? CHAT_LABELS.micStop : CHAT_LABELS.micStart}
+              aria-label={isListening ? labels.micStop : labels.micStart}
               aria-pressed={isListening}
               style={{
                 width: 40,
@@ -615,7 +674,7 @@ export default function ChatBotPanel({
             <button
               type="submit"
               disabled={!input.trim()}
-              aria-label={CHAT_LABELS.send}
+              aria-label={labels.send}
               style={{
                 width: 40,
                 height: 40,

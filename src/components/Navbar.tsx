@@ -14,7 +14,16 @@ export default function Navbar() {
   const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const mobileMenuOpen = mobileMenuPath === pathname;
+
+  const setMobileMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    setMobileMenuPath((prevPath) => {
+      const prevOpen = prevPath === pathname;
+      const shouldOpen = typeof next === "function" ? next(prevOpen) : next;
+      return shouldOpen ? pathname : null;
+    });
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,7 +38,7 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileMenuOpen(false);
+      if (e.key === "Escape") setMobileMenuPath(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

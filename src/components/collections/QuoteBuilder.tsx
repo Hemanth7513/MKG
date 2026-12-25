@@ -205,6 +205,7 @@ export default function QuoteBuilder({
                       gap: 10,
                       maxHeight: "48vh",
                       overflowY: "auto",
+                      overscrollBehavior: "contain",
                     }}
                   >
                     {localizedLines.map((line) => (
@@ -225,20 +226,21 @@ export default function QuoteBuilder({
                             aria-label={t("quote_decrease", { item: line.title })}
                             onClick={() => onUpdateSets(line.id, -1)}
                             style={{
-                              width: 28,
-                              height: 28,
+                              width: 36,
+                              height: 36,
                               borderRadius: "var(--radius-sm)",
                               border: "1px solid rgba(255,255,255,0.3)",
                               background: "transparent",
                               color: "#fdfcf7",
                               cursor: "pointer",
+                              fontSize: "1rem",
                             }}
                           >
                             −
                           </button>
                           <span
                             className="tabular-nums"
-                            style={{ minWidth: 56, textAlign: "center", fontSize: "0.8rem" }}
+                            style={{ minWidth: 56, textAlign: "center", fontSize: "0.82rem" }}
                           >
                             {line.sets} {line.sets === 1 ? t("quote_set") : t("quote_sets")}
                           </span>
@@ -247,13 +249,14 @@ export default function QuoteBuilder({
                             aria-label={t("quote_increase", { item: line.title })}
                             onClick={() => onUpdateSets(line.id, 1)}
                             style={{
-                              width: 28,
-                              height: 28,
+                              width: 36,
+                              height: 36,
                               borderRadius: "var(--radius-sm)",
                               border: "1px solid rgba(255,255,255,0.3)",
                               background: "transparent",
                               color: "#fdfcf7",
                               cursor: "pointer",
+                              fontSize: "1rem",
                             }}
                           >
                             +
@@ -263,12 +266,16 @@ export default function QuoteBuilder({
                             aria-label={t("quote_remove", { item: line.title })}
                             onClick={() => onRemoveItem(line.id)}
                             style={{
+                              width: 36,
+                              height: 36,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
                               background: "transparent",
                               border: "none",
-                              color: "rgba(253,252,247,0.68)",
+                              color: "rgba(253,252,247,0.72)",
                               cursor: "pointer",
-                              padding: "4px 6px",
-                              fontSize: "0.85rem",
+                              fontSize: "0.9rem",
                             }}
                           >
                             ✕

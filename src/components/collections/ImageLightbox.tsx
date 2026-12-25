@@ -22,9 +22,11 @@ export default function ImageLightbox({
 }: ImageLightboxProps) {
   const { t } = useLanguage();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!item) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
@@ -38,6 +40,7 @@ export default function ImageLightbox({
       window.clearTimeout(timer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      openerRef.current?.focus();
     };
   }, [item, onClose, onPrev, onNext]);
 

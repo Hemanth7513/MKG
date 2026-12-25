@@ -99,11 +99,27 @@ export default function ContactClient() {
     });
   };
 
+  const focusFirstError = (nextErrors: FormErrors) => {
+    const id = nextErrors.shopName
+      ? "shop-name"
+      : nextErrors.city
+      ? "shop-city"
+      : nextErrors.phone
+      ? "shop-phone"
+      : null;
+    if (id) {
+      document.getElementById(id)?.focus();
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      focusFirstError(nextErrors);
+      return;
+    }
 
     setSubmitted(true);
     const url = buildWhatsAppUrl(buildMessage());
@@ -113,7 +129,10 @@ export default function ContactClient() {
   const handleCopyEnquiry = async () => {
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      focusFirstError(nextErrors);
+      return;
+    }
 
     const ok = await copyToClipboard(buildMessage());
     setEnquiryCopyState(ok ? "ok" : "fail");
@@ -418,6 +437,7 @@ export default function ContactClient() {
                     <input
                       id="shop-name"
                       type="text"
+                      autoComplete="organization"
                       className="field-input"
                       value={shopName}
                       onChange={(e) => {
@@ -443,6 +463,7 @@ export default function ContactClient() {
                     <input
                       id="shop-city"
                       type="text"
+                      autoComplete="address-level2"
                       className="field-input"
                       value={city}
                       onChange={(e) => {
@@ -470,6 +491,7 @@ export default function ContactClient() {
                     id="shop-phone"
                     type="tel"
                     inputMode="tel"
+                    autoComplete="tel"
                     className="field-input"
                     value={phone}
                     onChange={(e) => {
