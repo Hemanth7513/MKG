@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import {
   BUSINESS,
@@ -24,13 +25,11 @@ import {
   PhoneIcon,
   WhatsAppIcon,
 } from "@/components/ui/Icons";
-import { AnimatePresence, motion } from "framer-motion";
 import { RevealBlock } from "@/components/ui/MotionPrimitives";
 
 interface FormErrors {
   shopName?: string;
   city?: string;
-  phone?: string;
   categories?: string;
 }
 
@@ -41,7 +40,6 @@ export default function ContactClient() {
 
   const [shopName, setShopName] = useState("");
   const [city, setCity] = useState("");
-  const [phone, setPhone] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>(["3piece"]);
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
@@ -56,8 +54,6 @@ export default function ContactClient() {
   }, []);
 
   const displayedAddress = getFormattedAddress();
-  const hoursMain = BUSINESS.hours.daysEn;
-  const hoursSun = BUSINESS.hours.sundayEn;
 
   const handleCopyAddress = async () => {
     const ok = await copyToClipboard(displayedAddress);
@@ -76,12 +72,6 @@ export default function ContactClient() {
     const next: FormErrors = {};
     if (!shopName.trim()) next.shopName = t("contact_err_shop");
     if (!city.trim()) next.city = t("contact_err_city");
-    if (phone.trim()) {
-      const digits = phone.replace(/\D/g, "");
-      if (digits.length < 10 || digits.length > 12) {
-        next.phone = t("contact_err_phone");
-      }
-    }
     if (selectedIds.length === 0) next.categories = t("contact_err_cats");
     return next;
   };
@@ -95,23 +85,14 @@ export default function ContactClient() {
     return buildContactEnquiryMessage({
       shopName,
       city,
-      phone,
       categories: labels,
       notes,
     });
   };
 
   const focusFirstError = (nextErrors: FormErrors) => {
-    const id = nextErrors.shopName
-      ? "shop-name"
-      : nextErrors.city
-      ? "shop-city"
-      : nextErrors.phone
-      ? "shop-phone"
-      : null;
-    if (id) {
-      document.getElementById(id)?.focus();
-    }
+    const id = nextErrors.shopName ? "shop-name" : nextErrors.city ? "shop-city" : null;
+    if (id) document.getElementById(id)?.focus();
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -124,8 +105,7 @@ export default function ContactClient() {
     }
 
     setSubmitted(true);
-    const url = buildWhatsAppUrl(buildMessage());
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(buildWhatsAppUrl(buildMessage()), "_blank", "noopener,noreferrer");
   };
 
   const handleCopyEnquiry = async () => {
@@ -143,13 +123,10 @@ export default function ContactClient() {
 
   return (
     <main style={{ paddingTop: "clamp(38px, 5vw, 60px)", paddingBottom: "clamp(60px, 8vw, 96px)" }}>
-      {/* Header */}
-      <section style={{ paddingBottom: "clamp(28px, 4vw, 48px)" }}>
+      {/* Clean Header */}
+      <section style={{ paddingBottom: "clamp(28px, 4vw, 44px)" }}>
         <div className="section-container">
           <RevealBlock immediate y={16}>
-            <span className="eyebrow" style={{ marginBottom: 12 }}>
-              {t("contact_eyebrow")} • {t("wholesale_tag")}
-            </span>
             <h1 className="h1-hero">
               {t("contact_hero_l1")}
               <br />
@@ -162,9 +139,9 @@ export default function ContactClient() {
       <section>
         <div className="section-container">
           <div className="split-grid">
-            {/* LEFT: Direct Contact Hierarchy + Showroom Address */}
+            {/* LEFT: Essential Contact Details */}
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {/* Prominent WhatsApp Action */}
+              {/* WhatsApp */}
               <a
                 href={buildWhatsAppUrl(buildGeneralEnquiryMessage())}
                 target="_blank"
@@ -181,8 +158,8 @@ export default function ContactClient() {
               >
                 <span
                   style={{
-                    width: 42,
-                    height: 42,
+                    width: 40,
+                    height: 40,
                     borderRadius: "var(--radius-sm)",
                     background: "rgba(215, 182, 101, 0.16)",
                     color: "var(--secondary-light)",
@@ -192,87 +169,92 @@ export default function ContactClient() {
                     flexShrink: 0,
                   }}
                 >
-                  <WhatsAppIcon size={20} />
+                  <WhatsAppIcon size={19} />
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontSize: "0.66rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--secondary-light)" }}>
                     WhatsApp
                   </p>
-                  <p style={{ fontWeight: 700, fontSize: "1rem" }}>+91 94903 35556</p>
-                  <p style={{ fontSize: "0.78rem", color: "rgba(253,252,247,0.74)" }}>
-                    {t("hero_whatsapp")}
+                  <p className="tabular-nums" style={{ fontWeight: 700, fontSize: "1.02rem" }}>
+                    +91 94903 35556
                   </p>
                 </div>
                 <ArrowRightIcon size={16} />
               </a>
 
-              {/* Callable Proprietors / Sales Cards */}
-              {BUSINESS.contacts.map((person) => (
-                <div
-                  key={person.name}
-                  className="surface-card"
-                  style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 8 }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ color: "var(--secondary)" }}>
-                      <PhoneIcon size={17} />
-                    </span>
-                    <div>
-                      <p style={{ fontWeight: 700, fontSize: "0.96rem", color: "var(--primary)" }}>
-                        {getContactName(person)}
-                      </p>
-                      <p style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                        {t(person.roleKey)}
-                      </p>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 4 }}>
-                    {person.phones.map((num) => (
-                      <a
-                        key={num}
-                        href={toTelHref(num)}
-                        className="btn-editorial btn-subtle btn-sm tabular-nums"
-                      >
-                        {num}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              {/* Email */}
-              <a
-                href={`mailto:${BUSINESS.email}`}
-                className="surface-card"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 14,
-                  padding: "16px 20px",
-                  textDecoration: "none",
-                  color: "var(--foreground)",
-                }}
-              >
-                <span style={{ color: "var(--secondary)" }}>
-                  <MailIcon size={18} />
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: "0.66rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--muted)" }}>
-                    Email
-                  </p>
-                  <p style={{ fontWeight: 600, fontSize: "0.94rem", color: "var(--primary)", overflowWrap: "anywhere" }}>
-                    {BUSINESS.email}
-                  </p>
-                </div>
-              </a>
-
-              {/* Showroom Address & IST Hours */}
+              {/* Direct Phones (consolidated) */}
               <div
                 className="surface-card"
-                style={{ padding: "22px 22px", display: "flex", flexDirection: "column", gap: 16 }}
+                style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: 14 }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ color: "var(--secondary)" }}>
+                    <PhoneIcon size={16} />
+                  </span>
+                  <p style={{ fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--primary)" }}>
+                    Phone
+                  </p>
+                </div>
+
+                {BUSINESS.contacts.map((person) => (
+                  <div
+                    key={person.name}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 6,
+                      paddingTop: 10,
+                      borderTop: "1px solid var(--border-subtle)",
+                    }}
+                  >
+                    <p style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--primary)" }}>
+                      {getContactName(person)}
+                    </p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {person.phones.map((num) => (
+                        <a
+                          key={num}
+                          href={toTelHref(num)}
+                          className="btn-editorial btn-subtle btn-sm tabular-nums"
+                        >
+                          {num}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+
+                <a
+                  href={`mailto:${BUSINESS.email}`}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    paddingTop: 12,
+                    borderTop: "1px solid var(--border-subtle)",
+                    textDecoration: "none",
+                    color: "var(--primary)",
+                    fontSize: "0.9rem",
+                    fontWeight: 600,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  <span style={{ color: "var(--secondary)", display: "inline-flex" }}>
+                    <MailIcon size={16} />
+                  </span>
+                  {BUSINESS.email}
+                </a>
+              </div>
+
+              {/* Address & Hours */}
+              <div
+                className="surface-card"
+                style={{ padding: "22px", display: "flex", flexDirection: "column", gap: 14 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                  <span className="eyebrow eyebrow-plain">{t("contact_address_label")}</span>
+                  <p style={{ fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--primary)" }}>
+                    {t("contact_address_label")}
+                  </p>
                   <button
                     type="button"
                     onClick={handleCopyAddress}
@@ -328,16 +310,13 @@ export default function ContactClient() {
                     gap: 10,
                   }}
                 >
-                  <div>
-                    <p style={{ fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)" }}>
-                      {t("contact_hours_label")}
-                    </p>
-                    <p style={{ fontSize: "0.88rem", fontWeight: 600, color: "var(--primary)", marginTop: 3 }}>
-                      {hoursMain}
-                      <br />
-                      {hoursSun}
-                    </p>
-                  </div>
+                  <p style={{ fontSize: "0.86rem", fontWeight: 600, color: "var(--primary)" }}>
+                    {BUSINESS.hours.daysEn}
+                    <br />
+                    <span style={{ color: "var(--muted)", fontWeight: 500 }}>
+                      {BUSINESS.hours.sundayEn}
+                    </span>
+                  </p>
                   {isOpen !== null && (
                     <span
                       style={{
@@ -366,51 +345,28 @@ export default function ContactClient() {
                   )}
                 </div>
 
-                <div
-                  style={{
-                    paddingTop: 14,
-                    borderTop: "1px solid var(--border-subtle)",
-                    fontSize: "0.85rem",
-                    color: "var(--muted)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 5,
-                  }}
+                <a
+                  href={BUSINESS.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-editorial btn-outline btn-sm"
+                  style={{ alignSelf: "flex-start" }}
                 >
-                  <p style={{ fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--primary)" }}>
-                    {t("contact_directions_label")}
-                  </p>
-                  <p>
-                    <strong style={{ color: "var(--foreground)" }}>{t("contact_railway")}:</strong>{" "}
-                    {BUSINESS.landmarks.railwayKm}
-                  </p>
-                  <p>
-                    <strong style={{ color: "var(--foreground)" }}>{t("contact_bus")}:</strong>{" "}
-                    {BUSINESS.landmarks.busStandKm}
-                  </p>
-                  <a
-                    href={BUSINESS.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-editorial btn-outline btn-sm"
-                    style={{ alignSelf: "flex-start", marginTop: 6 }}
-                  >
-                    {t("contact_get_directions")}
-                    <ArrowRightIcon size={14} />
-                  </a>
-                </div>
+                  {t("contact_get_directions")}
+                  <ArrowRightIcon size={14} />
+                </a>
               </div>
             </div>
 
-            {/* RIGHT: Map + Validated Wholesale Enquiry Form */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+            {/* RIGHT: Map + Lean Enquiry Form */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div
                 style={{
                   border: "1px solid var(--border)",
                   borderRadius: "var(--radius-md)",
                   overflow: "hidden",
                   background: "var(--surface-subtle)",
-                  height: "clamp(280px, 38vh, 380px)",
+                  height: "clamp(250px, 34vh, 330px)",
                 }}
               >
                 <iframe
@@ -429,24 +385,16 @@ export default function ContactClient() {
                 onSubmit={handleSubmit}
                 noValidate
                 className="surface-card"
-                style={{ padding: "clamp(22px, 3.5vw, 36px)", display: "flex", flexDirection: "column", gap: 18 }}
+                style={{ padding: "clamp(22px, 3.2vw, 32px)", display: "flex", flexDirection: "column", gap: 16 }}
               >
-                <div>
-                  <span className="eyebrow" style={{ marginBottom: 8 }}>
-                    {t("contact_form_eyebrow")}
-                  </span>
-                  <h2 className="h2-section" style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.1rem)" }}>
-                    {t("contact_form_title")}
-                  </h2>
-                  <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginTop: 6 }}>
-                    {t("contact_form_desc")}
-                  </p>
-                </div>
+                <h2 className="h2-section" style={{ fontSize: "clamp(1.5rem, 2.6vw, 1.95rem)" }}>
+                  {t("contact_form_title")}
+                </h2>
 
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
                     gap: 14,
                   }}
                 >
@@ -505,33 +453,6 @@ export default function ContactClient() {
                   </div>
                 </div>
 
-                <div className="field-group">
-                  <label htmlFor="shop-phone" className="field-label">
-                    {t("contact_field_phone")}
-                  </label>
-                  <input
-                    id="shop-phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    className="field-input"
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value);
-                      setErrors((prev) => ({ ...prev, phone: undefined }));
-                    }}
-                    aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={errors.phone ? "shop-phone-error" : undefined}
-                    maxLength={20}
-                  />
-                  {errors.phone && (
-                    <p id="shop-phone-error" role="alert" className="field-error">
-                      {errors.phone}
-                    </p>
-                  )}
-                </div>
-
                 <fieldset style={{ border: "none", display: "flex", flexDirection: "column", gap: 10 }}>
                   <legend className="field-label" style={{ marginBottom: 4 }}>
                     {t("contact_field_cats")} *
@@ -575,7 +496,7 @@ export default function ContactClient() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     maxLength={500}
-                    rows={3}
+                    rows={2}
                   />
                 </div>
 
