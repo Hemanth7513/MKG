@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useLanguage } from "@/components/LanguageContext";
 import { COLLECTIONS } from "@/lib/collections";
 import { ArrowRightIcon } from "@/components/ui/Icons";
+import { RevealBlock, ParallaxFrame } from "@/components/ui/MotionPrimitives";
 
 export default function AboutClient() {
   const { t } = useLanguage();
@@ -34,14 +35,16 @@ export default function AboutClient() {
       {/* Header */}
       <section style={{ paddingBottom: "clamp(32px, 5vw, 52px)" }}>
         <div className="section-container">
-          <span className="eyebrow" style={{ marginBottom: 12 }}>
-            {t("brand_short")} • {t("about_eyebrow")}
-          </span>
-          <h1 className="h1-hero">
-            {t("about_hero_l1")}
-            <br />
-            <span className="text-italic-gold">{t("about_hero_l2")}</span>
-          </h1>
+          <RevealBlock immediate y={18}>
+            <span className="eyebrow" style={{ marginBottom: 12 }}>
+              {t("brand_short")} • {t("about_eyebrow")}
+            </span>
+            <h1 className="h1-hero">
+              {t("about_hero_l1")}
+              <br />
+              <span className="text-italic-gold">{t("about_hero_l2")}</span>
+            </h1>
+          </RevealBlock>
         </div>
       </section>
 
@@ -49,7 +52,7 @@ export default function AboutClient() {
       <section style={{ paddingBottom: "clamp(48px, 7vw, 76px)" }}>
         <div className="section-container">
           <div className="split-grid-even" style={{ alignItems: "stretch" }}>
-            <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
+            <RevealBlock style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
               <span className="eyebrow">{t("about_intro_title")}</span>
               <h2 className="h2-section" style={{ fontSize: "clamp(1.7rem, 3.2vw, 2.5rem)" }}>
                 {t("brand_legal")}
@@ -60,9 +63,10 @@ export default function AboutClient() {
               <p style={{ color: "var(--muted)", fontSize: "0.96rem", lineHeight: 1.78 }}>
                 {t("about_text_2")}
               </p>
-            </div>
+            </RevealBlock>
 
-            <div className="editorial-frame">
+            <ParallaxFrame offset={24}>
+              <div className="editorial-frame">
               <div className="editorial-frame-inner" style={{ aspectRatio: "4 / 5", maxHeight: 520 }}>
                 <Image
                   src="/images/lehanga.png"
@@ -99,7 +103,8 @@ export default function AboutClient() {
                   </p>
                 </div>
               </div>
-            </div>
+              </div>
+            </ParallaxFrame>
           </div>
         </div>
       </section>

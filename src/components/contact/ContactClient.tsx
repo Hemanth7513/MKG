@@ -24,6 +24,7 @@ import {
   PhoneIcon,
   WhatsAppIcon,
 } from "@/components/ui/Icons";
+import { RevealBlock } from "@/components/ui/MotionPrimitives";
 
 interface FormErrors {
   shopName?: string;
@@ -144,14 +145,16 @@ export default function ContactClient() {
       {/* Header */}
       <section style={{ paddingBottom: "clamp(28px, 4vw, 48px)" }}>
         <div className="section-container">
-          <span className="eyebrow" style={{ marginBottom: 12 }}>
-            {t("contact_eyebrow")} • {t("wholesale_tag")}
-          </span>
-          <h1 className="h1-hero">
-            {t("contact_hero_l1")}
-            <br />
-            <span className="text-italic-gold">{t("contact_hero_l2")}</span>
-          </h1>
+          <RevealBlock immediate y={16}>
+            <span className="eyebrow" style={{ marginBottom: 12 }}>
+              {t("contact_eyebrow")} • {t("wholesale_tag")}
+            </span>
+            <h1 className="h1-hero">
+              {t("contact_hero_l1")}
+              <br />
+              <span className="text-italic-gold">{t("contact_hero_l2")}</span>
+            </h1>
+          </RevealBlock>
         </div>
       </section>
 

@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
+import { RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
 import {
   COLLECTIONS,
   getCollectionById,
@@ -336,13 +338,20 @@ export default function CollectionsClient() {
       {viewMode === "grid" ? (
         <section>
           <div className="section-container">
-            <div className="lookbook-grid">
+            <motion.div layout className="lookbook-grid">
+              <AnimatePresence mode="popLayout">
               {visibleItems.map((item) => {
                 const inQuote = quoteIds.has(item.id);
                 const title = t(item.titleKey);
                 return (
-                  <article
+                  <motion.article
+                    layout
                     key={item.id}
+                    initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.34, ease: STORE_EASE }}
+                    whileHover={{ y: -4 }}
                     className={`catalogue-card${inQuote ? " selected" : ""}`}
                   >
                     <div className="catalogue-media">
@@ -485,10 +494,11 @@ export default function CollectionsClient() {
                         </a>
                       </div>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
-            </div>
+              </AnimatePresence>
+            </motion.div>
           </div>
         </section>
       ) : (
@@ -524,29 +534,31 @@ export default function CollectionsClient() {
       {/* Bottom CTA */}
       <section style={{ marginTop: 48 }}>
         <div className="section-container">
-          <div
-            className="surface-dark"
-            style={{
-              padding: "clamp(28px, 4vw, 48px)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 20,
-            }}
-          >
-            <div>
-              <span className="eyebrow eyebrow-light" style={{ marginBottom: 8 }}>
-                {t("wholesale_tag")}
-              </span>
-              <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
-                {t("cta_title")}
-              </h2>
+          <RevealBlock>
+            <div
+              className="surface-dark"
+              style={{
+                padding: "clamp(28px, 4vw, 48px)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 20,
+              }}
+            >
+              <div>
+                <span className="eyebrow eyebrow-light" style={{ marginBottom: 8 }}>
+                  {t("wholesale_tag")}
+                </span>
+                <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
+                  {t("cta_title")}
+                </h2>
+              </div>
+              <Link href="/contact" className="btn-editorial btn-gold-light">
+                {t("about_cta_primary")}
+              </Link>
             </div>
-            <Link href="/contact" className="btn-editorial btn-gold-light">
-              {t("about_cta_primary")}
-            </Link>
-          </div>
+          </RevealBlock>
         </div>
       </section>
 
