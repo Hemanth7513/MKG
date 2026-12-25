@@ -26,11 +26,18 @@ export default function Showcase3D({
   onEnlarge,
 }: Showcase3DProps) {
   const { t } = useLanguage();
-  const [perspective, setPerspective] = useState(1100);
+  const [viewport, setViewport] = useState({ perspective: 1200, spread: 278 });
 
   useEffect(() => {
     const update = () => {
-      setPerspective(window.innerWidth < 768 ? 760 : 1100);
+      const w = window.innerWidth;
+      if (w < 640) {
+        setViewport({ perspective: 760, spread: 175 });
+      } else if (w < 1024) {
+        setViewport({ perspective: 980, spread: 235 });
+      } else {
+        setViewport({ perspective: 1200, spread: 278 });
+      }
     };
     update();
     window.addEventListener("resize", update);
@@ -61,8 +68,8 @@ export default function Showcase3D({
         style={{
           position: "relative",
           width: "100%",
-          height: "clamp(360px, 52vw, 440px)",
-          perspective: `${perspective}px`,
+          height: "clamp(380px, 52vw, 460px)",
+          perspective: `${viewport.perspective}px`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -83,8 +90,9 @@ export default function Showcase3D({
             if (offset > half) offset -= items.length;
             if (offset < -half) offset += items.length;
 
+            const absOffset = Math.abs(offset);
             const isCenter = offset === 0;
-            const isVisible = Math.abs(offset) <= 2;
+            const isVisible = absOffset <= 2;
 
             return (
               <motion.div
@@ -98,16 +106,22 @@ export default function Showcase3D({
                   else if (info.offset.x > 45) goPrev();
                 }}
                 animate={{
-                  x: offset * 215,
-                  z: isCenter ? 40 : -110,
-                  rotateY: offset * 30,
-                  scale: isCenter ? 1 : 0.84,
-                  opacity: isCenter ? 1 : isVisible ? 0.56 : 0,
+                  x: offset * viewport.spread,
+                  z: isCenter ? 60 : absOffset === 1 ? -90 : -190,
+                  rotateY: offset * -20,
+                  scale: isCenter ? 1 : absOffset === 1 ? 0.86 : 0.74,
+                  opacity: isCenter ? 1 : absOffset === 1 ? 0.78 : isVisible ? 0.45 : 0,
                 }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                transition={{
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 28,
+                  mass: 0.9,
+                }}
                 style={{
                   position: "absolute",
                   inset: 0,
+                  zIndex: items.length - absOffset,
                   cursor: isCenter ? "grab" : "pointer",
                   pointerEvents: isVisible ? "auto" : "none",
                 }}

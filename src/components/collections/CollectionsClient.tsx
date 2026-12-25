@@ -108,7 +108,7 @@ export default function CollectionsClient() {
   const categoryParam = searchParams.get("category");
   const selectedCategory = getCollectionById(categoryParam) ? categoryParam : null;
 
-  const [viewMode, setViewMode] = useState<"grid" | "3d">("grid");
+  const [viewMode, setViewMode] = useState<"3d" | "grid">("3d");
   const [lightboxItem, setLightboxItem] = useState<CollectionItem | null>(null);
   const [lastRemoved, setLastRemoved] = useState<QuoteEntry | null>(null);
   const undoTimerRef = useRef<number | null>(null);
@@ -260,7 +260,7 @@ export default function CollectionsClient() {
                 background: "var(--surface)",
               }}
             >
-              {(["grid", "3d"] as const).map((mode) => {
+              {(["3d", "grid"] as const).map((mode) => {
                 const active = viewMode === mode;
                 return (
                   <button
