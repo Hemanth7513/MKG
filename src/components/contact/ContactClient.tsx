@@ -24,6 +24,7 @@ import {
   PhoneIcon,
   WhatsAppIcon,
 } from "@/components/ui/Icons";
+import { AnimatePresence, motion } from "framer-motion";
 import { RevealBlock } from "@/components/ui/MotionPrimitives";
 
 interface FormErrors {
@@ -276,9 +277,25 @@ export default function ContactClient() {
                     type="button"
                     onClick={handleCopyAddress}
                     className="btn-editorial btn-subtle btn-sm"
-                    style={{ minHeight: 34, padding: "5px 11px" }}
+                    style={{
+                      minHeight: 34,
+                      padding: "5px 11px",
+                      borderColor: addrCopyState === "ok" ? "var(--secondary)" : undefined,
+                      transition: "border-color 0.25s ease, background-color 0.2s ease",
+                    }}
                   >
-                    {addrCopyState === "ok" ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={addrCopyState}
+                        initial={{ scale: 0.72, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.72, opacity: 0 }}
+                        transition={{ duration: 0.16 }}
+                        style={{ display: "inline-flex" }}
+                      >
+                        {addrCopyState === "ok" ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+                      </motion.span>
+                    </AnimatePresence>
                     {addrCopyState === "ok" ? t("contact_copied") : t("contact_copy")}
                   </button>
                 </div>
@@ -593,8 +610,23 @@ export default function ContactClient() {
                     type="button"
                     onClick={handleCopyEnquiry}
                     className="btn-editorial btn-subtle"
+                    style={{
+                      borderColor: enquiryCopyState === "ok" ? "var(--secondary)" : undefined,
+                      transition: "border-color 0.25s ease, background-color 0.2s ease",
+                    }}
                   >
-                    {enquiryCopyState === "ok" ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={enquiryCopyState}
+                        initial={{ scale: 0.72, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.72, opacity: 0 }}
+                        transition={{ duration: 0.16 }}
+                        style={{ display: "inline-flex" }}
+                      >
+                        {enquiryCopyState === "ok" ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                      </motion.span>
+                    </AnimatePresence>
                     {enquiryCopyState === "ok" ? t("contact_copied") : t("contact_copy_enquiry")}
                   </button>
                 </div>

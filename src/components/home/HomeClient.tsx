@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import { BUSINESS, getFormattedAddress } from "@/lib/business";
-import { RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
+import { HairlineRule, RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
 
 const PILLARS = [
   {
@@ -79,8 +79,8 @@ export default function HomeClient() {
                 className="h1-hero"
                 style={{
                   fontSize: "clamp(3rem, 7.6vw, 6.4rem)",
-                  lineHeight: 0.98,
-                  letterSpacing: "-0.025em",
+                  lineHeight: 0.96,
+                  letterSpacing: "-0.028em",
                 }}
               >
                 {t("hero_title_line1")}
@@ -120,43 +120,39 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* ═══ SUBTLE EDITORIAL PILLARS ═══ */}
+      {/* ═══ OPEN TOP-HAIRLINE EDITORIAL PILLARS ═══ */}
       <section
-        className="section-divider"
-        style={{ background: "var(--surface)", paddingBlock: "clamp(48px, 6vw, 76px)" }}
+        style={{ background: "var(--surface)", paddingBlock: "clamp(52px, 7vw, 84px)" }}
       >
         <div className="section-container">
-          <div className="steps-grid-3">
+          <div className="steps-grid-3" style={{ gap: "clamp(28px, 4.5vw, 52px)" }}>
             {PILLARS.map((pillar, idx) => (
-              <RevealBlock key={pillar.index} delay={idx * 0.08} y={20}>
+              <RevealBlock key={pillar.index} delay={idx * 0.08} y={18}>
                 <motion.article
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -3 }}
                   transition={{ duration: 0.25, ease: STORE_EASE }}
                   style={{
                     height: "100%",
-                    padding: "28px 26px",
-                    border: "1px solid var(--border)",
-                    borderRadius: "var(--radius-md)",
-                    background: "var(--background)",
                     display: "flex",
                     flexDirection: "column",
                     gap: 12,
                   }}
                 >
+                  <HairlineRule delay={idx * 0.08} />
                   <span
                     className="index-num"
-                    style={{ color: "var(--secondary)", fontSize: "0.72rem" }}
+                    style={{ color: "var(--secondary)", fontSize: "0.72rem", marginTop: 10 }}
                   >
                     {pillar.index}
                   </span>
-                  <h2 className="h3-card" style={{ fontSize: "1.45rem" }}>
+                  <h2 className="h3-card" style={{ fontSize: "1.48rem" }}>
                     {pillar.title}
                   </h2>
                   <p
                     style={{
-                      fontSize: "0.92rem",
+                      fontSize: "0.94rem",
                       color: "var(--muted)",
-                      lineHeight: 1.68,
+                      lineHeight: 1.7,
                     }}
                   >
                     {pillar.desc}

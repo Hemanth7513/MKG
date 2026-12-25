@@ -4,7 +4,13 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { COLLECTIONS } from "@/lib/collections";
-import { RevealBlock, ParallaxFrame, STORE_EASE } from "@/components/ui/MotionPrimitives";
+import {
+  AnimatedStat,
+  HairlineRule,
+  ParallaxFrame,
+  RevealBlock,
+  STORE_EASE,
+} from "@/components/ui/MotionPrimitives";
 
 const PRINCIPLES = [
   {
@@ -43,18 +49,7 @@ export default function AboutClient() {
                 </h1>
               </RevealBlock>
 
-              <motion.div
-                aria-hidden="true"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.65, delay: 0.16, ease: STORE_EASE }}
-                style={{
-                  width: 72,
-                  height: 1.5,
-                  background: "var(--secondary)",
-                  transformOrigin: "left center",
-                }}
-              />
+              <HairlineRule width={72} delay={0.16} />
 
               <RevealBlock immediate delay={0.2} y={14}>
                 <blockquote
@@ -136,7 +131,7 @@ export default function AboutClient() {
                     lineHeight: 1,
                   }}
                 >
-                  50<span style={{ color: "var(--secondary)" }}>+</span>
+                  <AnimatedStat value={50} /><span style={{ color: "var(--secondary)" }}>+</span>
                 </p>
                 <p style={{ fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--muted)", marginTop: 10 }}>
                   Legging Shades
@@ -153,7 +148,7 @@ export default function AboutClient() {
                     lineHeight: 1,
                   }}
                 >
-                  10 <span style={{ fontSize: "0.52em", color: "var(--secondary)" }}>Days</span>
+                  <AnimatedStat value={10} /> <span style={{ fontSize: "0.52em", color: "var(--secondary)" }}>Days</span>
                 </p>
                 <p style={{ fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--muted)", marginTop: 10 }}>
                   Fresh Stock Cycle
@@ -170,7 +165,7 @@ export default function AboutClient() {
                     lineHeight: 1,
                   }}
                 >
-                  {COLLECTIONS.length}
+                  <AnimatedStat value={COLLECTIONS.length} />
                 </p>
                 <p style={{ fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--muted)", marginTop: 10 }}>
                   Core Categories

@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
 export const STORE_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -78,4 +85,66 @@ export function ParallaxFrame({
       <motion.div style={{ y, height: "100%" }}>{children}</motion.div>
     </div>
   );
+}
+
+export function HairlineRule({
+  origin = "left",
+  delay = 0,
+  width = "100%",
+  color = "var(--secondary)",
+  height = 1.5,
+  style,
+}: {
+  origin?: "left" | "center";
+  delay?: number;
+  width?: string | number;
+  color?: string;
+  height?: number;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ scaleX: 0, opacity: 0 }}
+      whileInView={{ scaleX: 1, opacity: 1 }}
+      viewport={{ once: true, amount: 0.6 }}
+      transition={{ duration: 0.65, delay, ease: STORE_EASE }}
+      style={{
+        width,
+        height,
+        background: color,
+        transformOrigin: origin === "center" ? "center" : "left center",
+        ...style,
+      }}
+    />
+  );
+}
+
+export function AnimatedStat({
+  value,
+  duration = 900,
+}: {
+  value: number;
+  duration?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
+  const prefersReduced = useReducedMotion();
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (!isInView || prefersReduced) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(eased * value));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isInView, prefersReduced, value, duration]);
+
+  return <span ref={ref}>{display}</span>;
 }

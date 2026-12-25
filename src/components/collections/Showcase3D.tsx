@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
@@ -22,6 +22,8 @@ export default function Showcase3D({
 }: Showcase3DProps) {
   const { t } = useLanguage();
   const [viewport, setViewport] = useState({ perspective: 1200, spread: 278 });
+  const [sheen, setSheen] = useState({ x: 50, y: 35, active: false });
+  const wheelLockRef = useRef<number>(0);
 
   useEffect(() => {
     const update = () => {
@@ -53,9 +55,28 @@ export default function Showcase3D({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeIndex, items.length, onSelectIndex]);
 
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    // Only capture intentional horizontal trackpad/wheel swipes
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) return;
+    const now = Date.now();
+    if (now - wheelLockRef.current < 420) return;
+    wheelLockRef.current = now;
+    if (e.deltaX > 0) goNext();
+    else goPrev();
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setSheen({ x, y, active: true });
+  };
+
   return (
     <div>
       <div
+        onWheel={handleWheel}
         style={{
           position: "relative",
           width: "100%",
@@ -118,6 +139,10 @@ export default function Showcase3D({
                 }}
               >
                 <div
+                  onPointerMove={isCenter ? handlePointerMove : undefined}
+                  onPointerLeave={
+                    isCenter ? () => setSheen((s) => ({ ...s, active: false })) : undefined
+                  }
                   style={{
                     position: "relative",
                     width: "100%",
@@ -129,6 +154,7 @@ export default function Showcase3D({
                       : "1px solid var(--border)",
                     boxShadow: isCenter ? "var(--shadow-lg)" : "var(--shadow-xs)",
                     background: "var(--surface-subtle)",
+                    transition: "box-shadow 0.35s ease, border-color 0.35s ease",
                   }}
                 >
                   <Image
@@ -136,11 +162,34 @@ export default function Showcase3D({
                     alt={t(item.titleKey)}
                     fill
                     sizes="280px"
-                    style={{ objectFit: "cover", objectPosition: "top center" }}
+                    style={{
+                      objectFit: "cover",
+                      objectPosition: "top center",
+                      transition: "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
+                      transform: isCenter && sheen.active ? "scale(1.035)" : "scale(1)",
+                    }}
                   />
+
+                  {/* Subtle pointer-tracking radial gold sheen (desktop active card only) */}
                   {isCenter && (
-                    <button
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        pointerEvents: "none",
+                        opacity: sheen.active ? 1 : 0,
+                        transition: "opacity 0.32s ease",
+                        background: `radial-gradient(240px circle at ${sheen.x}% ${sheen.y}%, rgba(215, 182, 101, 0.22), transparent 68%)`,
+                      }}
+                    />
+                  )}
+
+                  {isCenter && (
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.94 }}
                       className="zoom-trigger"
                       aria-label={`${t("view_enlarge")}: ${t(item.titleKey)}`}
                       onClick={(e) => {
@@ -149,7 +198,7 @@ export default function Showcase3D({
                       }}
                     >
                       <ExpandIcon size={15} />
-                    </button>
+                    </motion.button>
                   )}
                   <div
                     style={{
@@ -173,7 +222,13 @@ export default function Showcase3D({
                     >
                       {t("cat_ref_label")} {item.num}
                     </p>
-                    <p style={{ fontFamily: "var(--display-font)", fontSize: "1.35rem", fontWeight: 600 }}>
+                    <p
+                      style={{
+                        fontFamily: "var(--display-font)",
+                        fontSize: "1.35rem",
+                        fontWeight: 600,
+                      }}
+                    >
                       {t(item.titleKey)}
                     </p>
                   </div>
@@ -194,15 +249,17 @@ export default function Showcase3D({
           marginTop: 12,
         }}
       >
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.06, x: -1 }}
+          whileTap={{ scale: 0.94 }}
           onClick={goPrev}
           aria-label={t("cat_prev_slide")}
           className="btn-editorial btn-subtle"
           style={{ width: 42, minHeight: 42, padding: 0 }}
         >
           <ArrowLeftIcon size={16} />
-        </button>
+        </motion.button>
 
         <div role="tablist" aria-label={t("cat_title")} style={{ display: "flex", gap: 8 }}>
           {items.map((item, idx) => {
@@ -223,22 +280,24 @@ export default function Showcase3D({
                   background: active ? "var(--primary)" : "rgba(10, 51, 43, 0.22)",
                   cursor: "pointer",
                   padding: 0,
-                  transition: "width 0.25s ease",
+                  transition: "width 0.25s ease, background-color 0.25s ease",
                 }}
               />
             );
           })}
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.06, x: 1 }}
+          whileTap={{ scale: 0.94 }}
           onClick={goNext}
           aria-label={t("cat_next_slide")}
           className="btn-editorial btn-subtle"
           style={{ width: 42, minHeight: 42, padding: 0 }}
         >
           <ArrowRightIcon size={16} />
-        </button>
+        </motion.button>
       </div>
 
       <p
@@ -251,7 +310,6 @@ export default function Showcase3D({
       >
         {t("cat_swipe_hint")}
       </p>
-
     </div>
   );
 }

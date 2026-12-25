@@ -8,6 +8,7 @@ import Logo from "./Logo";
 import VisitingCardFlip from "./VisitingCardFlip";
 import { useLanguage } from "./LanguageContext";
 import { ArrowRightIcon, CloseIcon } from "@/components/ui/Icons";
+import { STORE_EASE } from "@/components/ui/MotionPrimitives";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -37,11 +38,16 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileMenuPath(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [mobileMenuOpen]);
 
   const navLinks = [
@@ -86,6 +92,13 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                 >
                   {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      className="nav-active-underline"
+                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                    />
+                  )}
                 </Link>
               );
             })}
@@ -141,15 +154,19 @@ export default function Navbar() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22 }}
-              style={{ overflow: "hidden" }}
+              transition={{ duration: 0.24, ease: STORE_EASE }}
+              style={{ overflow: "hidden", position: "relative", zIndex: 50 }}
             >
-              {[...navLinks, { label: t("nav_help"), path: "/ai-assistant" }].map(
-                (link) => {
-                  const active = isActive(link.path);
-                  return (
+              {navLinks.map((link, idx) => {
+                const active = isActive(link.path);
+                return (
+                  <motion.div
+                    key={link.path}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.2, delay: idx * 0.04, ease: STORE_EASE }}
+                  >
                     <Link
-                      key={link.path}
                       href={link.path}
                       className={`mobile-nav-link${active ? " active" : ""}`}
                       aria-current={active ? "page" : undefined}
@@ -158,9 +175,9 @@ export default function Navbar() {
                       <span>{link.label}</span>
                       <ArrowRightIcon size={15} />
                     </Link>
-                  );
-                }
-              )}
+                  </motion.div>
+                );
+              })}
               <button
                 type="button"
                 className="nav-card-btn"
@@ -176,6 +193,21 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </header>
+
+      {/* Backdrop tap-to-close for mobile drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            aria-hidden="true"
+            className="mobile-nav-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setMobileMenuOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <VisitingCardFlip isOpen={cardOpen} onClose={() => setCardOpen(false)} />
     </>
