@@ -3,7 +3,6 @@
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
-import { BUSINESS, getFormattedAddress } from "@/lib/business";
 import { HairlineRule, RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
 
 const PILLARS = [
@@ -164,67 +163,6 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* ═══ SHOWROOM PRESENCE ═══ */}
-      <section className="section-band">
-        <div className="section-container">
-          <RevealBlock>
-            <div
-              className="surface-dark"
-              style={{
-                padding: "clamp(32px, 5vw, 56px)",
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                gap: "clamp(20px, 4vw, 48px)",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
-                  One Town, Vijayawada
-                </h2>
-                <p
-                  style={{
-                    color: "rgba(253, 252, 247, 0.78)",
-                    fontSize: "0.95rem",
-                    marginTop: 10,
-                    lineHeight: 1.72,
-                    maxWidth: 460,
-                  }}
-                >
-                  {getFormattedAddress()}
-                </p>
-              </div>
-              <div
-                style={{
-                  borderLeft: "1px solid rgba(215, 182, 101, 0.35)",
-                  paddingLeft: "clamp(18px, 3vw, 32px)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 6,
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: "0.7rem",
-                    fontWeight: 600,
-                    letterSpacing: "0.16em",
-                    textTransform: "uppercase",
-                    color: "var(--secondary-light)",
-                  }}
-                >
-                  Showroom Hours (IST)
-                </p>
-                <p style={{ fontSize: "1.02rem", fontWeight: 600, color: "#fdfcf7" }}>
-                  {BUSINESS.hours.daysEn}
-                </p>
-                <p style={{ fontSize: "0.88rem", color: "rgba(253, 252, 247, 0.72)" }}>
-                  {BUSINESS.hours.sundayEn}
-                </p>
-              </div>
-            </div>
-          </RevealBlock>
-        </div>
-      </section>
     </main>
   );
 }
