@@ -49,11 +49,12 @@ export function detectChatLanguage(input: string, fallbackLang: ChatLang): ChatL
   return fallbackLang;
 }
 
-function normalizeLatin(input: string): string {
+function normalizeText(input: string): string {
   return input
     .toLowerCase()
     .normalize("NFC")
-    .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
+    .replace(/[\u200C\u200D]/g, "")
+    .replace(/[^\p{L}\p{M}\p{N}\s'-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -100,7 +101,7 @@ export function resolveChatReply(
   lastIntent?: ChatIntentId | null
 ): BotReply {
   const replyLang = detectChatLanguage(input, preferredLang);
-  const normalized = normalizeLatin(input);
+  const normalized = normalizeText(input);
   const tokens = normalized.split(/\s+/).filter(Boolean);
 
   if (
