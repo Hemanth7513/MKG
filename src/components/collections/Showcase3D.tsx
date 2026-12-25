@@ -6,14 +6,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
 import { useLanguage } from "@/components/LanguageContext";
 import { buildCategoryEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { ArrowLeftIcon, ArrowRightIcon, ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
 interface Showcase3DProps {
   items: readonly CollectionItem[];
   activeIndex: number;
   onSelectIndex: (index: number) => void;
-  quoteIds: ReadonlySet<string>;
-  onToggleQuote: (item: CollectionItem) => void;
   onEnlarge: (item: CollectionItem) => void;
 }
 
@@ -21,8 +19,6 @@ export default function Showcase3D({
   items,
   activeIndex,
   onSelectIndex,
-  quoteIds,
-  onToggleQuote,
   onEnlarge,
 }: Showcase3DProps) {
   const { t } = useLanguage();
@@ -59,7 +55,6 @@ export default function Showcase3D({
   }, [activeIndex, items.length, onSelectIndex]);
 
   const activeItem = items[activeIndex];
-  const inQuote = quoteIds.has(activeItem.id);
   const title = t(activeItem.titleKey);
 
   return (
@@ -316,19 +311,6 @@ export default function Showcase3D({
               </dl>
 
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  onClick={() => onToggleQuote(activeItem)}
-                  className={
-                    inQuote
-                      ? "btn-editorial btn-primary-solid btn-sm"
-                      : "btn-editorial btn-outline btn-sm"
-                  }
-                  style={{ flex: "1 1 130px" }}
-                >
-                  {inQuote && <CheckIcon size={13} />}
-                  {inQuote ? t("cat_in_quote") : t("cat_add_quote")}
-                </button>
                 <a
                   href={buildWhatsAppUrl(
                     buildCategoryEnquiryMessage(title, activeItem.num)
@@ -336,7 +318,7 @@ export default function Showcase3D({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-editorial btn-primary-solid btn-sm"
-                  style={{ flex: "1 1 150px" }}
+                  style={{ flex: "1 1 180px" }}
                 >
                   <WhatsAppIcon size={15} />
                   {t("cat_whatsapp_btn")}

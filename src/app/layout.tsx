@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     template: "%s | Mohan Krishna Garments",
   },
   description:
-    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999. 3-Piece Sets, Lehangas, Nightwear, Leggings, Fancy Wear & Co-ord Sets.",
+    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada. 3-Piece Sets, Lehangas, Nightwear, Leggings, Fancy Wear & Co-ord Sets.",
   manifest: "/manifest.json",
   alternates: {
     canonical: SITE_URL,
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     siteName: BUSINESS.brandName,
     title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear in Vijayawada",
     description:
-      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999. Fresh catalogues every 10 days.",
+      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada. Fresh catalogues every 10 days.",
     url: SITE_URL,
     locale: "en_IN",
     images: [
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Mohan Krishna Garments & Cloth | Wholesale Ladies Wear",
     description:
-      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
+      "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada.",
     images: ["/images/three-piece.jpg"],
   },
   appleWebApp: {
@@ -95,7 +95,7 @@ const localBusinessJsonLd = {
   name: BUSINESS.brandName,
   legalName: BUSINESS.legalName,
   description:
-    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada since 1999.",
+    "Exclusive wholesale dealers for ladies wear in One Town, Vijayawada.",
   url: SITE_URL,
   image: `${SITE_URL}/images/three-piece.jpg`,
   logo: `${SITE_URL}/logo.png`,

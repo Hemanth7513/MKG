@@ -1,42 +1,15 @@
 import { BUSINESS } from "./business";
 
-export interface QuoteEnquiryLine {
-  title: string;
-  sets: number;
-}
-
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${BUSINESS.whatsappDigits}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildGeneralEnquiryMessage(): string {
-  return "Hello Mohan Krishna Garments! Please share your latest wholesale collections and pricing details.";
+  return "Hello Mohan Krishna Garments! I have a wholesale query regarding your ladies wear collections.";
 }
 
 export function buildCategoryEnquiryMessage(categoryTitle: string, refNum: string): string {
-  return `Hello Mohan Krishna Garments! Please share wholesale catalogue details and pricing for "${categoryTitle}" (Ref ${refNum}).`;
-}
-
-export function buildQuoteMessage(
-  items: readonly QuoteEnquiryLine[],
-  shopName?: string,
-  city?: string
-): string {
-  const cleanShop = shopName?.trim();
-  const cleanCity = city?.trim();
-
-  const lines = [
-    "Hello Mohan Krishna Garments! I would like a wholesale rate and catalogue quote for:",
-    "",
-    ...items.map(
-      (item, idx) =>
-        `${idx + 1}. ${item.title} — approx. ${item.sets} ${item.sets === 1 ? "set" : "sets"}`
-    ),
-  ];
-  if (cleanShop) lines.push("", `Shop / Boutique Name: ${cleanShop}`);
-  if (cleanCity) lines.push(`City / Town: ${cleanCity}`);
-  lines.push("", "Please share the latest wholesale catalogue photos and pricing.");
-  return lines.join("\n");
+  return `Hello Mohan Krishna Garments! I have a query about "${categoryTitle}" (Ref ${refNum}).`;
 }
 
 export function buildContactEnquiryMessage(payload: {

@@ -114,12 +114,6 @@ export default function AboutClient() {
         <div className="highlights-grid">
           <div className="highlight-cell">
             <p className="highlight-value">
-              25<span className="highlight-suffix">+</span>
-            </p>
-            <p className="highlight-label">{t("highlight_years_label")}</p>
-          </div>
-          <div className="highlight-cell">
-            <p className="highlight-value">
               50<span className="highlight-suffix">+</span>
             </p>
             <p className="highlight-label">{t("highlight_shades_label")}</p>

@@ -289,15 +289,15 @@ export const CHAT_INTENTS: readonly ChatIntent[] = [
     },
     actions: {
       en: [
-        { label: "Build Quote List", href: "/collections" },
+        { label: "Browse Collections", href: "/collections" },
         { label: "WhatsApp Desk", href: buildWhatsAppUrl(buildGeneralEnquiryMessage()) },
       ],
       hi: [
-        { label: "कोटेशन सूची बनाएं", href: "/collections" },
+        { label: "कलेक्शन देखें", href: "/collections" },
         { label: "व्हाट्सएप डेस्क", href: buildWhatsAppUrl("नमस्ते जी, मैं थोक नियमों की जानकारी चाहता हूँ।") },
       ],
       te: [
-        { label: "కోట్ లిస్ట్ తయారు చేయండి", href: "/collections" },
+        { label: "కలెక్షన్లు చూడండి", href: "/collections" },
         { label: "వాట్సాప్ డెస్క్", href: buildWhatsAppUrl("నమస్కారం గారు, హోల్‌సేల్ వివరాల కోసం సంప్రదిస్తున్నాను.") },
       ],
     },
@@ -309,26 +309,26 @@ export const CHAT_INTENTS: readonly ChatIntent[] = [
       "rates entha", "cost entha", "dhara entha", "price entha",
     ],
     tokens: [
-      "price", "prices", "pricing", "rate", "rates", "cost", "budget", "discount", "quote", "quotation",
+      "price", "prices", "pricing", "rate", "rates", "cost", "budget", "discount",
       "रेट", "भाव", "कीमत", "ధర", "ధరలు", "రేటు", "entha", "dhara",
     ],
     answers: {
-      en: "Wholesale pricing depends on the current catalogue, fabric, and bundle selection, so static prices are not listed online.\n\nPlease use our **Collections** page to build a quote list or message us on WhatsApp for verified current rates.",
-      hi: "थोक कीमतें वर्तमान कैटलॉग, कपड़े और बंडल चयन पर निर्भर करती हैं, इसलिए ऑनलाइन स्थिर रेट नहीं दिए जाते।\n\nकृपया ताजा थोक दरों के लिए **Collections** पेज से कोटेशन बनाएं या सीधे व्हाट्सएप पर संपर्क करें।",
-      te: "హోల్‌సేల్ ధరలు ప్రస్తుత క్యాటలాగ్, ఫ్యాబ్రిక్ మరియు బండిల్ ఆధారంగా మారుతాయి.\n\nదయచేసి **Collections** పేజీలో కోట్ లిస్ట్ తయారు చేయగలరు లేదా తాజా ధరల కోసం వాట్సాప్ చేయగలరు.",
+      en: "Wholesale pricing is not listed online and quotes are not provided on the website.\n\nPlease message our showroom desk directly on WhatsApp or visit us in One Town, Vijayawada for any wholesale queries.",
+      hi: "थोक कीमतें ऑनलाइन नहीं दी जाती हैं और वेबसाइट पर कोई कोटेशन प्रदान नहीं किया जाता।\n\nकिसी भी थोक प्रश्न के लिए कृपया सीधे व्हाट्सएप पर संदेश भेजें या वन टाउन, विजयवाड़ा शोरूम आएं।",
+      te: "హోల్‌సేల్ ధరలు ఆన్‌లైన్‌లో ఉండవు మరియు వెబ్‌సైట్‌లో కోట్‌లు అందించము.\n\nఏవైనా ప్రశ్నల కోసం దయచేసి నేరుగా వాట్సాప్‌లో మెసేజ్ చేయండి లేదా వన్ టౌన్, విజయవాడ షోరూమ్‌ను సందర్శించండి.",
     },
     actions: {
       en: [
-        { label: "Ask Current Rates", href: buildWhatsAppUrl(buildGeneralEnquiryMessage()) },
-        { label: "Open Quote Builder", href: "/collections" },
+        { label: "Message on WhatsApp", href: buildWhatsAppUrl(buildGeneralEnquiryMessage()) },
+        { label: "Browse Collections", href: "/collections" },
       ],
       hi: [
-        { label: "ताजा रेट पूछें", href: buildWhatsAppUrl("नमस्ते जी, कृपया वर्तमान थोक दरें साझा करें।") },
-        { label: "कोटेशन बिल्डर", href: "/collections" },
+        { label: "व्हाट्सएप पर संदेश भेजें", href: buildWhatsAppUrl("नमस्ते जी, मुझे थोक जानकारी चाहिए।") },
+        { label: "कलेक्शन देखें", href: "/collections" },
       ],
       te: [
-        { label: "తాజా ధరలు అడగండి", href: buildWhatsAppUrl("నమస్కారం గారు, దయచేసి ప్రస్తుత హోల్‌సేల్ ధరలు పంపగలరు.") },
-        { label: "కోట్ బిల్డర్", href: "/collections" },
+        { label: "వాట్సాప్‌లో మెసేజ్ చేయండి", href: buildWhatsAppUrl("నమస్కారం గారు, హోల్‌సేల్ వివరాల కోసం సంప్రదిస్తున్నాను.") },
+        { label: "కలెక్షన్లు చూడండి", href: "/collections" },
       ],
     },
   },
