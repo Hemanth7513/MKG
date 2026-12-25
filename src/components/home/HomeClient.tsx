@@ -113,11 +113,7 @@ export default function HomeClient() {
             <motion.div
               style={{ display: "flex", flexDirection: "column", gap: 20, y: copyY }}
             >
-              <RevealBlock immediate delay={0.04} y={14}>
-                <span className="eyebrow">{t("est_label")} • One Town, Vijayawada</span>
-              </RevealBlock>
-
-              <RevealBlock immediate delay={0.12} y={22}>
+              <RevealBlock immediate delay={0.08} y={22}>
                 <h1 className="h1-hero">
                   {t("hero_title_line1")}
                   <br />
@@ -194,13 +190,13 @@ export default function HomeClient() {
                   className="editorial-frame-inner"
                   style={{ aspectRatio: "4 / 5", maxHeight: "70svh" }}
                 >
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence initial={false} mode="sync">
                     <motion.div
                       key={activeSlide.id}
-                      initial={{ opacity: 0, scale: 1.04 }}
+                      initial={{ opacity: 0, scale: 1.035 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.65, ease: STORE_EASE }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.72, ease: STORE_EASE }}
                       style={{ position: "absolute", inset: 0 }}
                     >
                       <Image
@@ -306,9 +302,6 @@ export default function HomeClient() {
               }}
             >
               <div>
-                <span className="eyebrow" style={{ marginBottom: 8 }}>
-                  Wholesale Storefront
-                </span>
                 <h2 className="h2-section">Shop by Category</h2>
               </div>
               <Link href="/collections" className="btn-editorial btn-outline btn-sm">
@@ -436,9 +429,6 @@ export default function HomeClient() {
               }}
             >
               <div>
-                <span className="eyebrow eyebrow-light" style={{ marginBottom: 10 }}>
-                  For Retailers &amp; Boutiques
-                </span>
                 <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
                   Visit Our Vijayawada Showroom
                 </h2>

@@ -78,11 +78,23 @@ body {
   font-family: var(--sans-font);
   font-size: 16px;
   line-height: 1.62;
+  caret-color: var(--primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
   width: 100%;
   min-height: 100vh;
+}
+
+/* Themed browser surfaces */
+::selection {
+  background: var(--primary);
+  color: #fdfcf7;
+}
+
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 /* Focus Visibility (WCAG 2.2 AA) */
@@ -216,6 +228,7 @@ body {
 
 main p {
   text-wrap: pretty;
+  max-width: 68ch;
 }
 
 .text-italic-gold {
