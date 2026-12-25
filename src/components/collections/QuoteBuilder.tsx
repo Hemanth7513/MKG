@@ -294,6 +294,8 @@ export default function QuoteBuilder({
                     >
                       <input
                         type="text"
+                        name="quoteShopName"
+                        autoComplete="organization"
                         value={shopName}
                         onChange={(e) => onChangeShop(e.target.value)}
                         placeholder={t("quote_shop_placeholder")}
@@ -310,6 +312,8 @@ export default function QuoteBuilder({
                       />
                       <input
                         type="text"
+                        name="quoteCity"
+                        autoComplete="address-level2"
                         value={city}
                         onChange={(e) => onChangeCity(e.target.value)}
                         placeholder={t("quote_city_placeholder")}

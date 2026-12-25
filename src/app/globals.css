@@ -61,6 +61,17 @@ html {
   background: var(--background);
 }
 
+/* Sticky-header offset for anchors and focused controls */
+h1, h2, h3, [id] {
+  scroll-margin-top: calc(var(--nav-height) + 18px);
+}
+
+/* Prevent double-tap zoom delay on touch controls */
+a, button, summary, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -759,10 +770,10 @@ main p {
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.field-input:focus {
+.field-input:focus-visible {
   border-color: var(--primary);
   background: #ffffff;
-  outline: 2px solid rgba(10, 51, 43, 0.14);
+  outline: 2px solid rgba(10, 51, 43, 0.22);
   outline-offset: 0;
 }
 
@@ -817,6 +828,7 @@ main p {
   align-items: center;
   justify-content: center;
   padding: 20px;
+  overscroll-behavior: contain;
   background: rgba(6, 24, 20, 0.86);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);

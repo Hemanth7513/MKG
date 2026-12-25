@@ -68,7 +68,7 @@ export default function Navbar() {
             onClick={() => setMobileMenuOpen(false)}
           >
             <Logo size={36} />
-            <span className="brand-wordmark">
+            <span className="brand-wordmark" translate="no">
               <span className="brand-title">{t("brand_short")}</span>
               <span className="brand-sub">{t("wholesale_tag")}</span>
             </span>

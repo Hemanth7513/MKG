@@ -60,6 +60,7 @@ export default function ImageLightbox({
             position: "fixed",
             inset: 0,
             zIndex: 9999,
+            overscrollBehavior: "contain",
             background: "rgba(6, 24, 20, 0.9)",
             display: "flex",
             alignItems: "center",

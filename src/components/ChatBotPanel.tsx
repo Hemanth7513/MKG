@@ -625,7 +625,9 @@ export default function ChatBotPanel({
           >
             <input
               ref={inputRef}
+              name="message"
               type="text"
+              autoComplete="off"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={labels.placeholder}

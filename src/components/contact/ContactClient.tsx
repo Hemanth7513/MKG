@@ -436,6 +436,7 @@ export default function ContactClient() {
                     </label>
                     <input
                       id="shop-name"
+                      name="shopName"
                       type="text"
                       autoComplete="organization"
                       className="field-input"
@@ -462,6 +463,7 @@ export default function ContactClient() {
                     </label>
                     <input
                       id="shop-city"
+                      name="city"
                       type="text"
                       autoComplete="address-level2"
                       className="field-input"
@@ -489,6 +491,7 @@ export default function ContactClient() {
                   </label>
                   <input
                     id="shop-phone"
+                    name="phone"
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
@@ -547,6 +550,7 @@ export default function ContactClient() {
                   </label>
                   <textarea
                     id="enquiry-notes"
+                    name="notes"
                     className="field-input field-textarea"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
