@@ -5,7 +5,6 @@ import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import { BUSINESS, getFormattedAddress } from "@/lib/business";
 import { RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
-import Logo from "@/components/Logo";
 
 const PILLARS = [
   {
@@ -34,125 +33,94 @@ export default function HomeClient() {
     offset: ["start start", "end start"],
   });
   const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-  const emblemY = useTransform(smoothScroll, [0, 1], [0, 36]);
-  const emblemRotate = useTransform(smoothScroll, [0, 1], [0, 6]);
-  const ruleScaleX = useTransform(smoothScroll, [0, 0.7], [1, 0.55]);
+  const headingY = useTransform(smoothScroll, [0, 1], [0, 32]);
+  const ruleScaleX = useTransform(smoothScroll, [0, 0.7], [1, 0.45]);
 
   return (
     <main>
-      {/* ═══ CLEAN EDITORIAL BRAND HERO (NO REPEATED NAV BUTTONS, NO COLLECTION MEDIA) ═══ */}
+      {/* ═══ CENTERED EDITORIAL TYPOGRAPHY HERO ═══ */}
       <section
         ref={heroRef}
         style={{
           minHeight: "calc(100svh - var(--nav-height))",
           display: "flex",
           alignItems: "center",
-          paddingBlock: "clamp(48px, 8vw, 96px)",
+          justifyContent: "center",
+          paddingBlock: "clamp(56px, 9vw, 112px)",
           overflow: "hidden",
           position: "relative",
         }}
       >
-        <div className="section-container">
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 0.7fr)",
-              gap: "clamp(32px, 6vw, 72px)",
-              alignItems: "center",
-            }}
-            className="hero-clean-grid"
-          >
-            {/* Left: Pure brand typography & concise description */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-              <RevealBlock immediate delay={0.06} y={20}>
-                <h1 className="h1-hero">
-                  {t("hero_title_line1")}
-                  <br />
-                  <span className="text-italic-gold">{t("hero_title_line2")}</span>
-                </h1>
-              </RevealBlock>
-
-              <motion.div
-                aria-hidden="true"
-                initial={{ scaleX: 0, opacity: 0 }}
-                animate={{ scaleX: 1, opacity: 1 }}
-                transition={{ duration: 0.72, delay: 0.18, ease: STORE_EASE }}
+        <div
+          className="section-container"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            gap: "clamp(20px, 3vw, 28px)",
+          }}
+        >
+          <motion.div style={{ y: headingY }}>
+            <RevealBlock immediate delay={0.05} y={22}>
+              <p
                 style={{
-                  width: 88,
-                  height: 1.5,
-                  background: "linear-gradient(90deg, var(--secondary), transparent)",
-                  transformOrigin: "left center",
-                  scaleX: ruleScaleX,
+                  fontSize: "0.74rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.24em",
+                  textTransform: "uppercase",
+                  color: "var(--secondary)",
+                  marginBottom: "clamp(14px, 2vw, 22px)",
                 }}
-              />
-
-              <RevealBlock immediate delay={0.22} y={14}>
-                <p
-                  style={{
-                    maxWidth: 520,
-                    fontSize: "clamp(1.02rem, 1.3vw, 1.16rem)",
-                    color: "var(--muted)",
-                    lineHeight: 1.78,
-                  }}
-                >
-                  {t("hero_subtitle")}
-                </p>
-              </RevealBlock>
-            </div>
-
-            {/* Right: Minimal geometric brand emblem (zero collection images) */}
-            <motion.div
-              style={{
-                y: emblemY,
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.78, delay: 0.16, ease: STORE_EASE }}
-            >
-              <motion.div
-                style={{ rotate: emblemRotate }}
-                whileHover={{ scale: 1.03 }}
-                transition={{ type: "spring", stiffness: 220, damping: 22 }}
-                className="hero-emblem-card"
               >
-                <span className="hero-emblem-ring" aria-hidden="true" />
-                <Logo size={84} />
-                <div style={{ textAlign: "center", marginTop: 18 }}>
-                  <p
-                    style={{
-                      fontFamily: "var(--display-font)",
-                      fontSize: "1.45rem",
-                      fontWeight: 600,
-                      fontStyle: "italic",
-                      color: "var(--primary)",
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {t("brand_legal")}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: "0.72rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.18em",
-                      textTransform: "uppercase",
-                      color: "var(--secondary)",
-                      marginTop: 8,
-                    }}
-                  >
-                    {t("wholesale_tag")} • One Town, Vijayawada
-                  </p>
-                </div>
-              </motion.div>
-            </motion.div>
-          </div>
+                {t("brand_legal")}
+              </p>
+              <h1
+                className="h1-hero"
+                style={{
+                  fontSize: "clamp(3rem, 7.6vw, 6.4rem)",
+                  lineHeight: 0.98,
+                  letterSpacing: "-0.025em",
+                }}
+              >
+                {t("hero_title_line1")}
+                <br />
+                <span className="text-italic-gold">{t("hero_title_line2")}</span>
+              </h1>
+            </RevealBlock>
+          </motion.div>
+
+          <motion.div
+            aria-hidden="true"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 0.72, delay: 0.18, ease: STORE_EASE }}
+            style={{
+              width: 112,
+              height: 1.5,
+              background:
+                "linear-gradient(90deg, transparent, var(--secondary), transparent)",
+              transformOrigin: "center",
+              scaleX: ruleScaleX,
+            }}
+          />
+
+          <RevealBlock immediate delay={0.24} y={14}>
+            <p
+              style={{
+                maxWidth: 580,
+                fontSize: "clamp(1.02rem, 1.35vw, 1.18rem)",
+                color: "var(--muted)",
+                lineHeight: 1.78,
+              }}
+            >
+              {t("hero_subtitle")}
+            </p>
+          </RevealBlock>
         </div>
       </section>
 
-      {/* ═══ SUBTLE EDITORIAL PILLARS (NO MARQUEE, NO OTHER STATES, NO YEARS) ═══ */}
+      {/* ═══ SUBTLE EDITORIAL PILLARS ═══ */}
       <section
         className="section-divider"
         style={{ background: "var(--surface)", paddingBlock: "clamp(48px, 6vw, 76px)" }}
@@ -200,7 +168,7 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* ═══ SHOWROOM PRESENCE (NO REPEATED NAV BUTTONS) ═══ */}
+      {/* ═══ SHOWROOM PRESENCE ═══ */}
       <section className="section-band">
         <div className="section-container">
           <RevealBlock>
