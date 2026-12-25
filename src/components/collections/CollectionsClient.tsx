@@ -3,11 +3,10 @@
 import React, { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
-import { RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
+import { STORE_EASE } from "@/components/ui/MotionPrimitives";
 import {
   COLLECTIONS,
   getCollectionById,
@@ -356,37 +355,6 @@ export default function CollectionsClient() {
           >
             {t("cat_disclaimer")}
           </p>
-        </div>
-      </section>
-
-      {/* Bottom CTA */}
-      <section style={{ marginTop: 48 }}>
-        <div className="section-container">
-          <RevealBlock>
-            <div
-              className="surface-dark"
-              style={{
-                padding: "clamp(28px, 4vw, 48px)",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: 20,
-              }}
-            >
-              <div>
-                <span className="eyebrow eyebrow-light" style={{ marginBottom: 8 }}>
-                  {t("wholesale_tag")}
-                </span>
-                <h2 className="h2-section" style={{ color: "#fdfcf7" }}>
-                  {t("cta_title")}
-                </h2>
-              </div>
-              <Link href="/contact" className="btn-editorial btn-gold-light">
-                {t("about_cta_primary")}
-              </Link>
-            </div>
-          </RevealBlock>
         </div>
       </section>
 
