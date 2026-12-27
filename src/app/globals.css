@@ -272,38 +272,6 @@ main p {
   color: var(--secondary);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--sans-font);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--secondary);
-}
-
-.eyebrow::before {
-  content: "";
-  width: 22px;
-  height: 1px;
-  background: var(--secondary);
-  flex-shrink: 0;
-}
-
-.eyebrow-plain::before {
-  display: none;
-}
-
-.eyebrow-light {
-  color: var(--secondary-light);
-}
-
-.eyebrow-light::before {
-  background: var(--secondary-light);
-}
-
 .index-num {
   font-family: var(--sans-font);
   font-size: 0.7rem;

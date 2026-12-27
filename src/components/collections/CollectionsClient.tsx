@@ -144,9 +144,9 @@ export default function CollectionsClient() {
             }}
           >
             <div>
-              <span className="eyebrow" style={{ marginBottom: 10 }}>
+              <p className="mono-meta" style={{ color: "var(--secondary)", marginBottom: 10 }}>
                 {t("cat_eyebrow")}
-              </span>
+              </p>
               <h1 className="h1-hero">{t("cat_title")}</h1>
               <p
                 style={{

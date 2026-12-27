@@ -17,7 +17,9 @@ export default function NotFound() {
       }}
     >
       <div style={{ maxWidth: 540, textAlign: "center", display: "flex", flexDirection: "column", gap: 14, alignItems: "center" }}>
-        <span className="eyebrow eyebrow-plain">{t("not_found_eyebrow")}</span>
+        <p className="mono-meta" style={{ color: "var(--secondary)" }}>
+          {t("not_found_eyebrow")}
+        </p>
         <h1 className="h1-hero" style={{ fontSize: "clamp(2.2rem, 5vw, 3.6rem)" }}>
           {t("not_found_title")}
         </h1>
