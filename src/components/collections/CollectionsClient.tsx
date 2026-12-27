@@ -35,6 +35,7 @@ export default function CollectionsClient() {
     (id: string | null) => {
       const nextUrl = id ? `/collections?category=${encodeURIComponent(id)}` : "/collections";
       router.replace(nextUrl, { scroll: false });
+      window.dispatchEvent(new CustomEvent("mkg-category-change", { detail: id }));
     },
     [router]
   );

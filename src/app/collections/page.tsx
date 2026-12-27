@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Wholesale Collections | Mohan Krishna Garments",
     description:
-      "Browse our six wholesale ladies wear lines and build a quick WhatsApp quotation list.",
+      "Browse our six wholesale ladies wear collections in One Town, Vijayawada.",
     url: `${SITE_URL}/collections`,
     images: [{ url: "/images/three-piece.jpg", width: 717, height: 1024 }],
   },

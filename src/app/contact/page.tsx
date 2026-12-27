@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import ContactClient from "@/components/contact/ContactClient";
 import { SITE_URL } from "@/lib/business";
@@ -18,5 +19,15 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactClient />;
+  return (
+    <Suspense
+      fallback={
+        <main style={{ minHeight: "70vh", paddingBlock: 100, textAlign: "center", color: "var(--muted)" }}>
+          Loading contact…
+        </main>
+      }
+    >
+      <ContactClient />
+    </Suspense>
+  );
 }

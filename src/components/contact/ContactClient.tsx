@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import {
@@ -10,7 +11,7 @@ import {
   isStoreOpenIST,
   toTelHref,
 } from "@/lib/business";
-import { COLLECTIONS } from "@/lib/collections";
+import { COLLECTIONS, getCollectionById } from "@/lib/collections";
 import {
   buildContactEnquiryMessage,
   buildGeneralEnquiryMessage,
@@ -39,12 +40,23 @@ interface FormErrors {
 
 export default function ContactClient() {
   const { t } = useLanguage();
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get("category");
+  const validCategory = getCollectionById(categoryParam) ? categoryParam : null;
+
   const [isOpen, setIsOpen] = useState<boolean | null>(null);
   const [addrCopyState, setAddrCopyState] = useState<"idle" | "ok" | "fail">("idle");
 
   const [shopName, setShopName] = useState("");
   const [city, setCity] = useState("");
-  const [selectedIds, setSelectedIds] = useState<string[]>(["3piece"]);
+  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
+    validCategory ? [validCategory] : []
+  );
+  const [syncedCategory, setSyncedCategory] = useState<string | null>(validCategory);
+  if (validCategory !== syncedCategory) {
+    setSyncedCategory(validCategory);
+    setSelectedIds(validCategory ? [validCategory] : []);
+  }
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);

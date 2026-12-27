@@ -9,6 +9,7 @@ import VisitingCardFlip from "./VisitingCardFlip";
 import { useLanguage } from "./LanguageContext";
 import { ArrowRightIcon, CloseIcon } from "@/components/ui/Icons";
 import { STORE_EASE } from "@/components/ui/MotionPrimitives";
+import { getCollectionById } from "@/lib/collections";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -17,6 +18,7 @@ export default function Navbar() {
   const [cardOpen, setCardOpen] = useState(false);
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
   const [spotlight, setSpotlight] = useState({ x: 50, active: false });
+  const [collectionCategory, setCollectionCategory] = useState<string | null>(null);
   const mobileMenuOpen = mobileMenuPath === pathname;
 
   const setMobileMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
@@ -51,15 +53,39 @@ export default function Navbar() {
     };
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    const syncFromUrl = () => {
+      if (!pathname.startsWith("/collections")) {
+        setCollectionCategory(null);
+        return;
+      }
+      const cat = new URLSearchParams(window.location.search).get("category");
+      setCollectionCategory(getCollectionById(cat) ? cat : null);
+    };
+    syncFromUrl();
+
+    const onCategoryChange = (e: Event) => {
+      const detail = (e as CustomEvent<string | null>).detail;
+      setCollectionCategory(detail && getCollectionById(detail) ? detail : null);
+    };
+    window.addEventListener("mkg-category-change", onCategoryChange);
+    return () => window.removeEventListener("mkg-category-change", onCategoryChange);
+  }, [pathname]);
+
+  const contactPath =
+    pathname.startsWith("/collections") && collectionCategory
+      ? `/contact?category=${encodeURIComponent(collectionCategory)}`
+      : "/contact";
+
   const navLinks = [
-    { label: t("nav_home"), path: "/" },
-    { label: t("nav_collections"), path: "/collections" },
-    { label: t("nav_about"), path: "/about" },
-    { label: t("nav_contact"), path: "/contact" },
+    { label: t("nav_home"), path: "/", matchPath: "/" },
+    { label: t("nav_collections"), path: "/collections", matchPath: "/collections" },
+    { label: t("nav_about"), path: "/about", matchPath: "/about" },
+    { label: t("nav_contact"), path: contactPath, matchPath: "/contact" },
   ];
 
-  const isActive = (path: string) =>
-    path === "/" ? pathname === "/" : pathname.startsWith(path);
+  const isActive = (matchPath: string) =>
+    matchPath === "/" ? pathname === "/" : pathname.startsWith(matchPath);
 
   return (
     <>
@@ -107,10 +133,10 @@ export default function Navbar() {
           {/* Desktop Navigation */}
           <nav className="nav-desktop" aria-label={t("nav_aria")}>
             {navLinks.map((link) => {
-              const active = isActive(link.path);
+              const active = isActive(link.matchPath);
               return (
                 <Link
-                  key={link.path}
+                  key={link.matchPath}
                   href={link.path}
                   className={`nav-link${active ? " active" : ""}`}
                   aria-current={active ? "page" : undefined}
@@ -182,10 +208,10 @@ export default function Navbar() {
               style={{ overflow: "hidden", position: "relative", zIndex: 50 }}
             >
               {navLinks.map((link, idx) => {
-                const active = isActive(link.path);
+                const active = isActive(link.matchPath);
                 return (
                   <motion.div
-                    key={link.path}
+                    key={link.matchPath}
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.2, delay: idx * 0.04, ease: STORE_EASE }}
