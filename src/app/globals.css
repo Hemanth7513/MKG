@@ -420,12 +420,43 @@ main p {
   top: 0;
   z-index: 1200;
   width: 100%;
-  background: rgba(36, 8, 23, 0.72);
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(36, 8, 23, 0.12);
-  transition: box-shadow 0.32s ease, background 0.32s ease, border-color 0.32s ease;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.05) 54%,
+    rgba(28, 7, 19, 0.14) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.05);
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 30px rgba(24, 6, 16, 0.14);
+  transition:
+    box-shadow 0.38s var(--ease-expo),
+    background 0.38s var(--ease-expo),
+    border-color 0.38s var(--ease-expo),
+    color 0.28s ease;
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgba(255, 255, 255, 0.56) 24%,
+    rgba(236, 197, 114, 0.38) 50%,
+    rgba(255, 255, 255, 0.52) 76%,
+    transparent 96%
+  );
 }
 
 .site-header.is-home {
@@ -436,17 +467,66 @@ main p {
 }
 
 .site-header.is-home.over-hero {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border-bottom-color: rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 60%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
+  border-bottom-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.09);
 }
 
 .site-header.scrolled {
-  background: rgba(28, 7, 19, 0.84);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(36, 8, 23, 0.18) 60%,
+    rgba(24, 6, 16, 0.26) 100%
+  );
+  backdrop-filter: blur(30px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter: blur(30px) saturate(200%) brightness(1.04);
+  border-bottom-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(236, 197, 114, 0.16),
+    0 12px 32px rgba(24, 6, 16, 0.16);
+}
+
+.site-header.glass-light {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(250, 246, 239, 0.36) 58%,
+    rgba(250, 246, 239, 0.46) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.03);
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.03);
+  border-bottom-color: rgba(68, 18, 43, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(68, 18, 43, 0.08),
+    0 10px 28px rgba(36, 8, 23, 0.07);
+}
+
+.site-header.glass-light::before {
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgba(255, 255, 255, 0.95) 26%,
+    rgba(181, 129, 36, 0.24) 50%,
+    rgba(255, 255, 255, 0.95) 74%,
+    transparent 96%
+  );
+}
+
+.site-header.menu-open {
+  background: rgba(28, 7, 19, 0.92);
   border-bottom-color: rgba(236, 197, 114, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 28px rgba(36, 8, 23, 0.22);
 }
 
 .header-inner {
@@ -594,6 +674,56 @@ main p {
   background: transparent;
   color: #fdfcf7;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-header.glass-light .brand-link {
+  color: var(--primary);
+}
+
+.site-header.glass-light .brand-link img {
+  box-shadow: 0 0 0 1px rgba(68, 18, 43, 0.16), 0 2px 6px rgba(36, 8, 23, 0.08);
+}
+
+.site-header.glass-light .brand-title {
+  color: var(--primary);
+}
+
+.site-header.glass-light .brand-sub {
+  color: var(--secondary);
+}
+
+.site-header.glass-light .nav-link {
+  color: rgba(34, 19, 27, 0.78);
+}
+
+.site-header.glass-light .nav-link:hover,
+.site-header.glass-light .nav-link.active {
+  color: var(--primary);
+}
+
+.site-header.glass-light .nav-link::after,
+.site-header.glass-light .nav-active-underline {
+  background: var(--secondary);
+}
+
+.site-header.glass-light .nav-card-btn {
+  border-color: rgba(68, 18, 43, 0.24);
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.site-header.glass-light .nav-card-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fdfcf7;
+}
+
+.site-header.glass-light .nav-menu-btn {
+  border-color: rgba(68, 18, 43, 0.24);
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--primary);
 }
 
 .mobile-drawer {

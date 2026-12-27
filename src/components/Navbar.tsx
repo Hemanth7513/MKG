@@ -14,12 +14,16 @@ import { getCollectionById } from "@/lib/collections";
 export default function Navbar() {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const [scrolled, setScrolled] = useState(false);
+  const isHome = pathname === "/";
+  const [navState, setNavState] = useState({ scrolled: false, heroCrossed: false });
   const [cardOpen, setCardOpen] = useState(false);
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
   const [spotlight, setSpotlight] = useState({ x: 50, active: false });
   const [collectionCategory, setCollectionCategory] = useState<string | null>(null);
   const mobileMenuOpen = mobileMenuPath === pathname;
+  const { scrolled, heroCrossed } = navState;
+  const overLight = !isHome || heroCrossed;
+  const glassLight = overLight && !mobileMenuOpen;
 
   const setMobileMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
     setMobileMenuPath((prevPath) => {
@@ -30,14 +34,30 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      const next = window.scrollY > 24;
-      setScrolled((prev) => (prev !== next ? next : prev));
+    const updateScrollState = () => {
+      const nextScrolled = window.scrollY > 24;
+      let nextHeroCrossed = false;
+      if (isHome) {
+        const heroEl = document.querySelector("main > section");
+        nextHeroCrossed = heroEl
+          ? heroEl.getBoundingClientRect().bottom <= 56
+          : window.scrollY > window.innerHeight * 0.85;
+      }
+      setNavState((prev) =>
+        prev.scrolled === nextScrolled && prev.heroCrossed === nextHeroCrossed
+          ? prev
+          : { scrolled: nextScrolled, heroCrossed: nextHeroCrossed }
+      );
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [isHome, pathname]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -94,9 +114,11 @@ export default function Navbar() {
       </a>
 
       <header
-        className={`site-header${pathname === "/" ? " is-home" : ""}${
-          pathname === "/" && !scrolled && !mobileMenuOpen ? " over-hero" : ""
-        }${scrolled ? " scrolled" : ""}`}
+        className={`site-header${isHome ? " is-home" : ""}${
+          isHome && !scrolled && !mobileMenuOpen ? " over-hero" : ""
+        }${scrolled ? " scrolled" : ""}${glassLight ? " glass-light" : ""}${
+          mobileMenuOpen ? " menu-open" : ""
+        }`}
         onPointerMove={(e) => {
           if (e.pointerType !== "mouse") return;
           const rect = e.currentTarget.getBoundingClientRect();
@@ -107,7 +129,7 @@ export default function Navbar() {
         }}
         onPointerLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
       >
-        {/* Whisper-soft Spotlight Sheen */}
+        {/* Whisper-soft Specular Glass Sheen */}
         <div
           aria-hidden="true"
           style={{
@@ -116,7 +138,9 @@ export default function Navbar() {
             pointerEvents: "none",
             opacity: spotlight.active ? 1 : 0,
             transition: "opacity 0.35s ease",
-            background: `radial-gradient(380px circle at ${spotlight.x}% 50%, rgba(236, 197, 114, 0.14), transparent 72%)`,
+            background: glassLight
+              ? `radial-gradient(360px circle at ${spotlight.x}% 50%, rgba(181, 129, 36, 0.16), rgba(255, 255, 255, 0.28) 38%, transparent 72%)`
+              : `radial-gradient(380px circle at ${spotlight.x}% 50%, rgba(255, 244, 214, 0.18), rgba(236, 197, 114, 0.12) 40%, transparent 72%)`,
           }}
         />
         <div className="section-container header-inner" style={{ position: "relative", zIndex: 1 }}>
