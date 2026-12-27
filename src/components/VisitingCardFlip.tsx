@@ -176,13 +176,13 @@ export default function VisitingCardFlip({
               </motion.div>
             </div>
 
-            {/* Subtle inline controls */}
+            {/* Liquid-glass inline controls */}
             <div
               style={{
                 marginTop: 22,
                 display: "flex",
                 alignItems: "center",
-                gap: 18,
+                gap: 14,
               }}
             >
               <button
@@ -190,11 +190,14 @@ export default function VisitingCardFlip({
                 onClick={() => setIsFlipped((v) => !v)}
                 className="mono-meta"
                 style={{
-                  background: "transparent",
-                  border: "1px solid rgba(236, 197, 114, 0.42)",
-                  borderRadius: "var(--radius-sm)",
-                  padding: "7px 14px",
-                  color: "#ecc572",
+                  background: "rgba(255, 255, 255, 0.14)",
+                  backdropFilter: "blur(14px) saturate(150%)",
+                  WebkitBackdropFilter: "blur(14px) saturate(150%)",
+                  border: "1px solid rgba(255, 255, 255, 0.34)",
+                  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.16)",
+                  borderRadius: 999,
+                  padding: "8px 18px",
+                  color: "#fff9f0",
                   cursor: "pointer",
                 }}
               >
@@ -209,11 +212,14 @@ export default function VisitingCardFlip({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  background: "transparent",
-                  border: "1px solid rgba(255, 249, 240, 0.24)",
-                  borderRadius: "var(--radius-sm)",
-                  padding: "7px 14px",
-                  color: "rgba(255, 249, 240, 0.88)",
+                  background: "rgba(255, 255, 255, 0.14)",
+                  backdropFilter: "blur(14px) saturate(150%)",
+                  WebkitBackdropFilter: "blur(14px) saturate(150%)",
+                  border: "1px solid rgba(255, 255, 255, 0.34)",
+                  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.16)",
+                  borderRadius: 999,
+                  padding: "8px 18px",
+                  color: "#fff9f0",
                   cursor: "pointer",
                 }}
               >
