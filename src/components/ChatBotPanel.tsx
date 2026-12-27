@@ -310,25 +310,27 @@ export default function ChatBotPanel({
             right: "max(14px, env(safe-area-inset-right))",
             width: "min(390px, calc(100vw - 28px))",
             height: "min(540px, calc(100vh - 118px))",
-            background: "var(--surface)",
+            background: "rgba(255, 255, 255, 0.88)",
+            backdropFilter: "blur(24px) saturate(165%)",
+            WebkitBackdropFilter: "blur(24px) saturate(165%)",
             border: "1px solid var(--border-gold)",
             borderRadius: "var(--radius-md)",
-            boxShadow: "0 20px 56px rgba(36, 8, 23, 0.28)",
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 24px 56px rgba(36, 8, 23, 0.28)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
             zIndex: 1700,
           }}
         >
-          {/* Header */}
+          {/* Smoked Satin Header */}
           <div
             style={{
-              background: "var(--primary-deep)",
+              background: "linear-gradient(135deg, rgba(36, 8, 23, 0.96) 0%, rgba(16, 48, 52, 0.94) 100%)",
               padding: "12px 14px",
               display: "flex",
               alignItems: "center",
               gap: 10,
-              borderBottom: "1px solid rgba(215, 182, 101, 0.26)",
+              borderBottom: "1px solid rgba(236, 197, 114, 0.26)",
               flexShrink: 0,
             }}
           >
@@ -380,27 +382,47 @@ export default function ChatBotPanel({
                 flexShrink: 0,
               }}
             >
-              {(["en", "te", "hi"] as ChatLang[]).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => setChatLang(lang)}
-                  aria-pressed={chatLang === lang}
-                  aria-label={`Reply in ${lang === "en" ? "English" : lang === "te" ? "Telugu" : "Hindi"}`}
-                  style={{
-                    border: "none",
-                    borderRadius: 2,
-                    padding: "3px 6px",
-                    fontSize: "0.64rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    background: chatLang === lang ? "var(--secondary-light)" : "transparent",
-                    color: chatLang === lang ? "var(--primary-deep)" : "rgba(253,252,247,0.82)",
-                  }}
-                >
-                  {lang === "en" ? "EN" : lang === "te" ? "తె" : "हि"}
-                </button>
-              ))}
+              {(["en", "te", "hi"] as ChatLang[]).map((lang) => {
+                const active = chatLang === lang;
+                return (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setChatLang(lang)}
+                    aria-pressed={active}
+                    aria-label={`Reply in ${lang === "en" ? "English" : lang === "te" ? "Telugu" : "Hindi"}`}
+                    style={{
+                      position: "relative",
+                      border: "none",
+                      borderRadius: 2,
+                      padding: "3px 7px",
+                      fontSize: "0.64rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      background: "transparent",
+                      color: active ? "var(--primary-deep)" : "rgba(253,252,247,0.84)",
+                      transition: "color 0.2s ease",
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="chat-lang-pill"
+                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          borderRadius: 2,
+                          background: "var(--secondary-light)",
+                          zIndex: 0,
+                        }}
+                      />
+                    )}
+                    <span style={{ position: "relative", zIndex: 1 }}>
+                      {lang === "en" ? "EN" : lang === "te" ? "తె" : "हि"}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             <button

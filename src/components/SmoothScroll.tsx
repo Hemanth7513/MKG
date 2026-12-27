@@ -14,6 +14,11 @@ export default function SmoothScroll() {
       wheelMultiplier: 0.95,
     });
 
+    const onScrollTop = () => {
+      lenis.scrollTo(0, { duration: 0.9 });
+    };
+    window.addEventListener("mkg-scroll-top", onScrollTop);
+
     let rafId = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -22,6 +27,7 @@ export default function SmoothScroll() {
     rafId = requestAnimationFrame(raf);
 
     return () => {
+      window.removeEventListener("mkg-scroll-top", onScrollTop);
       cancelAnimationFrame(rafId);
       lenis.destroy();
     };

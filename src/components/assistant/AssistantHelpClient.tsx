@@ -1,21 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
-import { BUSINESS, toTelHref } from "@/lib/business";
-import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import {
+  HairlineRule,
+  MaskedLine,
+  RevealBlock,
+  STORE_EASE,
+} from "@/components/ui/MotionPrimitives";
 
 export default function AssistantHelpClient() {
   const { t } = useLanguage();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const steps = [
-    { num: "01", title: t("help_step1_title"), desc: t("help_step1_desc") },
-    { num: "02", title: t("help_step2_title"), desc: t("help_step2_desc") },
-    { num: "03", title: t("help_step3_title"), desc: t("help_step3_desc") },
-  ];
 
   const faqs = [
     { q: t("help_faq1_q"), a: t("help_faq1_a") },
@@ -30,81 +27,66 @@ export default function AssistantHelpClient() {
   };
 
   return (
-    <main style={{ paddingTop: "clamp(38px, 5vw, 60px)", paddingBottom: "clamp(60px, 8vw, 96px)" }}>
-      <section style={{ paddingBottom: "clamp(32px, 5vw, 52px)" }}>
+    <main style={{ paddingTop: "clamp(44px, 6vw, 76px)", paddingBottom: "clamp(68px, 8.5vw, 108px)" }}>
+      {/* Clean Editorial Opener */}
+      <section style={{ paddingBottom: "clamp(36px, 5vw, 56px)" }}>
         <div className="section-container">
-          <span className="eyebrow" style={{ marginBottom: 12 }}>
-            {t("help_eyebrow")}
-          </span>
-          <h1 className="h1-hero">
-            {t("help_title_l1")}
-            <br />
-            <span className="text-italic-gold">{t("help_title_l2")}</span>
-          </h1>
-          <p
-            style={{
-              marginTop: 16,
-              maxWidth: 560,
-              color: "var(--muted)",
-              fontSize: "var(--p-size)",
-              lineHeight: 1.7,
-            }}
-          >
-            {t("help_desc")}
-          </p>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 22 }}>
-            <button type="button" onClick={launchChat} className="btn-editorial btn-primary-solid">
-              {t("help_launch")}
-            </button>
-            <Link href="/collections" className="btn-editorial btn-outline">
-              {t("hero_cta")}
-            </Link>
+          <div style={{ maxWidth: 740, display: "flex", flexDirection: "column", gap: 18 }}>
+            <RevealBlock immediate delay={0.02} y={8}>
+              <p className="mono-meta" style={{ color: "var(--secondary)" }}>
+                English · Telugu · Hindi
+              </p>
+            </RevealBlock>
+
+            <h1
+              className="h1-hero"
+              style={{ fontSize: "clamp(2.6rem, 5.6vw, 4.6rem)", lineHeight: 0.98 }}
+            >
+              <MaskedLine immediate delay={0.08}>
+                <span>{t("help_title_l1")}</span>
+              </MaskedLine>
+              <MaskedLine immediate delay={0.16}>
+                <span className="text-italic-gold">{t("help_title_l2")}</span>
+              </MaskedLine>
+            </h1>
+
+            <HairlineRule width={84} delay={0.2} />
+
+            <RevealBlock immediate delay={0.24} y={12}>
+              <p
+                style={{
+                  maxWidth: 540,
+                  color: "var(--muted)",
+                  fontSize: "var(--p-size)",
+                  lineHeight: 1.72,
+                }}
+              >
+                {t("help_desc")}
+              </p>
+            </RevealBlock>
+
+            <RevealBlock immediate delay={0.28} y={10}>
+              <div>
+                <button type="button" onClick={launchChat} className="btn-editorial btn-primary-solid">
+                  {t("help_launch")}
+                </button>
+              </div>
+            </RevealBlock>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingBottom: "clamp(44px, 6vw, 72px)" }}>
+      {/* Hairline FAQ Ledger */}
+      <section>
         <div className="section-container">
-          <div className="surface-dark" style={{ padding: "clamp(28px, 4.5vw, 50px)" }}>
-            <span className="eyebrow eyebrow-light" style={{ marginBottom: 14 }}>
-              {t("help_steps_eyebrow")}
-            </span>
-            <div className="steps-grid-3">
-              {steps.map((s) => (
-                <div key={s.num} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span
-                    className="tabular-nums"
-                    style={{
-                      fontFamily: "var(--display-font)",
-                      fontSize: "2.1rem",
-                      fontStyle: "italic",
-                      color: "var(--secondary-light)",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {s.num}
-                  </span>
-                  <h2 style={{ fontFamily: "var(--display-font)", fontSize: "1.4rem", fontWeight: 600, color: "#fdfcf7" }}>
-                    {s.title}
-                  </h2>
-                  <p style={{ fontSize: "0.9rem", color: "rgba(253,252,247,0.76)", lineHeight: 1.65 }}>
-                    {s.desc}
-                  </p>
-                </div>
-              ))}
+          <RevealBlock>
+            <div style={{ marginBottom: 22 }}>
+              <p className="mono-meta" style={{ color: "var(--secondary)", marginBottom: 6 }}>
+                {t("help_faq_eyebrow")}
+              </p>
+              <h2 className="h2-section">{t("help_faq_title")}</h2>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingBottom: "clamp(44px, 6vw, 72px)" }}>
-        <div className="section-container">
-          <div style={{ marginBottom: 24 }}>
-            <span className="eyebrow" style={{ marginBottom: 10 }}>
-              {t("help_faq_eyebrow")}
-            </span>
-            <h2 className="h2-section">{t("help_faq_title")}</h2>
-          </div>
+          </RevealBlock>
 
           <div className="surface-card" style={{ overflow: "hidden" }}>
             {faqs.map((faq, idx) => {
@@ -142,18 +124,29 @@ export default function AssistantHelpClient() {
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: 14,
+                        gap: 16,
                         fontWeight: 600,
                         fontSize: "0.96rem",
                         color: "var(--primary)",
                       }}
                     >
-                      <span className="index-num">0{idx + 1}</span>
+                      <span className="mono-meta" style={{ color: "var(--secondary)" }}>
+                        0{idx + 1}
+                      </span>
                       {faq.q}
                     </span>
-                    <span style={{ color: "var(--secondary)", fontSize: "1.2rem", flexShrink: 0 }}>
-                      {expanded ? "−" : "+"}
-                    </span>
+                    <motion.span
+                      animate={{ rotate: expanded ? 45 : 0 }}
+                      transition={{ duration: 0.2, ease: STORE_EASE }}
+                      style={{
+                        color: "var(--secondary)",
+                        fontSize: "1.25rem",
+                        lineHeight: 1,
+                        flexShrink: 0,
+                      }}
+                    >
+                      +
+                    </motion.span>
                   </button>
                   <AnimatePresence initial={false}>
                     {expanded && (
@@ -164,12 +157,12 @@ export default function AssistantHelpClient() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.22, ease: STORE_EASE }}
                         style={{ overflow: "hidden" }}
                       >
                         <p
                           style={{
-                            padding: "0 24px 20px 54px",
+                            padding: "0 24px 20px 60px",
                             color: "var(--muted)",
                             fontSize: "0.92rem",
                             lineHeight: 1.68,
@@ -183,58 +176,6 @@ export default function AssistantHelpClient() {
                 </div>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="section-container">
-          <div className="steps-grid-3">
-            <a
-              href={toTelHref(BUSINESS.primaryPhoneDigits)}
-              className="surface-dark"
-              style={{ padding: "22px 24px", textDecoration: "none", color: "#fdfcf7" }}
-            >
-              <p style={{ fontSize: "0.66rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--secondary-light)" }}>
-                {t("footer_desk")}
-              </p>
-              <p style={{ fontWeight: 700, fontSize: "1.05rem", marginTop: 4 }}>+91 94903 35556</p>
-              <p style={{ fontSize: "0.8rem", color: "rgba(253,252,247,0.72)", marginTop: 2 }}>
-                K. Krishna Kishore
-              </p>
-            </a>
-            <a
-              href={buildWhatsAppUrl(buildGeneralEnquiryMessage())}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="surface-card"
-              style={{ padding: "22px 24px", textDecoration: "none", color: "var(--foreground)" }}
-            >
-              <p style={{ fontSize: "0.66rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--secondary)" }}>
-                WhatsApp
-              </p>
-              <p style={{ fontWeight: 700, fontSize: "1.05rem", color: "var(--primary)", marginTop: 4 }}>
-                +91 94903 35556
-              </p>
-              <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: 2 }}>
-                {t("hero_whatsapp")}
-              </p>
-            </a>
-            <a
-              href={`mailto:${BUSINESS.email}`}
-              className="surface-card"
-              style={{ padding: "22px 24px", textDecoration: "none", color: "var(--foreground)" }}
-            >
-              <p style={{ fontSize: "0.66rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--secondary)" }}>
-                Email
-              </p>
-              <p style={{ fontWeight: 700, fontSize: "1rem", color: "var(--primary)", marginTop: 4, overflowWrap: "anywhere" }}>
-                {BUSINESS.email}
-              </p>
-              <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: 2 }}>
-                {BUSINESS.brandName}
-              </p>
-            </a>
           </div>
         </div>
       </section>

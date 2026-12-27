@@ -19,7 +19,12 @@ export default function ScrollToTop() {
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+    if (prefersReduced) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    window.dispatchEvent(new Event("mkg-scroll-top"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
