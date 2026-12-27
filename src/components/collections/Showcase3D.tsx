@@ -79,26 +79,26 @@ export default function Showcase3D({
 
     const w = stage.clientWidth || 960;
     const h = stage.clientHeight || 460;
-    const midY = h * 0.48;
+    const midY = h * 0.49;
     const cx = w * 0.5;
     const clampedPull = Math.max(-160, Math.min(160, pullVal));
     const tipX = cx + clampedPull * 0.72;
-    const sag = Math.abs(clampedPull) * 0.28;
+    const sag = Math.abs(clampedPull) * 0.3;
 
     // Gentle continuous slow wave undulations mixed with live pull tension
-    const wave1 = Math.sin(phase) * 18;
-    const wave2 = Math.cos(phase * 0.78 + 1.1) * 22;
-    const wave3 = Math.sin(phase * 0.62 + 2.3) * 15;
+    const wave1 = Math.sin(phase) * 26;
+    const wave2 = Math.cos(phase * 0.78 + 1.1) * 32;
+    const wave3 = Math.sin(phase * 0.62 + 2.3) * 24;
 
-    const d = `M 0,${midY + wave1 * 0.35} C ${w * 0.22},${midY - wave2 + sag * 0.5} ${w * 0.38},${midY + wave1 - sag * 0.4} ${tipX},${midY - sag * 0.42 + wave3 * 0.25} S ${w * 0.78},${midY + wave2 + sag * 0.5} ${w},${midY - wave1 * 0.35}`;
-    const dEcho = `M 0,${midY + 18 - wave2 * 0.3} C ${w * 0.26},${midY + 22 + wave1 + sag * 0.7} ${w * 0.42},${midY + 14 - wave2} ${tipX},${midY + 18 + sag * 0.22 - wave1 * 0.2} S ${w * 0.8},${midY + 12 - wave3} ${w},${midY + 20 + wave2 * 0.3}`;
-    const dThird = `M 0,${midY - 22 + wave3 * 0.4} C ${w * 0.28},${midY - 26 - wave1 * 0.8} ${w * 0.45},${midY - 14 + wave2 * 0.7} ${cx},${midY - 20 - wave2 * 0.3} S ${w * 0.76},${midY - 28 + wave1 * 0.7} ${w},${midY - 18 - wave3 * 0.4}`;
+    const d = `M 0,${midY - 64 + wave1 * 0.55} C ${w * 0.2},${midY - 115 - wave2} ${w * 0.36},${midY - 24 + wave1} ${tipX},${midY - sag * 0.42 + wave3 * 0.45} S ${w * 0.8},${midY - 96 + wave2} ${w},${midY - 52 - wave1 * 0.5}`;
+    const dEcho = `M 0,${midY + 88 - wave2 * 0.5} C ${w * 0.24},${midY + 132 + wave1 + sag * 0.6} ${w * 0.42},${midY + 54 - wave2} ${tipX},${midY + 78 + sag * 0.35 - wave1 * 0.35} S ${w * 0.78},${midY + 128 - wave3} ${w},${midY + 74 + wave2 * 0.45}`;
+    const dThird = `M 0,${midY + 148 + wave3 * 0.55} C ${w * 0.28},${midY + 108 - wave1 * 0.9} ${w * 0.46},${midY + 172 + wave2 * 0.85} ${cx},${midY + 142 - wave2 * 0.45} S ${w * 0.74},${midY + 112 + wave1 * 0.8} ${w},${midY + 154 - wave3 * 0.5}`;
 
     zariPath.setAttribute("d", d);
     echoPath.setAttribute("d", dEcho);
     thirdPath.setAttribute("d", dThird);
     node.setAttribute("cx", String(tipX));
-    node.setAttribute("cy", String(midY - sag * 0.42 + wave3 * 0.25));
+    node.setAttribute("cy", String(midY - sag * 0.42 + wave3 * 0.45));
   }, []);
 
   // Continuous slow flowing wave loop + spring tension + scroll reaction
@@ -265,37 +265,37 @@ export default function Showcase3D({
         >
           <defs>
             <linearGradient id="zari-thread-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#b58124" stopOpacity="0.08" />
-              <stop offset="35%" stopColor="#b58124" stopOpacity="0.58" />
-              <stop offset="50%" stopColor="#ecc572" stopOpacity="0.92" />
-              <stop offset="65%" stopColor="#b58124" stopOpacity="0.58" />
-              <stop offset="100%" stopColor="#b58124" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="#b58124" stopOpacity="0.22" />
+              <stop offset="28%" stopColor="#c48e29" stopOpacity="0.82" />
+              <stop offset="50%" stopColor="#ecc572" stopOpacity="0.96" />
+              <stop offset="72%" stopColor="#c48e29" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#b58124" stopOpacity="0.22" />
             </linearGradient>
           </defs>
           <path
             ref={zariPathRef}
             fill="none"
             stroke="url(#zari-thread-grad)"
-            strokeWidth="1.6"
+            strokeWidth="2.1"
           />
           <path
             ref={echoPathRef}
             fill="none"
-            stroke="rgba(142, 27, 53, 0.18)"
-            strokeWidth="1.1"
+            stroke="rgba(142, 27, 53, 0.56)"
+            strokeWidth="1.65"
           />
           <path
             ref={thirdPathRef}
             fill="none"
-            stroke="rgba(15, 94, 99, 0.2)"
-            strokeWidth="1"
+            stroke="rgba(15, 94, 99, 0.54)"
+            strokeWidth="1.5"
           />
           <circle
             ref={stitchNodeRef}
-            r="3.2"
+            r="3.8"
             fill="#ecc572"
             stroke="#44122b"
-            strokeWidth="1.2"
+            strokeWidth="1.35"
           />
         </svg>
 

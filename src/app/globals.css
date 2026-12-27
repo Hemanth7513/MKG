@@ -452,10 +452,11 @@ main p {
   top: 0;
   z-index: 1200;
   width: 100%;
-  background: rgba(36, 8, 23, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(236, 197, 114, 0.22);
+  background: rgba(36, 8, 23, 0.72);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(36, 8, 23, 0.12);
   transition: box-shadow 0.32s ease, background 0.32s ease, border-color 0.32s ease;
 }
 
@@ -467,16 +468,17 @@ main p {
 }
 
 .site-header.is-home.over-hero {
-  background: linear-gradient(to bottom, rgba(20, 5, 14, 0.55) 0%, rgba(20, 5, 14, 0) 100%);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-bottom-color: transparent;
-  box-shadow: none;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .site-header.scrolled {
-  background: var(--primary-deep);
-  box-shadow: 0 8px 24px rgba(36, 8, 23, 0.22);
+  background: rgba(28, 7, 19, 0.84);
+  border-bottom-color: rgba(236, 197, 114, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 28px rgba(36, 8, 23, 0.22);
 }
 
 .header-inner {
@@ -761,29 +763,11 @@ main p {
 
 /* ─── FOOTER ─────────────────────────────────────────── */
 .site-footer {
-  background: var(--primary-deep);
+  background: linear-gradient(135deg, rgba(36, 8, 23, 0.94) 0%, rgba(16, 48, 52, 0.92) 100%);
   color: #fdfcf7;
-  border-top: 1px solid rgba(215, 182, 101, 0.24);
+  border-top: 1px solid rgba(236, 197, 114, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   padding: clamp(56px, 7vw, 88px) 0 clamp(28px, 4vw, 40px);
-}
-
-.footer-link {
-  color: rgba(253, 252, 247, 0.76);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-link:hover {
-  color: var(--secondary-light);
-}
-
-.footer-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-  padding-block: 30px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 /* ─── VISITING CARD MODAL ────────────────────────────── */
