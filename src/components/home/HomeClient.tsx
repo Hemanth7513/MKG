@@ -100,10 +100,10 @@ export default function HomeClient() {
       <section
         ref={heroRef}
         style={{
-          minHeight: "calc(100svh - var(--nav-height))",
+          minHeight: "100svh",
           display: "flex",
           alignItems: "flex-end",
-          paddingTop: "clamp(56px, 8vw, 96px)",
+          paddingTop: "calc(var(--nav-height) + clamp(36px, 6vw, 72px))",
           paddingBottom: "clamp(56px, 9vw, 108px)",
           overflow: "hidden",
           position: "relative",

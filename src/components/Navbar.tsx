@@ -94,7 +94,9 @@ export default function Navbar() {
       </a>
 
       <header
-        className={`site-header${scrolled ? " scrolled" : ""}`}
+        className={`site-header${pathname === "/" ? " is-home" : ""}${
+          pathname === "/" && !scrolled && !mobileMenuOpen ? " over-hero" : ""
+        }${scrolled ? " scrolled" : ""}`}
         onPointerMove={(e) => {
           if (e.pointerType !== "mouse") return;
           const rect = e.currentTarget.getBoundingClientRect();
