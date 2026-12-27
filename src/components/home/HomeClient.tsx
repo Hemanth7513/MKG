@@ -1,31 +1,33 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "@/components/LanguageContext";
-import SilkCanvas from "./SilkCanvas";
-import {
-  HairlineRule,
-  MaskedLine,
-  RevealBlock,
-  STORE_EASE,
-} from "@/components/ui/MotionPrimitives";
+import SilkShaderCanvas from "./SilkShaderCanvas";
+import { MaskedLine, RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
 
-const PILLARS = [
+gsap.registerPlugin(ScrollTrigger);
+
+const LEDGER_ROWS = [
   {
     index: "01",
+    tag: "TRADE MODEL",
     accent: "var(--teal)",
     title: "Wholesale Only",
     desc: "Exclusively structured for retail shops, boutiques, and resellers seeking dependable bulk assortments.",
   },
   {
     index: "02",
+    tag: "CADENCE",
     accent: "var(--secondary)",
-    title: "Fresh Stock Rotation",
+    title: "10-Day Stock Rotation",
     desc: "Curated seasonal arrivals refreshed every 10 days across all core ladies wear categories.",
   },
   {
     index: "03",
+    tag: "SHOWROOM DESK",
     accent: "var(--crimson)",
     title: "Direct Showroom Support",
     desc: "Visit One Town, Vijayawada in person, message us on WhatsApp, or chat with our Assistant for queries.",
@@ -35,23 +37,66 @@ const PILLARS = [
 export default function HomeClient() {
   const { t } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
+  const heroCopyRef = useRef<HTMLDivElement>(null);
+  const line1Ref = useRef<HTMLDivElement>(null);
+  const line2Ref = useRef<HTMLDivElement>(null);
+  const [scrollVal, setScrollVal] = useState(0);
+  const [activeRow, setActiveRow] = useState<number | null>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 110, damping: 26 });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const canvasScale = useTransform(smoothScroll, [0, 1], [1, 1.09]);
-  const line1X = useTransform(smoothScroll, [0, 1], [0, -42]);
-  const line2X = useTransform(smoothScroll, [0, 1], [0, 42]);
-  const contentY = useTransform(smoothScroll, [0, 1], [0, 46]);
-  const contentOpacity = useTransform(smoothScroll, [0, 0.85], [1, 0.2]);
-  const ruleScaleX = useTransform(smoothScroll, [0, 0.7], [1, 0.45]);
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: heroRef.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+        onUpdate: (self) => setScrollVal(self.progress),
+      });
+
+      if (line1Ref.current && line2Ref.current && heroCopyRef.current) {
+        gsap.to(line1Ref.current, {
+          x: -48,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+        gsap.to(line2Ref.current, {
+          x: 48,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+        gsap.to(heroCopyRef.current, {
+          y: 52,
+          opacity: 0.18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      }
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <main>
-      {/* ═══ SCROLL-SCRUBBED KINETIC SILK HERO (ZERO COLLECTION MEDIA, ZERO EXTRA NAV BUTTONS) ═══ */}
+      {/* ═══ FULL-BLEED WEBG-L LIQUID SILK HERO + GSAP SCROLLTRIGGER ═══ */}
       <section
         ref={heroRef}
         style={{
@@ -59,48 +104,33 @@ export default function HomeClient() {
           display: "flex",
           alignItems: "flex-end",
           paddingTop: "clamp(56px, 8vw, 96px)",
-          paddingBottom: "clamp(64px, 10vw, 118px)",
+          paddingBottom: "clamp(56px, 9vw, 108px)",
           overflow: "hidden",
           position: "relative",
           background: "#1c0714",
         }}
       >
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            scale: canvasScale,
-            willChange: "transform",
-          }}
-        >
-          <SilkCanvas />
-        </motion.div>
+        <SilkShaderCanvas scrollProgress={scrollVal} />
 
         <div
           className="section-container"
           style={{ position: "relative", zIndex: 2 }}
         >
-          <motion.div
+          <div
+            ref={heroCopyRef}
             style={{
-              y: contentY,
-              opacity: contentOpacity,
-              maxWidth: 880,
+              maxWidth: 920,
               display: "flex",
               flexDirection: "column",
-              gap: "clamp(16px, 2.4vw, 24px)",
+              gap: "clamp(16px, 2.2vw, 22px)",
             }}
           >
             <MaskedLine immediate delay={0.05}>
               <p
-                style={{
-                  fontSize: "0.74rem",
-                  fontWeight: 600,
-                  letterSpacing: "0.26em",
-                  textTransform: "uppercase",
-                  color: "var(--secondary-light)",
-                }}
+                className="mono-meta"
+                style={{ color: "var(--secondary-light)" }}
               >
-                {t("brand_legal")}
+                {t("brand_legal")} · One Town, Vijayawada
               </p>
             </MaskedLine>
 
@@ -108,18 +138,18 @@ export default function HomeClient() {
               className="h1-hero"
               style={{
                 fontSize: "clamp(3.3rem, 9vw, 7.6rem)",
-                lineHeight: 0.92,
-                letterSpacing: "-0.03em",
+                lineHeight: 0.94,
+                letterSpacing: "-0.028em",
                 color: "#fff9f0",
-                textShadow: "0 6px 32px rgba(0, 0, 0, 0.34)",
+                textShadow: "0 6px 32px rgba(0, 0, 0, 0.36)",
               }}
             >
-              <motion.div style={{ x: line1X }}>
+              <div ref={line1Ref}>
                 <MaskedLine immediate delay={0.12}>
                   <span>{t("hero_title_line1")}</span>
                 </MaskedLine>
-              </motion.div>
-              <motion.div style={{ x: line2X }}>
+              </div>
+              <div ref={line2Ref}>
                 <MaskedLine immediate delay={0.2}>
                   <span
                     className="text-italic-gold"
@@ -128,7 +158,7 @@ export default function HomeClient() {
                     {t("hero_title_line2")}
                   </span>
                 </MaskedLine>
-              </motion.div>
+              </div>
             </h1>
 
             <motion.div
@@ -142,7 +172,6 @@ export default function HomeClient() {
                 background:
                   "linear-gradient(90deg, var(--secondary-light), transparent)",
                 transformOrigin: "left center",
-                scaleX: ruleScaleX,
               }}
             />
 
@@ -151,68 +180,91 @@ export default function HomeClient() {
                 style={{
                   maxWidth: 520,
                   fontSize: "clamp(1.02rem, 1.3vw, 1.16rem)",
-                  color: "rgba(255, 249, 240, 0.85)",
+                  color: "rgba(255, 249, 240, 0.86)",
                   lineHeight: 1.78,
                 }}
               >
                 {t("hero_subtitle")}
               </p>
             </RevealBlock>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ═══ SUNLIT PEARL IVORY BAND WITH JEWEL-TONE HAIRLINE PILLARS ═══ */}
+      {/* ═══ HOVERSTAT-STYLE KINETIC ATELIER LEDGER (NO 3-COLUMN BOXES) ═══ */}
       <section
         style={{
           background: "var(--background)",
-          paddingBlock: "clamp(56px, 8vw, 92px)",
+          paddingBlock: "clamp(56px, 8vw, 96px)",
         }}
       >
         <div className="section-container">
-          <div className="steps-grid-3" style={{ gap: "clamp(28px, 4.5vw, 52px)" }}>
-            {PILLARS.map((pillar, idx) => (
-              <RevealBlock key={pillar.index} delay={idx * 0.08} y={18}>
-                <motion.article
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.25, ease: STORE_EASE }}
-                  style={{
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                  }}
-                >
-                  <HairlineRule
-                    delay={idx * 0.08}
-                    color={pillar.accent}
-                    height={2}
-                  />
-                  <span
-                    className="index-num"
-                    style={{
-                      color: pillar.accent,
-                      fontSize: "0.74rem",
-                      marginTop: 10,
-                    }}
+          <div>
+            {LEDGER_ROWS.map((row, idx) => {
+              const hovered = activeRow === idx;
+              return (
+                <RevealBlock key={row.index} delay={idx * 0.06} y={16}>
+                  <div
+                    className="atelier-row"
+                    onMouseEnter={() => setActiveRow(idx)}
+                    onMouseLeave={() => setActiveRow(null)}
                   >
-                    {pillar.index}
-                  </span>
-                  <h2 className="h3-card" style={{ fontSize: "1.48rem" }}>
-                    {pillar.title}
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: "0.94rem",
-                      color: "var(--muted)",
-                      lineHeight: 1.7,
-                    }}
-                  >
-                    {pillar.desc}
-                  </p>
-                </motion.article>
-              </RevealBlock>
-            ))}
+                    {/* Animated Accent Index */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <motion.span
+                        aria-hidden="true"
+                        animate={{ width: hovered ? 22 : 10 }}
+                        transition={{ duration: 0.28, ease: STORE_EASE }}
+                        style={{
+                          height: 2,
+                          background: row.accent,
+                          display: "inline-block",
+                        }}
+                      />
+                      <span
+                        className="mono-meta"
+                        style={{ color: row.accent, fontWeight: 700 }}
+                      >
+                        {row.index}
+                      </span>
+                    </div>
+
+                    {/* Title + Tag */}
+                    <div>
+                      <p
+                        className="mono-meta"
+                        style={{
+                          color: "var(--muted-light)",
+                          fontSize: "0.64rem",
+                          marginBottom: 4,
+                        }}
+                      >
+                        {row.tag}
+                      </p>
+                      <motion.h2
+                        className="h3-card"
+                        animate={{ x: hovered ? 6 : 0 }}
+                        transition={{ duration: 0.28, ease: STORE_EASE }}
+                        style={{ fontSize: "clamp(1.38rem, 2.2vw, 1.85rem)" }}
+                      >
+                        {row.title}
+                      </motion.h2>
+                    </div>
+
+                    {/* Concise Copy */}
+                    <p
+                      style={{
+                        fontSize: "0.95rem",
+                        color: "var(--muted)",
+                        lineHeight: 1.68,
+                      }}
+                    >
+                      {row.desc}
+                    </p>
+                  </div>
+                </RevealBlock>
+              );
+            })}
           </div>
         </div>
       </section>

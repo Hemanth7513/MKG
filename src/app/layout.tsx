@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans, Noto_Sans_Telugu, Noto_Sans_Devanagari } from "next/font/google";
+import { Lora, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Telugu, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/next";
@@ -13,7 +13,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import SilkCurtainIntro from "@/components/SilkCurtainIntro";
 import { BUSINESS, SITE_URL } from "@/lib/business";
 
-const cormorant = Cormorant_Garamond({
+const lora = Lora({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-display",
@@ -23,6 +23,12 @@ const cormorant = Cormorant_Garamond({
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -135,7 +141,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jakarta.variable} ${notoTelugu.variable} ${notoDevanagari.variable}`}>
+    <html lang="en" className={`${lora.variable} ${jakarta.variable} ${jetbrainsMono.variable} ${notoTelugu.variable} ${notoDevanagari.variable}`}>
       <body>
         <script
           type="application/ld+json"

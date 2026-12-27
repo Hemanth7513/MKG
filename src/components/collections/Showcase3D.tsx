@@ -184,20 +184,32 @@ export default function Showcase3D({
                 <div
                   onPointerMove={isCenter ? handlePointerMove : undefined}
                   onPointerLeave={isCenter ? handlePointerLeave : undefined}
+                  className={isCenter ? "luminous-frame" : undefined}
                   style={{
                     position: "relative",
                     width: "100%",
                     height: "100%",
                     borderRadius: "var(--radius-md)",
                     overflow: "hidden",
+                    padding: isCenter ? 2 : 0,
                     border: isCenter
-                      ? "1.5px solid var(--secondary)"
+                      ? "1px solid rgba(236, 197, 114, 0.45)"
                       : "1px solid var(--border)",
                     boxShadow: isCenter ? "var(--shadow-lg)" : "var(--shadow-xs)",
                     background: "var(--surface-subtle)",
                     transition: "box-shadow 0.35s ease, border-color 0.35s ease",
                   }}
                 >
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: "calc(var(--radius-md) - 2px)",
+                      overflow: "hidden",
+                      zIndex: 1,
+                    }}
+                  >
                   <Image
                     src={item.img}
                     alt={t(item.titleKey)}
@@ -275,6 +287,7 @@ export default function Showcase3D({
                     >
                       {t(item.titleKey)}
                     </p>
+                  </div>
                   </div>
                 </div>
               </motion.div>
