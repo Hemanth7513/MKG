@@ -7,6 +7,7 @@ import { COLLECTIONS } from "@/lib/collections";
 import {
   AnimatedStat,
   HairlineRule,
+  MaskedLine,
   ParallaxFrame,
   RevealBlock,
   STORE_EASE,
@@ -15,16 +16,19 @@ import {
 const PRINCIPLES = [
   {
     num: "01",
+    accent: "var(--teal)",
     title: "Straightforward Trade",
     line: "Wholesale-only terms with honest pricing built on repeat retail partnerships.",
   },
   {
     num: "02",
+    accent: "var(--secondary)",
     title: "Handpicked Quality",
     line: "Every lot checked for drape, colour consistency, and clean garment finish.",
   },
   {
     num: "03",
+    accent: "var(--crimson)",
     title: "Personal Desk",
     line: "Talk directly with our One Town showroom team whenever your shelves need restocking.",
   },
@@ -38,16 +42,17 @@ export default function AboutClient() {
         <div className="section-container">
           <div className="split-grid-even" style={{ alignItems: "center", gap: "clamp(32px, 6vw, 72px)" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-              <RevealBlock immediate delay={0.05} y={20}>
-                <h1
-                  className="h1-hero"
-                  style={{ fontSize: "clamp(2.6rem, 5.4vw, 4.4rem)", lineHeight: 1.02 }}
-                >
-                  A Legacy of
-                  <br />
+              <h1
+                className="h1-hero"
+                style={{ fontSize: "clamp(2.6rem, 5.4vw, 4.4rem)", lineHeight: 1.02 }}
+              >
+                <MaskedLine immediate delay={0.05}>
+                  <span>A Legacy of</span>
+                </MaskedLine>
+                <MaskedLine immediate delay={0.13}>
                   <span className="text-italic-gold">Quiet Trust</span>
-                </h1>
-              </RevealBlock>
+                </MaskedLine>
+              </h1>
 
               <HairlineRule width={72} delay={0.16} />
 
@@ -186,14 +191,14 @@ export default function AboutClient() {
                   whileHover={{ y: -3 }}
                   transition={{ duration: 0.24, ease: STORE_EASE }}
                   style={{
-                    borderTop: "1.5px solid var(--secondary)",
+                    borderTop: `2px solid ${item.accent}`,
                     paddingTop: 20,
                     display: "flex",
                     flexDirection: "column",
                     gap: 10,
                   }}
                 >
-                  <span className="index-num" style={{ color: "var(--secondary)" }}>
+                  <span className="index-num" style={{ color: item.accent }}>
                     {item.num}
                   </span>
                   <h2 className="h3-card" style={{ fontSize: "1.5rem" }}>

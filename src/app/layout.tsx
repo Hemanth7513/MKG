@@ -37,7 +37,7 @@ const notoDevanagari = Noto_Sans_Devanagari({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#06211c",
+  themeColor: "#240817",
   width: "device-width",
   initialScale: 1,
 };

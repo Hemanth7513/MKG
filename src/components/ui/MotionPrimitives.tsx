@@ -87,6 +87,41 @@ export function ParallaxFrame({
   );
 }
 
+export function MaskedLine({
+  children,
+  delay = 0,
+  duration = 0.72,
+  immediate = false,
+  className,
+  style,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  duration?: number;
+  immediate?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div style={{ overflow: "hidden" }}>
+      <motion.div
+        className={className}
+        style={style}
+        initial={{ y: "105%", opacity: 0 }}
+        {...(immediate
+          ? { animate: { y: "0%", opacity: 1 } }
+          : {
+              whileInView: { y: "0%", opacity: 1 },
+              viewport: { once: true, amount: 0.3 },
+            })}
+        transition={{ duration, delay, ease: STORE_EASE }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
 export function HairlineRule({
   origin = "left",
   delay = 0,

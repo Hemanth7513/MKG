@@ -313,7 +313,7 @@ export default function ChatBotPanel({
             background: "var(--surface)",
             border: "1px solid var(--border-gold)",
             borderRadius: "var(--radius-md)",
-            boxShadow: "0 20px 56px rgba(6, 33, 28, 0.26)",
+            boxShadow: "0 20px 56px rgba(36, 8, 23, 0.28)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",

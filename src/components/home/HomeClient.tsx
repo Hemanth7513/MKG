@@ -3,21 +3,30 @@
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
-import { HairlineRule, RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
+import SilkCanvas from "./SilkCanvas";
+import {
+  HairlineRule,
+  MaskedLine,
+  RevealBlock,
+  STORE_EASE,
+} from "@/components/ui/MotionPrimitives";
 
 const PILLARS = [
   {
     index: "01",
+    accent: "var(--teal)",
     title: "Wholesale Only",
     desc: "Exclusively structured for retail shops, boutiques, and resellers seeking dependable bulk assortments.",
   },
   {
     index: "02",
+    accent: "var(--secondary)",
     title: "Fresh Stock Rotation",
     desc: "Curated seasonal arrivals refreshed every 10 days across all core ladies wear categories.",
   },
   {
     index: "03",
+    accent: "var(--crimson)",
     title: "Direct Showroom Support",
     desc: "Visit One Town, Vijayawada in person, message us on WhatsApp, or chat with our Assistant for queries.",
   },
@@ -32,96 +41,114 @@ export default function HomeClient() {
     offset: ["start start", "end start"],
   });
   const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-  const headingY = useTransform(smoothScroll, [0, 1], [0, 32]);
+  const contentY = useTransform(smoothScroll, [0, 1], [0, 40]);
   const ruleScaleX = useTransform(smoothScroll, [0, 0.7], [1, 0.45]);
 
   return (
     <main>
-      {/* ═══ CENTERED EDITORIAL TYPOGRAPHY HERO ═══ */}
+      {/* ═══ ASYMMETRIC LIVING SILK & ZARI HERO (ZERO COLLECTION MEDIA, ZERO EXTRA NAV BUTTONS) ═══ */}
       <section
         ref={heroRef}
         style={{
           minHeight: "calc(100svh - var(--nav-height))",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          paddingBlock: "clamp(56px, 9vw, 112px)",
+          alignItems: "flex-end",
+          paddingTop: "clamp(56px, 8vw, 96px)",
+          paddingBottom: "clamp(64px, 10vw, 118px)",
           overflow: "hidden",
           position: "relative",
+          background: "#1c0714",
         }}
       >
+        <SilkCanvas />
+
         <div
           className="section-container"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            textAlign: "center",
-            gap: "clamp(20px, 3vw, 28px)",
-          }}
+          style={{ position: "relative", zIndex: 2 }}
         >
-          <motion.div style={{ y: headingY }}>
-            <RevealBlock immediate delay={0.05} y={22}>
+          <motion.div
+            style={{
+              y: contentY,
+              maxWidth: 760,
+              display: "flex",
+              flexDirection: "column",
+              gap: "clamp(16px, 2.4vw, 24px)",
+            }}
+          >
+            <MaskedLine immediate delay={0.05}>
               <p
                 style={{
                   fontSize: "0.74rem",
                   fontWeight: 600,
-                  letterSpacing: "0.24em",
+                  letterSpacing: "0.26em",
                   textTransform: "uppercase",
-                  color: "var(--secondary)",
-                  marginBottom: "clamp(14px, 2vw, 22px)",
+                  color: "var(--secondary-light)",
                 }}
               >
                 {t("brand_legal")}
               </p>
-              <h1
-                className="h1-hero"
-                style={{
-                  fontSize: "clamp(3rem, 7.6vw, 6.4rem)",
-                  lineHeight: 0.96,
-                  letterSpacing: "-0.028em",
-                }}
-              >
-                {t("hero_title_line1")}
-                <br />
-                <span className="text-italic-gold">{t("hero_title_line2")}</span>
-              </h1>
-            </RevealBlock>
-          </motion.div>
+            </MaskedLine>
 
-          <motion.div
-            aria-hidden="true"
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 0.72, delay: 0.18, ease: STORE_EASE }}
-            style={{
-              width: 112,
-              height: 1.5,
-              background:
-                "linear-gradient(90deg, transparent, var(--secondary), transparent)",
-              transformOrigin: "center",
-              scaleX: ruleScaleX,
-            }}
-          />
-
-          <RevealBlock immediate delay={0.24} y={14}>
-            <p
+            <h1
+              className="h1-hero"
               style={{
-                maxWidth: 580,
-                fontSize: "clamp(1.02rem, 1.35vw, 1.18rem)",
-                color: "var(--muted)",
-                lineHeight: 1.78,
+                fontSize: "clamp(3.1rem, 8vw, 6.6rem)",
+                lineHeight: 0.94,
+                letterSpacing: "-0.028em",
+                color: "#fff9f0",
+                textShadow: "0 4px 28px rgba(0, 0, 0, 0.3)",
               }}
             >
-              {t("hero_subtitle")}
-            </p>
-          </RevealBlock>
+              <MaskedLine immediate delay={0.12}>
+                <span>{t("hero_title_line1")}</span>
+              </MaskedLine>
+              <MaskedLine immediate delay={0.2}>
+                <span
+                  className="text-italic-gold"
+                  style={{ color: "var(--secondary-light)" }}
+                >
+                  {t("hero_title_line2")}
+                </span>
+              </MaskedLine>
+            </h1>
+
+            <motion.div
+              aria-hidden="true"
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.75, delay: 0.28, ease: STORE_EASE }}
+              style={{
+                width: 112,
+                height: 1.5,
+                background:
+                  "linear-gradient(90deg, var(--secondary-light), transparent)",
+                transformOrigin: "left center",
+                scaleX: ruleScaleX,
+              }}
+            />
+
+            <RevealBlock immediate delay={0.32} y={14}>
+              <p
+                style={{
+                  maxWidth: 520,
+                  fontSize: "clamp(1.02rem, 1.3vw, 1.16rem)",
+                  color: "rgba(255, 249, 240, 0.84)",
+                  lineHeight: 1.78,
+                }}
+              >
+                {t("hero_subtitle")}
+              </p>
+            </RevealBlock>
+          </motion.div>
         </div>
       </section>
 
-      {/* ═══ OPEN TOP-HAIRLINE EDITORIAL PILLARS ═══ */}
+      {/* ═══ SUNLIT PEARL IVORY BAND WITH JEWEL-TONE HAIRLINE PILLARS ═══ */}
       <section
-        style={{ background: "var(--surface)", paddingBlock: "clamp(52px, 7vw, 84px)" }}
+        style={{
+          background: "var(--background)",
+          paddingBlock: "clamp(56px, 8vw, 92px)",
+        }}
       >
         <div className="section-container">
           <div className="steps-grid-3" style={{ gap: "clamp(28px, 4.5vw, 52px)" }}>
@@ -137,10 +164,18 @@ export default function HomeClient() {
                     gap: 12,
                   }}
                 >
-                  <HairlineRule delay={idx * 0.08} />
+                  <HairlineRule
+                    delay={idx * 0.08}
+                    color={pillar.accent}
+                    height={2}
+                  />
                   <span
                     className="index-num"
-                    style={{ color: "var(--secondary)", fontSize: "0.72rem", marginTop: 10 }}
+                    style={{
+                      color: pillar.accent,
+                      fontSize: "0.74rem",
+                      marginTop: 10,
+                    }}
                   >
                     {pillar.index}
                   </span>
@@ -162,7 +197,6 @@ export default function HomeClient() {
           </div>
         </div>
       </section>
-
     </main>
   );
 }
