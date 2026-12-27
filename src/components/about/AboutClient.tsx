@@ -1,16 +1,12 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
 import { COLLECTIONS } from "@/lib/collections";
 import {
   AnimatedStat,
   HairlineRule,
   MaskedLine,
-  ParallaxFrame,
   RevealBlock,
-  STORE_EASE,
 } from "@/components/ui/MotionPrimitives";
 
 const BROADSHEET_NOTES = [
@@ -39,78 +35,58 @@ const BROADSHEET_NOTES = [
 
 export default function AboutClient() {
   return (
-    <main style={{ paddingTop: "clamp(44px, 6vw, 76px)", paddingBottom: "clamp(72px, 9vw, 112px)" }}>
-      {/* Editorial Opener: Asymmetric Headline + Luminous Parallax Portrait */}
-      <section style={{ paddingBottom: "clamp(56px, 7vw, 88px)" }}>
+    <main style={{ paddingTop: "clamp(48px, 7vw, 88px)", paddingBottom: "clamp(72px, 9vw, 112px)" }}>
+      {/* Editorial Opener (Pure Typography, No Collection Photo) */}
+      <section style={{ paddingBottom: "clamp(44px, 6vw, 72px)" }}>
         <div className="section-container">
-          <div className="split-grid-even" style={{ alignItems: "center", gap: "clamp(32px, 6vw, 72px)" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-              <h1
-                className="h1-hero"
-                style={{ fontSize: "clamp(2.6rem, 5.4vw, 4.5rem)", lineHeight: 1.02 }}
+          <div style={{ maxWidth: 820, display: "flex", flexDirection: "column", gap: 24 }}>
+            <RevealBlock immediate delay={0.02} y={8}>
+              <p className="mono-meta" style={{ color: "var(--secondary)" }}>
+                One Town, Vijayawada
+              </p>
+            </RevealBlock>
+
+            <h1
+              className="h1-hero"
+              style={{ fontSize: "clamp(2.8rem, 6.2vw, 5rem)", lineHeight: 0.98 }}
+            >
+              <MaskedLine immediate delay={0.06}>
+                <span>A Legacy of</span>
+              </MaskedLine>
+              <MaskedLine immediate delay={0.14}>
+                <span className="text-italic-gold">Quiet Trust</span>
+              </MaskedLine>
+            </h1>
+
+            <HairlineRule width={88} delay={0.18} />
+
+            <RevealBlock immediate delay={0.22} y={14}>
+              <blockquote
+                style={{
+                  fontFamily: "var(--display-font)",
+                  fontSize: "clamp(1.32rem, 2.3vw, 1.78rem)",
+                  fontStyle: "italic",
+                  lineHeight: 1.5,
+                  color: "var(--primary)",
+                  maxWidth: 620,
+                  margin: 0,
+                }}
               >
-                <MaskedLine immediate delay={0.05}>
-                  <span>A Legacy of</span>
-                </MaskedLine>
-                <MaskedLine immediate delay={0.13}>
-                  <span className="text-italic-gold">Quiet Trust</span>
-                </MaskedLine>
-              </h1>
+                &ldquo;Steady craftsmanship, honest trade, and fresh racks every season — from our One Town showroom to yours.&rdquo;
+              </blockquote>
+            </RevealBlock>
 
-              <HairlineRule width={72} delay={0.16} />
-
-              <RevealBlock immediate delay={0.2} y={14}>
-                <blockquote
-                  style={{
-                    fontFamily: "var(--display-font)",
-                    fontSize: "clamp(1.28rem, 2.2vw, 1.68rem)",
-                    fontStyle: "italic",
-                    lineHeight: 1.5,
-                    color: "var(--primary)",
-                    maxWidth: 440,
-                    margin: 0,
-                  }}
-                >
-                  &ldquo;Steady craftsmanship, honest trade, and fresh racks every season — from our One Town showroom to yours.&rdquo;
-                </blockquote>
-              </RevealBlock>
-
-              <RevealBlock immediate delay={0.28} y={10}>
-                <p className="mono-meta" style={{ color: "var(--muted)" }}>
-                  Sri Lakshmi Ganapathi Enterprises · Vijayawada
-                </p>
-              </RevealBlock>
-            </div>
-
-            <ParallaxFrame offset={24}>
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.72, delay: 0.14, ease: STORE_EASE }}
-                className="luminous-frame"
-                style={{ padding: 2 }}
-              >
-                <div
-                  className="editorial-frame-inner"
-                  style={{ aspectRatio: "4 / 5", maxHeight: 500, position: "relative", zIndex: 1 }}
-                >
-                  <Image
-                    src="/images/lehanga.png"
-                    alt="Festive lehanga from Mohan Krishna Garments"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 44vw"
-                    style={{ objectFit: "cover", objectPosition: "top center" }}
-                  />
-                </div>
-              </motion.div>
-            </ParallaxFrame>
+            <RevealBlock immediate delay={0.28} y={10}>
+              <p className="mono-meta" style={{ color: "var(--muted)" }}>
+                Sri Lakshmi Ganapathi Enterprises
+              </p>
+            </RevealBlock>
           </div>
         </div>
       </section>
 
       {/* Open Hairline Numbers */}
-      <section style={{ paddingBlock: "clamp(36px, 5vw, 56px)" }}>
+      <section style={{ paddingBlock: "clamp(32px, 5vw, 52px)" }}>
         <div className="section-container">
           <RevealBlock>
             <div
@@ -180,7 +156,7 @@ export default function AboutClient() {
         </div>
       </section>
 
-      {/* Broadsheet Asymmetric Ledger (Replaces 3 Symmetrical Columns) */}
+      {/* Broadsheet Asymmetric Ledger */}
       <section style={{ paddingTop: "clamp(32px, 5vw, 56px)" }}>
         <div className="section-container">
           {BROADSHEET_NOTES.map((item, idx) => (

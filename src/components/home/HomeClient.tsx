@@ -130,7 +130,7 @@ export default function HomeClient() {
                 className="mono-meta"
                 style={{ color: "var(--secondary-light)" }}
               >
-                {t("brand_legal")} · One Town, Vijayawada
+                One Town, Vijayawada
               </p>
             </MaskedLine>
 
