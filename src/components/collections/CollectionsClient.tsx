@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import {
   COLLECTIONS,
@@ -49,6 +50,11 @@ export default function CollectionsClient() {
   );
 
   const lightboxIndex = lightboxItem ? getCollectionIndex(lightboxItem.id) : 0;
+
+  const tabs: { id: string | null; label: string }[] = [
+    { id: null, label: `All (${COLLECTIONS.length})` },
+    ...COLLECTIONS.map((item) => ({ id: item.id, label: t(item.titleKey) })),
+  ];
 
   return (
     <main
@@ -119,45 +125,49 @@ export default function CollectionsClient() {
             </div>
           </div>
 
-          {/* URL-synced Category Filter Navigation */}
+          {/* Shared-Layout Animated Category Filter Tabs */}
           <nav
             aria-label={t("cat_title")}
             style={{
               display: "flex",
               flexWrap: "wrap",
-              gap: 8,
+              gap: 6,
               marginTop: 26,
               paddingTop: 18,
               borderTop: "1px solid var(--border)",
             }}
           >
-            <button
-              type="button"
-              onClick={() => selectCategory(null)}
-              aria-pressed={selectedCategory === null}
-              className={
-                selectedCategory === null
-                  ? "btn-editorial btn-primary-solid btn-sm"
-                  : "btn-editorial btn-subtle btn-sm"
-              }
-            >
-              All ({COLLECTIONS.length})
-            </button>
-            {COLLECTIONS.map((item) => {
-              const active = selectedCategory === item.id;
+            {tabs.map((tab) => {
+              const active = selectedCategory === tab.id;
               return (
                 <button
-                  key={item.id}
+                  key={tab.id ?? "all"}
                   type="button"
-                  onClick={() => selectCategory(item.id)}
+                  onClick={() => selectCategory(tab.id)}
                   aria-pressed={active}
-                  className={
-                    active
-                      ? "btn-editorial btn-primary-solid btn-sm"
-                      : "btn-editorial btn-subtle btn-sm"
-                  }
+                  className="btn-editorial btn-sm"
+                  style={{
+                    position: "relative",
+                    background: "transparent",
+                    borderColor: active ? "transparent" : "var(--border)",
+                    color: active ? "#fff9f0" : "var(--primary)",
+                    transition: "color 0.25s ease",
+                  }}
                 >
-                  {t(item.titleKey)}
+                  {active && (
+                    <motion.span
+                      layoutId="collections-filter-pill"
+                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        borderRadius: "var(--radius-sm)",
+                        background: "var(--primary)",
+                        zIndex: 0,
+                      }}
+                    />
+                  )}
+                  <span style={{ position: "relative", zIndex: 1 }}>{tab.label}</span>
                 </button>
               );
             })}

@@ -15,11 +15,13 @@ export default function VisitingCardFlip({
 }) {
   const { t } = useLanguage();
   const [isFlipped, setIsFlipped] = useState(false);
+  const [foil, setFoil] = useState({ x: 50, y: 50, rx: 0, ry: 0, active: false });
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
   const handleClose = useCallback(() => {
     setIsFlipped(false);
+    setFoil({ x: 50, y: 50, rx: 0, ry: 0, active: false });
     onClose();
   }, [onClose]);
 
@@ -102,6 +104,22 @@ export default function VisitingCardFlip({
             <div
               className="visiting-card-wrapper"
               onClick={() => setIsFlipped((v) => !v)}
+              onPointerMove={(e) => {
+                if (e.pointerType !== "mouse") return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const px = (e.clientX - rect.left) / rect.width;
+                const py = (e.clientY - rect.top) / rect.height;
+                setFoil({
+                  x: px * 100,
+                  y: py * 100,
+                  rx: (0.5 - py) * 10,
+                  ry: (px - 0.5) * 12,
+                  active: true,
+                });
+              }}
+              onPointerLeave={() =>
+                setFoil((f) => ({ ...f, rx: 0, ry: 0, active: false }))
+              }
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -115,8 +133,15 @@ export default function VisitingCardFlip({
             >
               <motion.div
                 className="visiting-card-inner"
-                animate={{ rotateY: isFlipped ? 180 : 0 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                animate={{
+                  rotateY: (isFlipped ? 180 : 0) + foil.ry,
+                  rotateX: foil.rx,
+                }}
+                transition={
+                  foil.active
+                    ? { type: "spring", stiffness: 280, damping: 24, mass: 0.45 }
+                    : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
+                }
               >
                 <div className="visiting-card-face visiting-card-front">
                   <Image
@@ -126,6 +151,17 @@ export default function VisitingCardFlip({
                     sizes="(max-width: 600px) 90vw, 460px"
                     style={{ objectFit: "cover" }}
                   />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      pointerEvents: "none",
+                      opacity: foil.active && !isFlipped ? 1 : 0,
+                      transition: "opacity 0.28s ease",
+                      background: `radial-gradient(240px circle at ${foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.28), transparent 65%)`,
+                    }}
+                  />
                 </div>
                 <div className="visiting-card-face visiting-card-back">
                   <Image
@@ -134,6 +170,17 @@ export default function VisitingCardFlip({
                     fill
                     sizes="(max-width: 600px) 90vw, 460px"
                     style={{ objectFit: "cover" }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      pointerEvents: "none",
+                      opacity: foil.active && isFlipped ? 1 : 0,
+                      transition: "opacity 0.28s ease",
+                      background: `radial-gradient(240px circle at ${100 - foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.26), transparent 65%)`,
+                    }}
                   />
                 </div>
               </motion.div>

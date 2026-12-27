@@ -847,6 +847,30 @@ main p {
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
+.field-focus-wrap {
+  position: relative;
+}
+
+.field-focus-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s var(--ease-expo);
+  pointer-events: none;
+}
+
+.field-focus-wrap:focus-within::after {
+  transform: scaleX(1);
+}
+
 .field-input:focus-visible {
   border-color: var(--primary);
   background: #ffffff;

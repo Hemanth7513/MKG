@@ -16,6 +16,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const [spotlight, setSpotlight] = useState({ x: 50, active: false });
   const mobileMenuOpen = mobileMenuPath === pathname;
 
   const setMobileMenuOpen = (next: boolean | ((prev: boolean) => boolean)) => {
@@ -66,8 +67,31 @@ export default function Navbar() {
         {t("skip_to_content")}
       </a>
 
-      <header className={`site-header${scrolled ? " scrolled" : ""}`}>
-        <div className="section-container header-inner">
+      <header
+        className={`site-header${scrolled ? " scrolled" : ""}`}
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse") return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          setSpotlight({
+            x: ((e.clientX - rect.left) / rect.width) * 100,
+            active: true,
+          });
+        }}
+        onPointerLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
+      >
+        {/* Whisper-soft Spotlight Sheen */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            opacity: spotlight.active ? 1 : 0,
+            transition: "opacity 0.35s ease",
+            background: `radial-gradient(380px circle at ${spotlight.x}% 50%, rgba(236, 197, 114, 0.14), transparent 72%)`,
+          }}
+        />
+        <div className="section-container header-inner" style={{ position: "relative", zIndex: 1 }}>
           <Link
             href="/"
             className="brand-link"

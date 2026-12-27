@@ -504,54 +504,78 @@ export default function ContactClient() {
                       <label htmlFor="shop-name" className="field-label">
                         {t("contact_field_shop")} *
                       </label>
-                      <input
-                        id="shop-name"
-                        name="shopName"
-                        type="text"
-                        autoComplete="organization"
-                        className="field-input"
-                        value={shopName}
-                        onChange={(e) => {
-                          setShopName(e.target.value);
-                          setErrors((prev) => ({ ...prev, shopName: undefined }));
-                        }}
-                        aria-invalid={Boolean(errors.shopName)}
-                        aria-describedby={errors.shopName ? "shop-name-error" : undefined}
-                        maxLength={100}
-                        required
-                      />
-                      {errors.shopName && (
-                        <p id="shop-name-error" role="alert" className="field-error">
-                          {errors.shopName}
-                        </p>
-                      )}
+                      <div className="field-focus-wrap">
+                        <input
+                          id="shop-name"
+                          name="shopName"
+                          type="text"
+                          autoComplete="organization"
+                          className="field-input"
+                          value={shopName}
+                          onChange={(e) => {
+                            setShopName(e.target.value);
+                            setErrors((prev) => ({ ...prev, shopName: undefined }));
+                          }}
+                          aria-invalid={Boolean(errors.shopName)}
+                          aria-describedby={errors.shopName ? "shop-name-error" : undefined}
+                          maxLength={100}
+                          required
+                        />
+                      </div>
+                      <AnimatePresence>
+                        {errors.shopName && (
+                          <motion.p
+                            id="shop-name-error"
+                            role="alert"
+                            className="field-error"
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.18 }}
+                          >
+                            {errors.shopName}
+                          </motion.p>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     <div className="field-group">
                       <label htmlFor="shop-city" className="field-label">
                         {t("contact_field_city")} *
                       </label>
-                      <input
-                        id="shop-city"
-                        name="city"
-                        type="text"
-                        autoComplete="address-level2"
-                        className="field-input"
-                        value={city}
-                        onChange={(e) => {
-                          setCity(e.target.value);
-                          setErrors((prev) => ({ ...prev, city: undefined }));
-                        }}
-                        aria-invalid={Boolean(errors.city)}
-                        aria-describedby={errors.city ? "shop-city-error" : undefined}
-                        maxLength={100}
-                        required
-                      />
-                      {errors.city && (
-                        <p id="shop-city-error" role="alert" className="field-error">
-                          {errors.city}
-                        </p>
-                      )}
+                      <div className="field-focus-wrap">
+                        <input
+                          id="shop-city"
+                          name="city"
+                          type="text"
+                          autoComplete="address-level2"
+                          className="field-input"
+                          value={city}
+                          onChange={(e) => {
+                            setCity(e.target.value);
+                            setErrors((prev) => ({ ...prev, city: undefined }));
+                          }}
+                          aria-invalid={Boolean(errors.city)}
+                          aria-describedby={errors.city ? "shop-city-error" : undefined}
+                          maxLength={100}
+                          required
+                        />
+                      </div>
+                      <AnimatePresence>
+                        {errors.city && (
+                          <motion.p
+                            id="shop-city-error"
+                            role="alert"
+                            className="field-error"
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.18 }}
+                          >
+                            {errors.city}
+                          </motion.p>
+                        )}
+                      </AnimatePresence>
                     </div>
                   </div>
 
@@ -592,15 +616,17 @@ export default function ContactClient() {
                     <label htmlFor="enquiry-notes" className="field-label">
                       {t("contact_field_notes")}
                     </label>
-                    <textarea
-                      id="enquiry-notes"
-                      name="notes"
-                      className="field-input field-textarea"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      maxLength={500}
-                      rows={2}
-                    />
+                    <div className="field-focus-wrap">
+                      <textarea
+                        id="enquiry-notes"
+                        name="notes"
+                        className="field-input field-textarea"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        maxLength={500}
+                        rows={2}
+                      />
+                    </div>
                   </div>
 
                   {submitted && (
