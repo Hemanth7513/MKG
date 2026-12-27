@@ -1,19 +1,75 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { COLLECTIONS } from "@/lib/collections";
 import {
   AnimatedStat,
   HairlineRule,
   MaskedLine,
   RevealBlock,
+  STORE_EASE,
 } from "@/components/ui/MotionPrimitives";
+
+interface SilkDyeSwatch {
+  id: string;
+  label: string;
+  primary: string;
+  secondary: string;
+  tint: string;
+}
+
+const SILK_DYE_SWATCHES: readonly SilkDyeSwatch[] = [
+  {
+    id: "peacock",
+    label: "Peacock Teal",
+    primary: "#0f5e63",
+    secondary: "#8e1b35",
+    tint: "rgba(15, 94, 99, 0.22)",
+  },
+  {
+    id: "rani",
+    label: "Rani Rose",
+    primary: "#9e1f54",
+    secondary: "#b58124",
+    tint: "rgba(158, 31, 84, 0.2)",
+  },
+  {
+    id: "haldi",
+    label: "Haldi Gold",
+    primary: "#b58124",
+    secondary: "#0f5e63",
+    tint: "rgba(181, 129, 36, 0.22)",
+  },
+  {
+    id: "crimson",
+    label: "Sindoor Crimson",
+    primary: "#8e1b35",
+    secondary: "#44122b",
+    tint: "rgba(142, 27, 53, 0.22)",
+  },
+  {
+    id: "plum",
+    label: "Royal Plum",
+    primary: "#44122b",
+    secondary: "#0f5e63",
+    tint: "rgba(68, 18, 43, 0.2)",
+  },
+  {
+    id: "emerald",
+    label: "Emerald Leaf",
+    primary: "#16614a",
+    secondary: "#b58124",
+    tint: "rgba(22, 97, 74, 0.2)",
+  },
+];
 
 const BROADSHEET_NOTES = [
   {
     num: "01",
     tag: "DIRECT TRADE",
     accent: "var(--teal)",
+    wash: "rgba(15, 94, 99, 0.09)",
     title: "Straightforward Trade",
     line: "Wholesale-only terms with honest pricing built on repeat retail partnerships.",
   },
@@ -21,6 +77,7 @@ const BROADSHEET_NOTES = [
     num: "02",
     tag: "CURATION",
     accent: "var(--secondary)",
+    wash: "rgba(181, 129, 36, 0.11)",
     title: "Handpicked Quality",
     line: "Every lot checked for drape, colour consistency, and clean garment finish.",
   },
@@ -28,20 +85,188 @@ const BROADSHEET_NOTES = [
     num: "03",
     tag: "SHOWROOM DESK",
     accent: "var(--crimson)",
+    wash: "rgba(142, 27, 53, 0.09)",
     title: "Personal Desk",
     line: "Talk directly with our One Town showroom team whenever your shelves need restocking.",
   },
 ] as const;
 
 export default function AboutClient() {
+  const prefersReducedMotion = useReducedMotion();
+  const pageRef = useRef<HTMLElement>(null);
+  const [activeSwatch, setActiveSwatch] = useState<SilkDyeSwatch>(SILK_DYE_SWATCHES[0]);
+  const [pointer, setPointer] = useState({ x: 52, y: 26, active: false });
+
+  const { scrollYProgress } = useScroll({
+    target: pageRef,
+    offset: ["start start", "end end"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 75,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const orbATranslateY = useTransform(smoothProgress, [0, 1], [-24, 140]);
+  const orbBTranslateY = useTransform(smoothProgress, [0, 1], [36, -110]);
+  const threadShiftY = useTransform(smoothProgress, [0, 1], [-18, 84]);
+
   return (
-    <main style={{ paddingTop: "clamp(48px, 7vw, 88px)", paddingBottom: "clamp(72px, 9vw, 112px)" }}>
-      {/* Editorial Opener (Pure Typography, No Collection Photo) */}
-      <section style={{ paddingBottom: "clamp(44px, 6vw, 72px)" }}>
+    <main
+      ref={pageRef}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        setPointer({
+          x: ((e.clientX - rect.left) / rect.width) * 100,
+          y: ((e.clientY - rect.top) / rect.height) * 100,
+          active: true,
+        });
+      }}
+      onPointerLeave={() => setPointer((p) => ({ ...p, active: false }))}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        background: "#faf6ef",
+        paddingTop: "clamp(48px, 7vw, 88px)",
+        paddingBottom: "clamp(72px, 9vw, 112px)",
+      }}
+    >
+      {/* ─── AWWWARDS / VENGEANCE-INSPIRED TEXTILE AURORA & LOOM WEAVE ─── */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex: 0,
+        }}
+      >
+        {/* Subtle Architectural Woven Warp & Weft Micro-Pattern */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage:
+              "linear-gradient(to right, rgba(68, 18, 43, 0.032) 1px, transparent 1px), linear-gradient(to bottom, rgba(181, 129, 36, 0.038) 1px, transparent 1px)",
+            backgroundSize: "52px 52px",
+            maskImage: "radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%)",
+          }}
+        />
+
+        {/* Fluid Silk Aurora Wash A (Scroll & Swatch Reactive) */}
+        <motion.div
+          style={{
+            position: "absolute",
+            top: "-10%",
+            right: "-8%",
+            width: "min(620px, 85vw)",
+            height: "min(620px, 85vw)",
+            borderRadius: "50%",
+            background: `radial-gradient(circle, ${activeSwatch.tint} 0%, transparent 68%)`,
+            filter: "blur(56px)",
+            y: prefersReducedMotion ? 0 : orbATranslateY,
+            transition: "background 0.6s ease",
+          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : { scale: [1, 1.07, 1], x: [0, -18, 0] }
+          }
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* Fluid Silk Aurora Wash B */}
+        <motion.div
+          style={{
+            position: "absolute",
+            top: "38%",
+            left: "-10%",
+            width: "min(560px, 80vw)",
+            height: "min(560px, 80vw)",
+            borderRadius: "50%",
+            background: `radial-gradient(circle, rgba(142, 27, 53, 0.16) 0%, rgba(181, 129, 36, 0.12) 44%, transparent 72%)`,
+            filter: "blur(62px)",
+            y: prefersReducedMotion ? 0 : orbBTranslateY,
+          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : { scale: [1, 1.08, 1], x: [0, 22, 0] }
+          }
+          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* Ambient Lower Gold Shimmer */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-8%",
+            right: "12%",
+            width: "min(480px, 70vw)",
+            height: "min(420px, 60vw)",
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(181, 129, 36, 0.15) 0%, transparent 70%)",
+            filter: "blur(52px)",
+          }}
+        />
+
+        {/* Pointer-Linked Champagne Silk Caustic Light */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            opacity: pointer.active ? 1 : 0,
+            transition: "opacity 0.45s ease",
+            background: `radial-gradient(460px circle at ${pointer.x}% ${pointer.y}%, ${activeSwatch.tint}, rgba(236, 197, 114, 0.11) 42%, transparent 75%)`,
+          }}
+        />
+
+        {/* Continuous Zari Loom Thread Curves */}
+        <motion.svg
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0.42,
+            y: prefersReducedMotion ? 0 : threadShiftY,
+          }}
+        >
+          <path
+            d="M-60,210 C280,120 520,340 890,220 C1180,125 1340,260 1510,190"
+            fill="none"
+            stroke={activeSwatch.primary}
+            strokeOpacity="0.22"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M-60,520 C320,620 660,410 1020,560 C1240,650 1390,520 1510,590"
+            fill="none"
+            stroke="#b58124"
+            strokeOpacity="0.28"
+            strokeWidth="1.3"
+          />
+          <path
+            d="M-40,760 C380,680 780,820 1160,720 C1340,670 1420,740 1510,710"
+            fill="none"
+            stroke={activeSwatch.secondary}
+            strokeOpacity="0.2"
+            strokeWidth="1.2"
+          />
+        </motion.svg>
+      </div>
+
+      {/* Editorial Opener */}
+      <section style={{ position: "relative", zIndex: 2, paddingBottom: "clamp(36px, 5vw, 56px)" }}>
         <div className="section-container">
-          <div style={{ maxWidth: 820, display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={{ maxWidth: 840, display: "flex", flexDirection: "column", gap: 22 }}>
             <RevealBlock immediate delay={0.02} y={8}>
-              <p className="mono-meta" style={{ color: "var(--secondary)" }}>
+              <p className="mono-meta" style={{ color: activeSwatch.primary, fontWeight: 700, transition: "color 0.4s ease" }}>
                 One Town, Vijayawada
               </p>
             </RevealBlock>
@@ -58,66 +283,155 @@ export default function AboutClient() {
               </MaskedLine>
             </h1>
 
-            <HairlineRule width={88} delay={0.18} />
+            <HairlineRule width={92} delay={0.18} />
 
+            {/* Frosted Liquid Glass Quote Prism */}
             <RevealBlock immediate delay={0.22} y={14}>
-              <blockquote
+              <div
+                className="legacy-glass-card"
                 style={{
-                  fontFamily: "var(--display-font)",
-                  fontSize: "clamp(1.32rem, 2.3vw, 1.78rem)",
-                  fontStyle: "italic",
-                  lineHeight: 1.5,
-                  color: "var(--primary)",
-                  maxWidth: 620,
-                  margin: 0,
+                  borderRadius: "var(--radius-md)",
+                  padding: "clamp(20px, 3vw, 28px)",
+                  borderLeft: `3.5px solid ${activeSwatch.primary}`,
+                  maxWidth: 680,
                 }}
               >
-                &ldquo;Steady craftsmanship, honest trade, and fresh racks every season — from our One Town showroom to yours.&rdquo;
-              </blockquote>
+                <blockquote
+                  style={{
+                    fontFamily: "var(--display-font)",
+                    fontSize: "clamp(1.26rem, 2.2vw, 1.7rem)",
+                    fontStyle: "italic",
+                    lineHeight: 1.5,
+                    color: "var(--primary)",
+                    margin: 0,
+                  }}
+                >
+                  &ldquo;Steady craftsmanship, honest trade, and fresh racks every season — from our One Town showroom to yours.&rdquo;
+                </blockquote>
+                <p className="mono-meta" style={{ color: "var(--muted)", marginTop: 14 }}>
+                  Sri Lakshmi Ganapathi Enterprises
+                </p>
+              </div>
             </RevealBlock>
 
+            {/* Interactive 50+ Silk Dye Swatch Ribbon */}
             <RevealBlock immediate delay={0.28} y={10}>
-              <p className="mono-meta" style={{ color: "var(--muted)" }}>
-                Sri Lakshmi Ganapathi Enterprises
-              </p>
+              <div
+                className="legacy-glass-card"
+                style={{
+                  borderRadius: "var(--radius-md)",
+                  padding: "14px 18px",
+                  maxWidth: 680,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 14,
+                }}
+              >
+                <div>
+                  <p className="mono-meta" style={{ color: "var(--secondary)", fontSize: "0.66rem" }}>
+                    Couture Dye Spectrum
+                  </p>
+                  <p
+                    style={{
+                      fontSize: "0.88rem",
+                      fontWeight: 600,
+                      color: "var(--primary)",
+                      marginTop: 2,
+                    }}
+                  >
+                    {activeSwatch.label}
+                  </p>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Preview showroom silk shades"
+                  style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}
+                >
+                  {SILK_DYE_SWATCHES.map((swatch) => {
+                    const selected = activeSwatch.id === swatch.id;
+                    return (
+                      <motion.button
+                        key={swatch.id}
+                        type="button"
+                        whileHover={{ scale: 1.12, y: -2 }}
+                        whileTap={{ scale: 0.94 }}
+                        transition={{ duration: 0.18, ease: STORE_EASE }}
+                        onClick={() => setActiveSwatch(swatch)}
+                        aria-label={`Select ${swatch.label} shade`}
+                        aria-pressed={selected}
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: "50%",
+                          cursor: "pointer",
+                          border: selected
+                            ? "2px solid var(--primary)"
+                            : "2px solid rgba(255, 255, 255, 0.9)",
+                          background: `radial-gradient(circle at 32% 30%, rgba(255,255,255,0.42), ${swatch.primary} 68%)`,
+                          boxShadow: selected
+                            ? `0 0 0 3px ${swatch.tint}, 0 4px 10px rgba(36, 8, 23, 0.16)`
+                            : "0 2px 6px rgba(36, 8, 23, 0.12)",
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
             </RevealBlock>
           </div>
         </div>
       </section>
 
-      {/* Open Hairline Numbers */}
-      <section style={{ paddingBlock: "clamp(32px, 5vw, 52px)" }}>
+      {/* Jewel-Tinted Stat Cards */}
+      <section style={{ position: "relative", zIndex: 2, paddingBlock: "clamp(24px, 4vw, 40px)" }}>
         <div className="section-container">
           <RevealBlock>
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                gap: "clamp(24px, 4vw, 40px)",
-                borderTop: "1px solid var(--border)",
-                borderBottom: "1px solid var(--border)",
-                paddingBlock: "clamp(28px, 4vw, 44px)",
-                textAlign: "center",
+                gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                gap: "clamp(16px, 2.5vw, 26px)",
               }}
             >
-              <div>
+              <div
+                className="legacy-glass-card"
+                style={{
+                  borderRadius: "var(--radius-md)",
+                  padding: "clamp(22px, 3vw, 32px) 20px",
+                  textAlign: "center",
+                  borderTop: "2.5px solid var(--teal)",
+                }}
+              >
                 <p
                   style={{
                     fontFamily: "var(--display-font)",
                     fontSize: "clamp(2.4rem, 4.4vw, 3.6rem)",
                     fontStyle: "italic",
                     fontWeight: 600,
-                    color: "var(--primary)",
+                    color: "var(--teal)",
                     lineHeight: 1,
                   }}
                 >
-                  <AnimatedStat value={50} /><span style={{ color: "var(--secondary)" }}>+</span>
+                  <AnimatedStat value={50} />
+                  <span style={{ color: "var(--secondary)" }}>+</span>
                 </p>
                 <p className="mono-meta" style={{ color: "var(--muted)", marginTop: 10 }}>
                   Legging Shades
                 </p>
               </div>
-              <div>
+
+              <div
+                className="legacy-glass-card"
+                style={{
+                  borderRadius: "var(--radius-md)",
+                  padding: "clamp(22px, 3vw, 32px) 20px",
+                  textAlign: "center",
+                  borderTop: "2.5px solid var(--secondary)",
+                }}
+              >
                 <p
                   style={{
                     fontFamily: "var(--display-font)",
@@ -128,20 +442,30 @@ export default function AboutClient() {
                     lineHeight: 1,
                   }}
                 >
-                  <AnimatedStat value={10} /> <span style={{ fontSize: "0.52em", color: "var(--secondary)" }}>Days</span>
+                  <AnimatedStat value={10} />{" "}
+                  <span style={{ fontSize: "0.52em", color: "var(--secondary)" }}>Days</span>
                 </p>
                 <p className="mono-meta" style={{ color: "var(--muted)", marginTop: 10 }}>
                   Fresh Stock Cycle
                 </p>
               </div>
-              <div>
+
+              <div
+                className="legacy-glass-card"
+                style={{
+                  borderRadius: "var(--radius-md)",
+                  padding: "clamp(22px, 3vw, 32px) 20px",
+                  textAlign: "center",
+                  borderTop: "2.5px solid var(--crimson)",
+                }}
+              >
                 <p
                   style={{
                     fontFamily: "var(--display-font)",
                     fontSize: "clamp(2.4rem, 4.4vw, 3.6rem)",
                     fontStyle: "italic",
                     fontWeight: 600,
-                    color: "var(--primary)",
+                    color: "var(--crimson)",
                     lineHeight: 1,
                   }}
                 >
@@ -156,17 +480,27 @@ export default function AboutClient() {
         </div>
       </section>
 
-      {/* Broadsheet Asymmetric Ledger */}
-      <section style={{ paddingTop: "clamp(32px, 5vw, 56px)" }}>
-        <div className="section-container">
+      {/* Jewel-Spined Glass Broadsheet Ledger */}
+      <section style={{ position: "relative", zIndex: 2, paddingTop: "clamp(20px, 3.5vw, 36px)" }}>
+        <div className="section-container" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {BROADSHEET_NOTES.map((item, idx) => (
             <RevealBlock key={item.num} delay={idx * 0.06} y={16}>
-              <div className="atelier-row">
+              <div
+                className="atelier-row legacy-glass-card"
+                style={{
+                  borderRadius: "var(--radius-md)",
+                  borderTop: "1px solid rgba(68, 18, 43, 0.11)",
+                  borderBottom: "1px solid rgba(68, 18, 43, 0.11)",
+                  borderLeft: `3.5px solid ${item.accent}`,
+                  paddingInline: "clamp(18px, 3vw, 30px)",
+                  background: `linear-gradient(120deg, ${item.wash} 0%, rgba(255, 255, 255, 0.72) 45%, rgba(250, 246, 239, 0.56) 100%)`,
+                }}
+              >
                 <span className="mono-meta" style={{ color: item.accent, fontWeight: 700 }}>
                   {item.num}
                 </span>
                 <div>
-                  <p className="mono-meta" style={{ color: "var(--muted-light)", fontSize: "0.62rem", marginBottom: 4 }}>
+                  <p className="mono-meta" style={{ color: item.accent, fontSize: "0.62rem", marginBottom: 4 }}>
                     {item.tag}
                   </p>
                   <h2 className="h3-card" style={{ fontSize: "1.45rem" }}>

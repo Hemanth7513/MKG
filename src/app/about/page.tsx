@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     description:
       "Exclusive wholesale ladies wear in One Town, Vijayawada.",
     url: `${SITE_URL}/about`,
-    images: [{ url: "/images/lehanga.png", width: 505, height: 1024 }],
+    images: [{ url: "/logo.png", width: 512, height: 512 }],
   },
 };
 

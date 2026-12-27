@@ -46,6 +46,10 @@ export const CHAT_LABELS: Record<
   {
     title: string;
     subtitle: string;
+    statusReady: string;
+    copyAddress: string;
+    copyPhone: string;
+    copied: string;
     placeholder: string;
     send: string;
     close: string;
@@ -66,6 +70,10 @@ export const CHAT_LABELS: Record<
   en: {
     title: "MK Assistant",
     subtitle: "English · Telugu · Hindi",
+    statusReady: "Showroom Desk · Ready",
+    copyAddress: "Copy Address",
+    copyPhone: "Copy Number",
+    copied: "Copied ✓",
     placeholder: "Ask in English, Telugu, or Hindi…",
     send: "Send message",
     close: "Close chat",
@@ -85,6 +93,10 @@ export const CHAT_LABELS: Record<
   hi: {
     title: "एमके सहायक",
     subtitle: "हिन्दी · अंग्रेजी · तेलुगु",
+    statusReady: "शोरूम डेस्क · ऑनलाइन",
+    copyAddress: "पता कॉपी करें",
+    copyPhone: "नंबर कॉपी करें",
+    copied: "कॉपी हो गया ✓",
     placeholder: "हिंदी, अंग्रेजी या तेलुगु में पूछें…",
     send: "संदेश भेजें",
     close: "चैट बंद करें",
@@ -104,6 +116,10 @@ export const CHAT_LABELS: Record<
   te: {
     title: "MK అసిస్టెంట్",
     subtitle: "తెలుగు · ఇంగ్లీష్ · హిందీ",
+    statusReady: "షోరూమ్ డెస్క్ · సిద్ధంగా ఉంది",
+    copyAddress: "చిరునామా కాపీ",
+    copyPhone: "నంబర్ కాపీ",
+    copied: "కాపీ అయింది ✓",
     placeholder: "తెలుగు, ఇంగ్లీష్ లేదా హిందీలో అడగండి…",
     send: "సందేశం పంపండి",
     close: "చాట్ మూసివేయండి",

@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { getFormattedAddress } from "@/lib/business";
 import {
   CHAT_GREETINGS,
   CHAT_LABELS,
@@ -15,12 +17,18 @@ import {
 import { resolveChatReply } from "@/lib/chatbot/engine";
 import { CloseIcon } from "@/components/ui/Icons";
 
+interface ChatCopyPayload {
+  kind: "address" | "phone";
+  value: string;
+}
+
 interface ChatMessage {
   id: string;
   from: "bot" | "user";
   text: string;
   isWelcome?: boolean;
   actions?: readonly ChatAction[];
+  copy?: ChatCopyPayload;
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -78,6 +86,16 @@ function FormattedText({ text }: { text: string }) {
   );
 }
 
+function getCopyPayload(intentId: ChatIntentId | "fallback"): ChatCopyPayload | undefined {
+  if (intentId === "location") {
+    return { kind: "address", value: getFormattedAddress() };
+  }
+  if (intentId === "phone" || intentId === "owners") {
+    return { kind: "phone", value: "+91 94903 35556" };
+  }
+  return undefined;
+}
+
 export default function ChatBotPanel({
   open,
   onClose,
@@ -85,6 +103,7 @@ export default function ChatBotPanel({
   open: boolean;
   onClose: () => void;
 }) {
+  const pathname = usePathname();
   const [chatLang, setChatLang] = useState<ChatLang>("en");
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     { id: "welcome", from: "bot", text: CHAT_GREETINGS.en, isWelcome: true },
@@ -95,12 +114,30 @@ export default function ChatBotPanel({
   const [lastIntent, setLastIntent] = useState<ChatIntentId | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [micNotice, setMicNotice] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const replyTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const msgSeqRef = useRef(1);
+
+  const quickReplies = useMemo(() => {
+    const base = [...CHAT_QUICK_REPLIES[chatLang]];
+    if (pathname?.startsWith("/collections")) {
+      // Prioritize wholesale policy & collections when browsing catalogues
+      const ordered = [base[3], base[0], base[2], base[1], base[4]].filter(Boolean);
+      return ordered;
+    }
+    if (pathname?.startsWith("/contact")) {
+      // Prioritize showroom address & timings on contact page
+      const ordered = [base[1], base[2], base[4], base[0], base[3]].filter(Boolean);
+      return ordered;
+    }
+    return base;
+  }, [chatLang, pathname]);
 
   const stopRecognition = useCallback(() => {
     const rec = recognitionRef.current;
@@ -166,6 +203,9 @@ export default function ChatBotPanel({
       if (replyTimerRef.current !== null) {
         window.clearTimeout(replyTimerRef.current);
       }
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
   }, []);
 
@@ -214,14 +254,36 @@ export default function ChatBotPanel({
         const botId = `b-${msgSeqRef.current++}`;
         setMessages((prev) => [
           ...prev,
-          { id: botId, from: "bot", text: reply.text, actions: reply.actions },
+          {
+            id: botId,
+            from: "bot",
+            text: reply.text,
+            actions: reply.actions,
+            copy: getCopyPayload(reply.intentId),
+          },
         ]);
         setTyping(false);
         replyTimerRef.current = null;
-      }, 260);
+      }, 240);
     },
     [chatLang, lastIntent, stopRecognition]
   );
+
+  const handleCopy = async (msgId: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(msgId);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedId(null);
+        copyTimerRef.current = null;
+      }, 1600);
+    } catch {
+      // Clipboard unavailable in restricted contexts
+    }
+  };
 
   const handleToggleMic = () => {
     if (isListening) {
@@ -287,9 +349,17 @@ export default function ChatBotPanel({
     stopRecognition();
     setMicNotice(null);
     setLastIntent(null);
+    setCopiedId(null);
     setMessages([
-      { id: `welcome-${msgSeqRef.current++}`, from: "bot", text: CHAT_GREETINGS[chatLang], isWelcome: true },
+      {
+        id: `welcome-${msgSeqRef.current++}`,
+        from: "bot",
+        text: CHAT_GREETINGS[chatLang],
+        isWelcome: true,
+      },
     ]);
+    logRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    inputRef.current?.focus();
   };
 
   return (
@@ -300,37 +370,22 @@ export default function ChatBotPanel({
           role="dialog"
           aria-modal="false"
           aria-label={labels.dialogAria}
-          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          className="chat-panel-dialog"
+          initial={{ opacity: 0, y: 18, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 14, scale: 0.98 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          style={{
-            position: "fixed",
-            bottom: "max(82px, calc(env(safe-area-inset-bottom) + 74px))",
-            right: "max(14px, env(safe-area-inset-right))",
-            width: "min(390px, calc(100vw - 28px))",
-            height: "min(540px, calc(100vh - 118px))",
-            background: "rgba(255, 255, 255, 0.88)",
-            backdropFilter: "blur(24px) saturate(165%)",
-            WebkitBackdropFilter: "blur(24px) saturate(165%)",
-            border: "1px solid var(--border-gold)",
-            borderRadius: "var(--radius-md)",
-            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 24px 56px rgba(36, 8, 23, 0.28)",
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-            zIndex: 1700,
-          }}
+          exit={{ opacity: 0, y: 14, scale: 0.97 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* Smoked Satin Header */}
           <div
             style={{
-              background: "linear-gradient(135deg, rgba(36, 8, 23, 0.96) 0%, rgba(16, 48, 52, 0.94) 100%)",
+              background:
+                "linear-gradient(135deg, rgba(36, 8, 23, 0.94) 0%, rgba(16, 48, 52, 0.92) 100%)",
               padding: "12px 14px",
               display: "flex",
               alignItems: "center",
               gap: 10,
-              borderBottom: "1px solid rgba(236, 197, 114, 0.26)",
+              borderBottom: "1px solid rgba(236, 197, 114, 0.28)",
               flexShrink: 0,
             }}
           >
@@ -354,8 +409,28 @@ export default function ChatBotPanel({
             </div>
 
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ color: "#fdfcf7", fontWeight: 700, fontSize: "0.86rem", lineHeight: 1.2 }}>
+              <p
+                style={{
+                  color: "#fdfcf7",
+                  fontWeight: 700,
+                  fontSize: "0.86rem",
+                  lineHeight: 1.2,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
                 {labels.title}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    background: "#34d399",
+                    boxShadow: "0 0 8px rgba(52, 211, 153, 0.65)",
+                  }}
+                />
               </p>
               <p
                 style={{
@@ -366,7 +441,7 @@ export default function ChatBotPanel({
                   textOverflow: "ellipsis",
                 }}
               >
-                {labels.subtitle}
+                {labels.statusReady}
               </p>
             </div>
 
@@ -432,7 +507,7 @@ export default function ChatBotPanel({
               style={{
                 background: "transparent",
                 border: "1px solid rgba(255,255,255,0.22)",
-                color: "rgba(253,252,247,0.84)",
+                color: "rgba(253,252,247,0.88)",
                 borderRadius: "var(--radius-sm)",
                 padding: "4px 8px",
                 fontSize: "0.66rem",
@@ -465,8 +540,9 @@ export default function ChatBotPanel({
             </button>
           </div>
 
-          {/* Messages */}
+          {/* Translucent Glass Messages Viewport */}
           <div
+            ref={logRef}
             role="log"
             aria-live="polite"
             aria-relevant="additions"
@@ -477,16 +553,22 @@ export default function ChatBotPanel({
               padding: "14px",
               display: "flex",
               flexDirection: "column",
-              gap: 10,
-              background: "var(--background)",
+              gap: 11,
+              background:
+                "linear-gradient(180deg, rgba(250, 246, 239, 0.72) 0%, rgba(244, 236, 232, 0.6) 100%)",
             }}
           >
             {messages.map((msg) => {
               const isUser = msg.from === "user";
               const displayText = msg.isWelcome ? CHAT_GREETINGS[chatLang] : msg.text;
+              const isCopied = copiedId === msg.id;
+
               return (
-                <div
+                <motion.div
                   key={msg.id}
+                  initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -496,33 +578,41 @@ export default function ChatBotPanel({
                 >
                   <div
                     style={{
-                      maxWidth: "88%",
+                      maxWidth: "89%",
                       padding: "10px 13px",
                       borderRadius: "var(--radius-md)",
-                      background: isUser ? "var(--primary)" : "var(--surface)",
+                      background: isUser
+                        ? "linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%)"
+                        : "rgba(255, 255, 255, 0.78)",
                       color: isUser ? "#fdfcf7" : "var(--foreground)",
-                      border: isUser ? "1px solid var(--primary)" : "1px solid var(--border)",
+                      border: isUser
+                        ? "1px solid var(--primary)"
+                        : "1px solid rgba(68, 18, 43, 0.12)",
+                      boxShadow: isUser
+                        ? "0 4px 14px rgba(68, 18, 43, 0.22)"
+                        : "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 14px rgba(36, 8, 23, 0.05)",
                       fontSize: "0.86rem",
                     }}
                   >
                     <FormattedText text={displayText} />
                   </div>
 
-                  {msg.actions && msg.actions.length > 0 && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxWidth: "92%" }}>
-                      {msg.actions.map((act) => {
+                  {((msg.actions && msg.actions.length > 0) || msg.copy) && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxWidth: "94%" }}>
+                      {msg.actions?.map((act) => {
                         const isInternal = act.href.startsWith("/");
                         const style: React.CSSProperties = {
                           display: "inline-flex",
                           alignItems: "center",
                           padding: "6px 11px",
                           borderRadius: "var(--radius-sm)",
-                          background: "var(--surface)",
+                          background: "rgba(255, 255, 255, 0.84)",
                           border: "1px solid var(--border-gold)",
                           color: "var(--primary)",
                           textDecoration: "none",
                           fontSize: "0.74rem",
                           fontWeight: 600,
+                          boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9)",
                         };
                         return isInternal ? (
                           <Link key={act.label} href={act.href} onClick={handleClose} style={style}>
@@ -540,9 +630,54 @@ export default function ChatBotPanel({
                           </a>
                         );
                       })}
+
+                      {msg.copy && (
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleCopy(msg.id, msg.copy!.value)}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 5,
+                            padding: "6px 11px",
+                            borderRadius: "var(--radius-sm)",
+                            background: isCopied
+                              ? "rgba(15, 94, 99, 0.14)"
+                              : "rgba(15, 94, 99, 0.08)",
+                            border: `1px solid ${
+                              isCopied ? "rgba(15, 94, 99, 0.45)" : "rgba(15, 94, 99, 0.25)"
+                            }`,
+                            color: "var(--teal)",
+                            fontSize: "0.74rem",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="12"
+                            height="12"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                          </svg>
+                          {isCopied
+                            ? labels.copied
+                            : msg.copy.kind === "address"
+                            ? labels.copyAddress
+                            : labels.copyPhone}
+                        </motion.button>
+                      )}
                     </div>
                   )}
-                </div>
+                </motion.div>
               );
             })}
 
@@ -553,8 +688,8 @@ export default function ChatBotPanel({
                   alignSelf: "flex-start",
                   padding: "10px 14px",
                   borderRadius: "var(--radius-md)",
-                  background: "var(--surface)",
-                  border: "1px solid var(--border)",
+                  background: "rgba(255, 255, 255, 0.78)",
+                  border: "1px solid rgba(68, 18, 43, 0.12)",
                   display: "flex",
                   alignItems: "center",
                   gap: 5,
@@ -580,38 +715,30 @@ export default function ChatBotPanel({
             <div ref={bottomRef} />
           </div>
 
-          {/* Quick Replies */}
-          <div
-            style={{
-              display: "flex",
-              gap: 6,
-              overflowX: "auto",
-              padding: "8px 12px",
-              background: "var(--surface-subtle)",
-              borderTop: "1px solid var(--border-subtle)",
-              flexShrink: 0,
-            }}
-          >
-            {CHAT_QUICK_REPLIES[chatLang].map((qr) => (
-              <button
+          {/* Context-Aware Quick Replies */}
+          <div className="chat-quick-strip">
+            {quickReplies.map((qr) => (
+              <motion.button
                 key={qr}
                 type="button"
+                whileTap={{ scale: 0.96 }}
                 onClick={() => sendMessage(qr)}
                 style={{
                   flexShrink: 0,
                   padding: "6px 11px",
                   borderRadius: "var(--radius-sm)",
-                  border: "1px solid var(--border)",
-                  background: "var(--surface)",
+                  border: "1px solid rgba(68, 18, 43, 0.14)",
+                  background: "rgba(255, 255, 255, 0.85)",
                   color: "var(--primary)",
                   fontSize: "0.73rem",
                   fontWeight: 600,
                   cursor: "pointer",
                   whiteSpace: "nowrap",
+                  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9)",
                 }}
               >
                 {qr}
-              </button>
+              </motion.button>
             ))}
           </div>
 
@@ -621,7 +748,7 @@ export default function ChatBotPanel({
               style={{
                 padding: "6px 12px",
                 fontSize: "0.74rem",
-                background: isListening ? "var(--accent)" : "#fdf1f1",
+                background: isListening ? "rgba(244, 236, 232, 0.88)" : "#fdf1f1",
                 color: isListening ? "var(--primary)" : "var(--danger)",
                 borderTop: "1px solid var(--border-subtle)",
               }}
@@ -630,7 +757,7 @@ export default function ChatBotPanel({
             </div>
           )}
 
-          {/* Input Bar */}
+          {/* Frosted Input Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -640,8 +767,8 @@ export default function ChatBotPanel({
               display: "flex",
               gap: 8,
               padding: "10px 12px",
-              background: "var(--surface)",
-              borderTop: "1px solid var(--border)",
+              background: "rgba(255, 255, 255, 0.78)",
+              borderTop: "1px solid rgba(68, 18, 43, 0.1)",
               flexShrink: 0,
             }}
           >
@@ -655,7 +782,13 @@ export default function ChatBotPanel({
               placeholder={labels.placeholder}
               aria-label={labels.placeholder}
               className="field-input"
-              style={{ minHeight: 40, padding: "8px 11px", fontSize: "0.86rem", flex: 1 }}
+              style={{
+                minHeight: 40,
+                padding: "8px 11px",
+                fontSize: "0.86rem",
+                flex: 1,
+                background: "rgba(255, 255, 255, 0.88)",
+              }}
             />
 
             <button
@@ -663,12 +796,13 @@ export default function ChatBotPanel({
               onClick={handleToggleMic}
               aria-label={isListening ? labels.micStop : labels.micStart}
               aria-pressed={isListening}
+              className={isListening ? "chat-mic-listening" : undefined}
               style={{
                 width: 40,
                 height: 40,
                 borderRadius: "var(--radius-sm)",
-                border: `1px solid ${isListening ? "var(--danger)" : "var(--border)"}`,
-                background: isListening ? "var(--danger)" : "var(--background)",
+                border: `1px solid ${isListening ? "var(--danger)" : "rgba(68, 18, 43, 0.16)"}`,
+                background: isListening ? "var(--danger)" : "rgba(255, 255, 255, 0.88)",
                 color: isListening ? "#fff" : "var(--primary)",
                 display: "inline-flex",
                 alignItems: "center",
@@ -695,8 +829,9 @@ export default function ChatBotPanel({
               </svg>
             </button>
 
-            <button
+            <motion.button
               type="submit"
+              whileTap={input.trim() ? { scale: 0.94 } : undefined}
               disabled={!input.trim()}
               aria-label={labels.send}
               style={{
@@ -727,7 +862,7 @@ export default function ChatBotPanel({
                 <line x1="22" y1="2" x2="11" y2="13" />
                 <polygon points="22 2 15 22 11 13 2 9 22 2" />
               </svg>
-            </button>
+            </motion.button>
           </form>
         </motion.section>
       )}
