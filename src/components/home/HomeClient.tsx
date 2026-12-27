@@ -40,13 +40,18 @@ export default function HomeClient() {
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-  const contentY = useTransform(smoothScroll, [0, 1], [0, 40]);
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 110, damping: 26 });
+
+  const canvasScale = useTransform(smoothScroll, [0, 1], [1, 1.09]);
+  const line1X = useTransform(smoothScroll, [0, 1], [0, -42]);
+  const line2X = useTransform(smoothScroll, [0, 1], [0, 42]);
+  const contentY = useTransform(smoothScroll, [0, 1], [0, 46]);
+  const contentOpacity = useTransform(smoothScroll, [0, 0.85], [1, 0.2]);
   const ruleScaleX = useTransform(smoothScroll, [0, 0.7], [1, 0.45]);
 
   return (
     <main>
-      {/* ═══ ASYMMETRIC LIVING SILK & ZARI HERO (ZERO COLLECTION MEDIA, ZERO EXTRA NAV BUTTONS) ═══ */}
+      {/* ═══ SCROLL-SCRUBBED KINETIC SILK HERO (ZERO COLLECTION MEDIA, ZERO EXTRA NAV BUTTONS) ═══ */}
       <section
         ref={heroRef}
         style={{
@@ -60,7 +65,16 @@ export default function HomeClient() {
           background: "#1c0714",
         }}
       >
-        <SilkCanvas />
+        <motion.div
+          style={{
+            position: "absolute",
+            inset: 0,
+            scale: canvasScale,
+            willChange: "transform",
+          }}
+        >
+          <SilkCanvas />
+        </motion.div>
 
         <div
           className="section-container"
@@ -69,7 +83,8 @@ export default function HomeClient() {
           <motion.div
             style={{
               y: contentY,
-              maxWidth: 760,
+              opacity: contentOpacity,
+              maxWidth: 880,
               display: "flex",
               flexDirection: "column",
               gap: "clamp(16px, 2.4vw, 24px)",
@@ -92,24 +107,28 @@ export default function HomeClient() {
             <h1
               className="h1-hero"
               style={{
-                fontSize: "clamp(3.1rem, 8vw, 6.6rem)",
-                lineHeight: 0.94,
-                letterSpacing: "-0.028em",
+                fontSize: "clamp(3.3rem, 9vw, 7.6rem)",
+                lineHeight: 0.92,
+                letterSpacing: "-0.03em",
                 color: "#fff9f0",
-                textShadow: "0 4px 28px rgba(0, 0, 0, 0.3)",
+                textShadow: "0 6px 32px rgba(0, 0, 0, 0.34)",
               }}
             >
-              <MaskedLine immediate delay={0.12}>
-                <span>{t("hero_title_line1")}</span>
-              </MaskedLine>
-              <MaskedLine immediate delay={0.2}>
-                <span
-                  className="text-italic-gold"
-                  style={{ color: "var(--secondary-light)" }}
-                >
-                  {t("hero_title_line2")}
-                </span>
-              </MaskedLine>
+              <motion.div style={{ x: line1X }}>
+                <MaskedLine immediate delay={0.12}>
+                  <span>{t("hero_title_line1")}</span>
+                </MaskedLine>
+              </motion.div>
+              <motion.div style={{ x: line2X }}>
+                <MaskedLine immediate delay={0.2}>
+                  <span
+                    className="text-italic-gold"
+                    style={{ color: "var(--secondary-light)" }}
+                  >
+                    {t("hero_title_line2")}
+                  </span>
+                </MaskedLine>
+              </motion.div>
             </h1>
 
             <motion.div
@@ -118,7 +137,7 @@ export default function HomeClient() {
               animate={{ scaleX: 1, opacity: 1 }}
               transition={{ duration: 0.75, delay: 0.28, ease: STORE_EASE }}
               style={{
-                width: 112,
+                width: 120,
                 height: 1.5,
                 background:
                   "linear-gradient(90deg, var(--secondary-light), transparent)",
@@ -132,7 +151,7 @@ export default function HomeClient() {
                 style={{
                   maxWidth: 520,
                   fontSize: "clamp(1.02rem, 1.3vw, 1.16rem)",
-                  color: "rgba(255, 249, 240, 0.84)",
+                  color: "rgba(255, 249, 240, 0.85)",
                   lineHeight: 1.78,
                 }}
               >

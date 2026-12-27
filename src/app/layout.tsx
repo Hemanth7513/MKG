@@ -9,6 +9,9 @@ import Footer from "@/components/Footer";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
 import ChatBot from "@/components/ChatBot";
 import ScrollToTop from "@/components/ScrollToTop";
+import SmoothScroll from "@/components/SmoothScroll";
+import EditorialCursor from "@/components/EditorialCursor";
+import SilkCurtainIntro from "@/components/SilkCurtainIntro";
 import { BUSINESS, SITE_URL } from "@/lib/business";
 
 const cormorant = Cormorant_Garamond({
@@ -143,6 +146,9 @@ export default function RootLayout({
         />
         <MotionConfig reducedMotion="user">
           <LanguageProvider>
+            <SmoothScroll />
+            <EditorialCursor />
+            <SilkCurtainIntro />
             <ScrollProgressBar />
             <Navbar />
             <div id="main-content">{children}</div>

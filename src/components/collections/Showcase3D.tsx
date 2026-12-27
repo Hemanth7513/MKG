@@ -182,6 +182,7 @@ export default function Showcase3D({
                 }}
               >
                 <div
+                  data-cursor={isCenter ? "drag" : undefined}
                   onPointerMove={isCenter ? handlePointerMove : undefined}
                   onPointerLeave={isCenter ? handlePointerLeave : undefined}
                   style={{
@@ -230,6 +231,7 @@ export default function Showcase3D({
                   {isCenter && (
                     <motion.button
                       type="button"
+                      data-cursor="view"
                       whileHover={{ scale: 1.08 }}
                       whileTap={{ scale: 0.94 }}
                       className="zoom-trigger"
