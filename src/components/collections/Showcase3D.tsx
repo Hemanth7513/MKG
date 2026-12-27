@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
 import { useLanguage } from "@/components/LanguageContext";
 import { ArrowLeftIcon, ArrowRightIcon, ExpandIcon } from "@/components/ui/Icons";
@@ -32,9 +32,9 @@ export default function Showcase3D({
   const { t } = useLanguage();
   const prefersReduced = useReducedMotion();
   const [viewport, setViewport] = useState({ perspective: 1320, spread: 315 });
-  const [pointer, setPointer] = useState({ x: 50, y: 35, rx: 0, ry: 0, active: false });
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
   const zariPathRef = useRef<SVGPathElement>(null);
   const echoPathRef = useRef<SVGPathElement>(null);
   const thirdPathRef = useRef<SVGPathElement>(null);
@@ -43,6 +43,12 @@ export default function Showcase3D({
   const wheelLockRef = useRef<number>(0);
   const didDragRef = useRef(false);
   const prevIndexRef = useRef(activeIndex);
+
+  // Compositor-only tilt motion values (zero React re-renders during pointer move)
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+  const tiltRx = useSpring(rawRx, { stiffness: 260, damping: 26, mass: 0.4 });
+  const tiltRy = useSpring(rawRy, { stiffness: 260, damping: 26, mass: 0.4 });
 
   // Continuous flow + spring tension refs (updated via RAF without React re-renders)
   const pullRef = useRef(0);
@@ -85,7 +91,6 @@ export default function Showcase3D({
     const tipX = cx + clampedPull * 0.72;
     const sag = Math.abs(clampedPull) * 0.3;
 
-    // Gentle continuous slow wave undulations mixed with live pull tension
     const wave1 = Math.sin(phase) * 26;
     const wave2 = Math.cos(phase * 0.78 + 1.1) * 32;
     const wave3 = Math.sin(phase * 0.62 + 2.3) * 24;
@@ -101,8 +106,11 @@ export default function Showcase3D({
     node.setAttribute("cy", String(midY - sag * 0.42 + wave3 * 0.45));
   }, []);
 
-  // Continuous slow flowing wave loop + spring tension + scroll reaction
+  // Viewport-gated slow flowing wave loop + spring tension + scroll reaction
   useEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
+
     const onScroll = () => {
       scrollTargetRef.current = window.scrollY * 0.008;
     };
@@ -118,7 +126,13 @@ export default function Showcase3D({
       };
     }
 
+    let inView = true;
+
     const step = () => {
+      if (!inView) {
+        rafRef.current = 0;
+        return;
+      }
       if (!document.hidden) {
         phaseRef.current += 0.012;
         scrollSmoothRef.current += (scrollTargetRef.current - scrollSmoothRef.current) * 0.06;
@@ -138,8 +152,23 @@ export default function Showcase3D({
       rafRef.current = requestAnimationFrame(step);
     };
 
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView && rafRef.current === 0) {
+          rafRef.current = requestAnimationFrame(step);
+        } else if (!inView && rafRef.current !== 0) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+      },
+      { threshold: 0 }
+    );
+    io.observe(stageEl);
+
     rafRef.current = requestAnimationFrame(step);
     return () => {
+      io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (rafRef.current) {
@@ -195,17 +224,21 @@ export default function Showcase3D({
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    setPointer({
-      x: px * 100,
-      y: py * 100,
-      rx: (0.5 - py) * 9,
-      ry: (px - 0.5) * 10,
-      active: true,
-    });
+    rawRx.set((0.5 - py) * 9);
+    rawRy.set((px - 0.5) * 10);
+    if (sheenRef.current) {
+      sheenRef.current.style.setProperty("--sx", `${(px * 100).toFixed(1)}%`);
+      sheenRef.current.style.setProperty("--sy", `${(py * 100).toFixed(1)}%`);
+      sheenRef.current.style.opacity = "1";
+    }
   };
 
   const handlePointerLeave = () => {
-    setPointer((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
+    rawRx.set(0);
+    rawRy.set(0);
+    if (sheenRef.current) {
+      sheenRef.current.style.opacity = "0";
+    }
   };
 
   const activeItem = items[activeIndex];
@@ -272,31 +305,10 @@ export default function Showcase3D({
               <stop offset="100%" stopColor="#b58124" stopOpacity="0.22" />
             </linearGradient>
           </defs>
-          <path
-            ref={zariPathRef}
-            fill="none"
-            stroke="url(#zari-thread-grad)"
-            strokeWidth="2.1"
-          />
-          <path
-            ref={echoPathRef}
-            fill="none"
-            stroke="rgba(142, 27, 53, 0.56)"
-            strokeWidth="1.65"
-          />
-          <path
-            ref={thirdPathRef}
-            fill="none"
-            stroke="rgba(15, 94, 99, 0.54)"
-            strokeWidth="1.5"
-          />
-          <circle
-            ref={stitchNodeRef}
-            r="3.8"
-            fill="#ecc572"
-            stroke="#44122b"
-            strokeWidth="1.35"
-          />
+          <path ref={zariPathRef} fill="none" stroke="url(#zari-thread-grad)" strokeWidth="2.1" />
+          <path ref={echoPathRef} fill="none" stroke="rgba(142, 27, 53, 0.56)" strokeWidth="1.65" />
+          <path ref={thirdPathRef} fill="none" stroke="rgba(15, 94, 99, 0.54)" strokeWidth="1.5" />
+          <circle ref={stitchNodeRef} r="3.8" fill="#ecc572" stroke="#44122b" strokeWidth="1.35" />
         </svg>
 
         {/* Grounded ambient floor shadow beneath active card */}
@@ -311,8 +323,7 @@ export default function Showcase3D({
             height: 28,
             borderRadius: "50%",
             background:
-              "radial-gradient(ellipse at center, rgba(36, 8, 23, 0.24) 0%, rgba(36, 8, 23, 0.06) 52%, transparent 76%)",
-            filter: "blur(6px)",
+              "radial-gradient(ellipse at center, rgba(36, 8, 23, 0.22) 0%, rgba(36, 8, 23, 0.05) 55%, transparent 78%)",
             pointerEvents: "none",
           }}
         />
@@ -334,13 +345,6 @@ export default function Showcase3D({
             const absOffset = Math.abs(offset);
             const isCenter = offset === 0;
             const isVisible = absOffset <= 2;
-
-            const depthFilter = isCenter
-              ? "none"
-              : absOffset === 1
-                ? "blur(0.8px) brightness(0.95)"
-                : "blur(2.2px) brightness(0.88)";
-
             const arcY = absOffset * absOffset * 9;
 
             return (
@@ -384,30 +388,24 @@ export default function Showcase3D({
                   x: offset * viewport.spread,
                   y: arcY,
                   z: isCenter ? 72 : absOffset === 1 ? -96 : -210,
-                  rotateY: isCenter ? pointer.ry : offset * -22,
-                  rotateX: isCenter ? pointer.rx : 0,
+                  rotateY: isCenter ? 0 : offset * -22,
                   scale: isCenter ? 1 : absOffset === 1 ? 0.85 : 0.72,
                   opacity: isCenter ? 1 : absOffset === 1 ? 0.82 : isVisible ? 0.44 : 0,
                 }}
-                transition={
-                  isCenter && pointer.active
-                    ? { type: "spring", stiffness: 320, damping: 28, mass: 0.4 }
-                    : { type: "spring", stiffness: 240, damping: 28, mass: 0.9 }
-                }
+                transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.85 }}
                 style={{
                   position: "absolute",
                   inset: 0,
                   zIndex: items.length - absOffset,
                   cursor: isCenter ? "grab" : "pointer",
                   pointerEvents: isVisible ? "auto" : "none",
-                  filter: depthFilter,
                   willChange: "transform, opacity",
                 }}
               >
-                <div
+                <motion.div
                   onPointerMove={isCenter ? handlePointerMove : undefined}
                   onPointerLeave={isCenter ? handlePointerLeave : undefined}
-                  className={isCenter ? "luminous-frame" : undefined}
+                  className={isCenter ? "luminous-frame showcase-center-card" : undefined}
                   style={{
                     position: "relative",
                     width: "100%",
@@ -420,6 +418,9 @@ export default function Showcase3D({
                       : "1px solid var(--border)",
                     boxShadow: isCenter ? "var(--shadow-lg)" : "var(--shadow-xs)",
                     background: "var(--surface-subtle)",
+                    rotateX: isCenter ? tiltRx : 0,
+                    rotateY: isCenter ? tiltRy : 0,
+                    transformStyle: "preserve-3d",
                     transition: "box-shadow 0.35s ease, border-color 0.35s ease",
                   }}
                 >
@@ -439,25 +440,27 @@ export default function Showcase3D({
                       fill
                       sizes="320px"
                       priority={absOffset <= 1}
+                      className={isCenter ? "showcase-center-img" : undefined}
                       style={{
                         objectFit: "cover",
                         objectPosition: "top center",
                         transition: "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
-                        transform: isCenter && pointer.active ? "scale(1.04)" : "scale(1)",
                       }}
                     />
 
-                    {/* Pointer-tracking radial gold sheen */}
+                    {/* Pointer-tracking radial gold sheen (zero React re-renders) */}
                     {isCenter && (
                       <div
+                        ref={sheenRef}
                         aria-hidden="true"
                         style={{
                           position: "absolute",
                           inset: 0,
                           pointerEvents: "none",
-                          opacity: pointer.active ? 1 : 0,
+                          opacity: 0,
                           transition: "opacity 0.32s ease",
-                          background: `radial-gradient(260px circle at ${pointer.x}% ${pointer.y}%, rgba(215, 182, 101, 0.24), transparent 68%)`,
+                          background:
+                            "radial-gradient(260px circle at var(--sx, 50%) var(--sy, 35%), rgba(215, 182, 101, 0.24), transparent 68%)",
                         }}
                       />
                     )}
@@ -512,7 +515,7 @@ export default function Showcase3D({
                       </p>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </motion.div>
             );
           })}
@@ -541,13 +544,7 @@ export default function Showcase3D({
           <ArrowLeftIcon size={16} />
         </motion.button>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-          }}
-        >
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span
             className="tabular-nums"
             style={{

@@ -108,8 +108,8 @@ export default function CollectionsClient() {
             maxHeight: 680,
             borderRadius: "50%",
             y: wash1Y,
-            filter: "blur(72px)",
-            background: `radial-gradient(circle, ${washA} 0%, transparent 72%)`,
+            willChange: "transform",
+            background: `radial-gradient(circle, ${washA} 0%, ${washA.replace(/[\d.]+\)$/, "0.04)")} 44%, transparent 72%)`,
             transition: "background 0.8s ease",
           }}
         />
@@ -124,8 +124,8 @@ export default function CollectionsClient() {
             maxHeight: 640,
             borderRadius: "50%",
             y: wash2Y,
-            filter: "blur(72px)",
-            background: `radial-gradient(circle, ${washB} 0%, transparent 72%)`,
+            willChange: "transform",
+            background: `radial-gradient(circle, ${washB} 0%, ${washB.replace(/[\d.]+\)$/, "0.04)")} 44%, transparent 72%)`,
             transition: "background 0.8s ease",
           }}
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -18,7 +18,7 @@ export default function Navbar() {
   const [navState, setNavState] = useState({ scrolled: false, heroCrossed: false });
   const [cardOpen, setCardOpen] = useState(false);
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
-  const [spotlight, setSpotlight] = useState({ x: 50, active: false });
+  const spotlightRef = useRef<HTMLDivElement>(null);
   const [collectionCategory, setCollectionCategory] = useState<string | null>(null);
   const mobileMenuOpen = mobileMenuPath === pathname;
   const { scrolled, heroCrossed } = navState;
@@ -34,7 +34,9 @@ export default function Navbar() {
   };
 
   useEffect(() => {
+    let raf = 0;
     const updateScrollState = () => {
+      raf = 0;
       const nextScrolled = window.scrollY > 24;
       let nextHeroCrossed = false;
       if (isHome) {
@@ -50,12 +52,18 @@ export default function Navbar() {
       );
     };
 
+    const scheduleUpdate = () => {
+      if (raf !== 0) return;
+      raf = requestAnimationFrame(updateScrollState);
+    };
+
     updateScrollState();
-    window.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState, { passive: true });
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
+      if (raf !== 0) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, [isHome, pathname]);
 
@@ -120,27 +128,29 @@ export default function Navbar() {
           mobileMenuOpen ? " menu-open" : ""
         }`}
         onPointerMove={(e) => {
-          if (e.pointerType !== "mouse") return;
+          if (e.pointerType !== "mouse" || !spotlightRef.current) return;
           const rect = e.currentTarget.getBoundingClientRect();
-          setSpotlight({
-            x: ((e.clientX - rect.left) / rect.width) * 100,
-            active: true,
-          });
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          spotlightRef.current.style.setProperty("--spot-x", `${x.toFixed(1)}%`);
+          spotlightRef.current.style.opacity = "1";
         }}
-        onPointerLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
+        onPointerLeave={() => {
+          if (spotlightRef.current) spotlightRef.current.style.opacity = "0";
+        }}
       >
-        {/* Whisper-soft Specular Glass Sheen */}
+        {/* Whisper-soft Specular Glass Sheen (zero-rerender CSS var) */}
         <div
+          ref={spotlightRef}
           aria-hidden="true"
           style={{
             position: "absolute",
             inset: 0,
             pointerEvents: "none",
-            opacity: spotlight.active ? 1 : 0,
+            opacity: 0,
             transition: "opacity 0.35s ease",
             background: glassLight
-              ? `radial-gradient(360px circle at ${spotlight.x}% 50%, rgba(181, 129, 36, 0.16), rgba(255, 255, 255, 0.28) 38%, transparent 72%)`
-              : `radial-gradient(380px circle at ${spotlight.x}% 50%, rgba(255, 244, 214, 0.18), rgba(236, 197, 114, 0.12) 40%, transparent 72%)`,
+              ? "radial-gradient(360px circle at var(--spot-x, 50%) 50%, rgba(181, 129, 36, 0.16), rgba(255, 255, 255, 0.28) 38%, transparent 72%)"
+              : "radial-gradient(380px circle at var(--spot-x, 50%) 50%, rgba(255, 244, 214, 0.18), rgba(236, 197, 114, 0.12) 40%, transparent 72%)",
           }}
         />
         <div className="section-container header-inner" style={{ position: "relative", zIndex: 1 }}>

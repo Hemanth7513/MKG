@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import Image from "next/image";
 import { useLanguage } from "./LanguageContext";
 import { CloseIcon } from "@/components/ui/Icons";
@@ -15,15 +15,22 @@ export default function VisitingCardFlip({
 }) {
   const { t } = useLanguage();
   const [isFlipped, setIsFlipped] = useState(false);
-  const [foil, setFoil] = useState({ x: 50, y: 50, rx: 0, ry: 0, active: false });
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const frontSheenRef = useRef<HTMLDivElement>(null);
+  const backSheenRef = useRef<HTMLDivElement>(null);
+
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+  const tiltRx = useSpring(rawRx, { stiffness: 260, damping: 24, mass: 0.45 });
+  const tiltRy = useSpring(rawRy, { stiffness: 260, damping: 24, mass: 0.45 });
 
   const handleClose = useCallback(() => {
     setIsFlipped(false);
-    setFoil({ x: 50, y: 50, rx: 0, ry: 0, active: false });
+    rawRx.set(0);
+    rawRy.set(0);
     onClose();
-  }, [onClose]);
+  }, [onClose, rawRx, rawRy]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -99,17 +106,28 @@ export default function VisitingCardFlip({
                 const rect = e.currentTarget.getBoundingClientRect();
                 const px = (e.clientX - rect.left) / rect.width;
                 const py = (e.clientY - rect.top) / rect.height;
-                setFoil({
-                  x: px * 100,
-                  y: py * 100,
-                  rx: (0.5 - py) * 10,
-                  ry: (px - 0.5) * 12,
-                  active: true,
-                });
+                rawRx.set((0.5 - py) * 10);
+                rawRy.set((px - 0.5) * 12);
+                const xPct = `${(px * 100).toFixed(1)}%`;
+                const yPct = `${(py * 100).toFixed(1)}%`;
+                const backXPct = `${((1 - px) * 100).toFixed(1)}%`;
+                if (frontSheenRef.current) {
+                  frontSheenRef.current.style.setProperty("--fx", xPct);
+                  frontSheenRef.current.style.setProperty("--fy", yPct);
+                  frontSheenRef.current.style.opacity = isFlipped ? "0" : "1";
+                }
+                if (backSheenRef.current) {
+                  backSheenRef.current.style.setProperty("--fx", backXPct);
+                  backSheenRef.current.style.setProperty("--fy", yPct);
+                  backSheenRef.current.style.opacity = isFlipped ? "1" : "0";
+                }
               }}
-              onPointerLeave={() =>
-                setFoil((f) => ({ ...f, rx: 0, ry: 0, active: false }))
-              }
+              onPointerLeave={() => {
+                rawRx.set(0);
+                rawRy.set(0);
+                if (frontSheenRef.current) frontSheenRef.current.style.opacity = "0";
+                if (backSheenRef.current) backSheenRef.current.style.opacity = "0";
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -122,57 +140,64 @@ export default function VisitingCardFlip({
               aria-pressed={isFlipped}
             >
               <motion.div
-                className="visiting-card-inner"
-                animate={{
-                  rotateY: (isFlipped ? 180 : 0) + foil.ry,
-                  rotateX: foil.rx,
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  transformStyle: "preserve-3d",
+                  rotateX: tiltRx,
+                  rotateY: tiltRy,
                 }}
-                transition={
-                  foil.active
-                    ? { type: "spring", stiffness: 280, damping: 24, mass: 0.45 }
-                    : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
-                }
               >
-                <div className="visiting-card-face visiting-card-front">
-                  <Image
-                    src="/images/visiting-card-front.png"
-                    alt="Mohan Krishna Garments visiting card front"
-                    fill
-                    sizes="(max-width: 600px) 90vw, 480px"
-                    style={{ objectFit: "cover" }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      pointerEvents: "none",
-                      opacity: foil.active && !isFlipped ? 1 : 0,
-                      transition: "opacity 0.28s ease",
-                      background: `radial-gradient(240px circle at ${foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.26), transparent 65%)`,
-                    }}
-                  />
-                </div>
-                <div className="visiting-card-face visiting-card-back">
-                  <Image
-                    src="/images/visiting-card-back.png"
-                    alt="Mohan Krishna Garments visiting card back with verified phone numbers and Vijayawada showroom address"
-                    fill
-                    sizes="(max-width: 600px) 90vw, 480px"
-                    style={{ objectFit: "cover" }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      pointerEvents: "none",
-                      opacity: foil.active && isFlipped ? 1 : 0,
-                      transition: "opacity 0.28s ease",
-                      background: `radial-gradient(240px circle at ${100 - foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.24), transparent 65%)`,
-                    }}
-                  />
-                </div>
+                <motion.div
+                  className="visiting-card-inner"
+                  animate={{ rotateY: isFlipped ? 180 : 0 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="visiting-card-face visiting-card-front">
+                    <Image
+                      src="/images/visiting-card-front.png"
+                      alt="Mohan Krishna Garments visiting card front"
+                      fill
+                      sizes="(max-width: 600px) 90vw, 480px"
+                      style={{ objectFit: "cover" }}
+                    />
+                    <div
+                      ref={frontSheenRef}
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        pointerEvents: "none",
+                        opacity: 0,
+                        transition: "opacity 0.28s ease",
+                        background:
+                          "radial-gradient(240px circle at var(--fx, 50%) var(--fy, 50%), rgba(236, 197, 114, 0.26), transparent 65%)",
+                      }}
+                    />
+                  </div>
+                  <div className="visiting-card-face visiting-card-back">
+                    <Image
+                      src="/images/visiting-card-back.png"
+                      alt="Mohan Krishna Garments visiting card back with verified phone numbers and Vijayawada showroom address"
+                      fill
+                      sizes="(max-width: 600px) 90vw, 480px"
+                      style={{ objectFit: "cover" }}
+                    />
+                    <div
+                      ref={backSheenRef}
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        pointerEvents: "none",
+                        opacity: 0,
+                        transition: "opacity 0.28s ease",
+                        background:
+                          "radial-gradient(240px circle at var(--fx, 50%) var(--fy, 50%), rgba(236, 197, 114, 0.24), transparent 65%)",
+                      }}
+                    />
+                  </div>
+                </motion.div>
               </motion.div>
             </div>
 

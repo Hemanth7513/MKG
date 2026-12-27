@@ -12,7 +12,7 @@ const VERTEX_SHADER = `
 
 // GPU domain-warped liquid silk shader in Royal Plum, Sindoor Crimson, Peacock Teal & Zari Gold
 const FRAGMENT_SHADER = `
-  precision highp float;
+  precision mediump float;
   uniform vec2 u_resolution;
   uniform float u_time;
   uniform vec2 u_mouse;
@@ -37,9 +37,9 @@ const FRAGMENT_SHADER = `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
-      p = rot * p * 2.02;
+      p = rot * p * 2.04;
       a *= 0.5;
     }
     return v;
@@ -89,23 +89,18 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-interface SilkShaderCanvasProps {
-  scrollProgress?: number;
-}
-
-export default function SilkShaderCanvas({ scrollProgress = 0 }: SilkShaderCanvasProps) {
+export default function SilkShaderCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const scrollRef = useRef(scrollProgress);
   const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    scrollRef.current = scrollProgress;
-  }, [scrollProgress]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+    const gl = canvas.getContext("webgl", {
+      antialias: false,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
     if (!gl) return;
 
     const compile = (type: number, source: string) => {
@@ -156,38 +151,72 @@ export default function SilkShaderCanvas({ scrollProgress = 0 }: SilkShaderCanva
     let my = 0.45;
     let targetMx = 0.6;
     let targetMy = 0.45;
+    let scrollVal = 0;
     let rafId = 0;
+    let isInView = true;
     const startTime = performance.now();
 
     const resize = () => {
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
-      // Cap DPR at 1.5 for smooth 60fps shader performance across all screens
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      w = Math.max(1, Math.floor(rect.width * dpr));
-      h = Math.max(1, Math.floor(rect.height * dpr));
+      // Smooth painterly silk needs at most 1x pixel density; saves >50% GPU fill rate on Retina displays
+      const scale = Math.min(window.devicePixelRatio || 1, 1);
+      w = Math.max(1, Math.floor(rect.width * scale));
+      h = Math.max(1, Math.floor(rect.height * scale));
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
     };
 
     const render = (now: number) => {
-      mx += (targetMx - mx) * 0.05;
-      my += (targetMy - my) * 0.05;
+      mx += (targetMx - mx) * 0.06;
+      my += (targetMy - my) * 0.06;
+      const heroH = Math.max(window.innerHeight, 1);
+      const targetScroll = Math.min(1, Math.max(0, window.scrollY / heroH));
+      scrollVal += (targetScroll - scrollVal) * 0.12;
+
       gl.uniform2f(resLoc, w, h);
       gl.uniform1f(timeLoc, (now - startTime) * 0.001);
       gl.uniform2f(mouseLoc, mx, my);
-      gl.uniform1f(scrollLoc, scrollRef.current);
+      gl.uniform1f(scrollLoc, scrollVal);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
 
     const tick = (now: number) => {
+      if (!isInView) {
+        rafId = 0;
+        return;
+      }
       if (!document.hidden) render(now);
       rafId = requestAnimationFrame(tick);
     };
 
+    const startLoop = () => {
+      if (!prefersReduced && isInView && rafId === 0) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? true;
+        if (isInView) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0 }
+    );
+    io.observe(canvas);
+
     const onPointerMove = (e: PointerEvent) => {
+      if (!isInView || e.pointerType !== "mouse") return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       targetMx = (e.clientX - rect.left) / rect.width;
@@ -199,12 +228,11 @@ export default function SilkShaderCanvas({ scrollProgress = 0 }: SilkShaderCanva
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    if (!prefersReduced) {
-      rafId = requestAnimationFrame(tick);
-    }
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      io.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       gl.deleteBuffer(buf);

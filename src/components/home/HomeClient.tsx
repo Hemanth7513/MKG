@@ -1,14 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import SilkShaderCanvas from "./SilkShaderCanvas";
 import { MaskedLine, RevealBlock, STORE_EASE } from "@/components/ui/MotionPrimitives";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const LEDGER_ROWS = [
   {
@@ -37,66 +33,21 @@ const LEDGER_ROWS = [
 export default function HomeClient() {
   const { t } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
-  const heroCopyRef = useRef<HTMLDivElement>(null);
-  const line1Ref = useRef<HTMLDivElement>(null);
-  const line2Ref = useRef<HTMLDivElement>(null);
-  const [scrollVal, setScrollVal] = useState(0);
-  const [activeRow, setActiveRow] = useState<number | null>(null);
+  const prefersReduced = useReducedMotion();
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: heroRef.current,
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-        onUpdate: (self) => setScrollVal(self.progress),
-      });
-
-      if (line1Ref.current && line2Ref.current && heroCopyRef.current) {
-        gsap.to(line1Ref.current, {
-          x: -48,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-        gsap.to(line2Ref.current, {
-          x: 48,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-        gsap.to(heroCopyRef.current, {
-          y: 52,
-          opacity: 0.18,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, []);
+  const line1X = useTransform(scrollYProgress, [0, 1], [0, -44]);
+  const line2X = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.2]);
 
   return (
     <main>
-      {/* ═══ FULL-BLEED WEBG-L LIQUID SILK HERO + GSAP SCROLLTRIGGER ═══ */}
+      {/* ═══ FULL-BLEED WEBG-L LIQUID SILK HERO (COMPOSITOR SCROLL) ═══ */}
       <section
         ref={heroRef}
         style={{
@@ -110,19 +61,21 @@ export default function HomeClient() {
           background: "#1c0714",
         }}
       >
-        <SilkShaderCanvas scrollProgress={scrollVal} />
+        <SilkShaderCanvas />
 
         <div
           className="section-container"
           style={{ position: "relative", zIndex: 2 }}
         >
-          <div
-            ref={heroCopyRef}
+          <motion.div
             style={{
               maxWidth: 920,
               display: "flex",
               flexDirection: "column",
               gap: "clamp(16px, 2.2vw, 22px)",
+              y: prefersReduced ? 0 : copyY,
+              opacity: prefersReduced ? 1 : copyOpacity,
+              willChange: "transform, opacity",
             }}
           >
             <h1
@@ -135,12 +88,12 @@ export default function HomeClient() {
                 textShadow: "0 6px 32px rgba(0, 0, 0, 0.36)",
               }}
             >
-              <div ref={line1Ref}>
+              <motion.div style={{ x: prefersReduced ? 0 : line1X, willChange: "transform" }}>
                 <MaskedLine immediate delay={0.12}>
                   <span>{t("hero_title_line1")}</span>
                 </MaskedLine>
-              </div>
-              <div ref={line2Ref}>
+              </motion.div>
+              <motion.div style={{ x: prefersReduced ? 0 : line2X, willChange: "transform" }}>
                 <MaskedLine immediate delay={0.2}>
                   <span
                     className="text-italic-gold"
@@ -149,7 +102,7 @@ export default function HomeClient() {
                     {t("hero_title_line2")}
                   </span>
                 </MaskedLine>
-              </div>
+              </motion.div>
             </h1>
 
             <motion.div
@@ -178,11 +131,11 @@ export default function HomeClient() {
                 {t("hero_subtitle")}
               </p>
             </RevealBlock>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* ═══ HOVERSTAT-STYLE KINETIC ATELIER LEDGER (NO 3-COLUMN BOXES) ═══ */}
+      {/* ═══ HOVERSTAT-STYLE KINETIC ATELIER LEDGER (PURE CSS HOVER, ZERO RE-RENDERS) ═══ */}
       <section
         style={{
           background: "var(--background)",
@@ -191,71 +144,57 @@ export default function HomeClient() {
       >
         <div className="section-container">
           <div>
-            {LEDGER_ROWS.map((row, idx) => {
-              const hovered = activeRow === idx;
-              return (
-                <RevealBlock key={row.index} delay={idx * 0.06} y={16}>
-                  <div
-                    className="atelier-row"
-                    onMouseEnter={() => setActiveRow(idx)}
-                    onMouseLeave={() => setActiveRow(null)}
-                  >
-                    {/* Animated Accent Index */}
-                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <motion.span
-                        aria-hidden="true"
-                        animate={{ width: hovered ? 22 : 10 }}
-                        transition={{ duration: 0.28, ease: STORE_EASE }}
-                        style={{
-                          height: 2,
-                          background: row.accent,
-                          display: "inline-block",
-                        }}
-                      />
-                      <span
-                        className="mono-meta"
-                        style={{ color: row.accent, fontWeight: 700 }}
-                      >
-                        {row.index}
-                      </span>
-                    </div>
+            {LEDGER_ROWS.map((row, idx) => (
+              <RevealBlock key={row.index} delay={idx * 0.06} y={16}>
+                <div className="atelier-row">
+                  {/* Animated Accent Index */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <span
+                      aria-hidden="true"
+                      className="ledger-accent-bar"
+                      style={{ background: row.accent }}
+                    />
+                    <span
+                      className="mono-meta"
+                      style={{ color: row.accent, fontWeight: 700 }}
+                    >
+                      {row.index}
+                    </span>
+                  </div>
 
-                    {/* Title + Tag */}
-                    <div>
-                      <p
-                        className="mono-meta"
-                        style={{
-                          color: "var(--muted-light)",
-                          fontSize: "0.64rem",
-                          marginBottom: 4,
-                        }}
-                      >
-                        {row.tag}
-                      </p>
-                      <motion.h2
-                        className="h3-card"
-                        animate={{ x: hovered ? 6 : 0 }}
-                        transition={{ duration: 0.28, ease: STORE_EASE }}
-                        style={{ fontSize: "clamp(1.38rem, 2.2vw, 1.85rem)" }}
-                      >
-                        {row.title}
-                      </motion.h2>
-                    </div>
-
-                    {/* Concise Copy */}
+                  {/* Title + Tag */}
+                  <div>
                     <p
+                      className="mono-meta"
                       style={{
-                        fontSize: "0.95rem",
-                        color: "var(--muted)",
-                        lineHeight: 1.68,
+                        color: "var(--muted-light)",
+                        fontSize: "0.64rem",
+                        marginBottom: 4,
                       }}
                     >
-                      {row.desc}
+                      {row.tag}
                     </p>
+                    <h2
+                      className="h3-card atelier-title"
+                      style={{ fontSize: "clamp(1.38rem, 2.2vw, 1.85rem)" }}
+                    >
+                      {row.title}
+                    </h2>
                   </div>
-                </RevealBlock>
-              );
-            })}
+
+                  {/* Concise Copy */}
+                  <p
+                    style={{
+                      fontSize: "0.95rem",
+                      color: "var(--muted)",
+                      lineHeight: 1.68,
+                    }}
+                  >
+                    {row.desc}
+                  </p>
+                </div>
+              </RevealBlock>
+            ))}
           </div>
         </div>
       </section>

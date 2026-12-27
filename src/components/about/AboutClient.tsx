@@ -17,6 +17,7 @@ interface SilkDyeSwatch {
   primary: string;
   secondary: string;
   tint: string;
+  soft: string;
 }
 
 const SILK_DYE_SWATCHES: readonly SilkDyeSwatch[] = [
@@ -25,42 +26,48 @@ const SILK_DYE_SWATCHES: readonly SilkDyeSwatch[] = [
     label: "Peacock Teal",
     primary: "#0f5e63",
     secondary: "#8e1b35",
-    tint: "rgba(15, 94, 99, 0.22)",
+    tint: "rgba(15, 94, 99, 0.2)",
+    soft: "rgba(15, 94, 99, 0.06)",
   },
   {
     id: "rani",
     label: "Rani Rose",
     primary: "#9e1f54",
     secondary: "#b58124",
-    tint: "rgba(158, 31, 84, 0.2)",
+    tint: "rgba(158, 31, 84, 0.18)",
+    soft: "rgba(158, 31, 84, 0.05)",
   },
   {
     id: "haldi",
     label: "Haldi Gold",
     primary: "#b58124",
     secondary: "#0f5e63",
-    tint: "rgba(181, 129, 36, 0.22)",
+    tint: "rgba(181, 129, 36, 0.2)",
+    soft: "rgba(181, 129, 36, 0.06)",
   },
   {
     id: "crimson",
     label: "Sindoor Crimson",
     primary: "#8e1b35",
     secondary: "#44122b",
-    tint: "rgba(142, 27, 53, 0.22)",
+    tint: "rgba(142, 27, 53, 0.2)",
+    soft: "rgba(142, 27, 53, 0.06)",
   },
   {
     id: "plum",
     label: "Royal Plum",
     primary: "#44122b",
     secondary: "#0f5e63",
-    tint: "rgba(68, 18, 43, 0.2)",
+    tint: "rgba(68, 18, 43, 0.18)",
+    soft: "rgba(68, 18, 43, 0.05)",
   },
   {
     id: "emerald",
     label: "Emerald Leaf",
     primary: "#16614a",
     secondary: "#b58124",
-    tint: "rgba(22, 97, 74, 0.2)",
+    tint: "rgba(22, 97, 74, 0.18)",
+    soft: "rgba(22, 97, 74, 0.05)",
   },
 ];
 
@@ -94,16 +101,17 @@ const BROADSHEET_NOTES = [
 export default function AboutClient() {
   const prefersReducedMotion = useReducedMotion();
   const pageRef = useRef<HTMLElement>(null);
+  const causticRef = useRef<HTMLDivElement>(null);
+  const pointerRafRef = useRef<number>(0);
   const [activeSwatch, setActiveSwatch] = useState<SilkDyeSwatch>(SILK_DYE_SWATCHES[0]);
-  const [pointer, setPointer] = useState({ x: 52, y: 26, active: false });
 
   const { scrollYProgress } = useScroll({
     target: pageRef,
     offset: ["start start", "end end"],
   });
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 75,
-    damping: 26,
+    stiffness: 95,
+    damping: 28,
     restDelta: 0.001,
   });
 
@@ -111,19 +119,29 @@ export default function AboutClient() {
   const orbBTranslateY = useTransform(smoothProgress, [0, 1], [36, -110]);
   const threadShiftY = useTransform(smoothProgress, [0, 1], [-18, 84]);
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || !causticRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+    if (pointerRafRef.current) return;
+    pointerRafRef.current = requestAnimationFrame(() => {
+      pointerRafRef.current = 0;
+      if (!causticRef.current) return;
+      causticRef.current.style.setProperty("--lx", `${x.toFixed(1)}%`);
+      causticRef.current.style.setProperty("--ly", `${y.toFixed(1)}%`);
+      causticRef.current.style.opacity = "1";
+    });
+  };
+
   return (
     <main
       ref={pageRef}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        setPointer({
-          x: ((e.clientX - rect.left) / rect.width) * 100,
-          y: ((e.clientY - rect.top) / rect.height) * 100,
-          active: true,
-        });
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => {
+        if (causticRef.current) causticRef.current.style.opacity = "0";
       }}
-      onPointerLeave={() => setPointer((p) => ({ ...p, active: false }))}
       style={{
         position: "relative",
         overflow: "hidden",
@@ -132,7 +150,7 @@ export default function AboutClient() {
         paddingBottom: "clamp(72px, 9vw, 112px)",
       }}
     >
-      {/* ─── AWWWARDS / VENGEANCE-INSPIRED TEXTILE AURORA & LOOM WEAVE ─── */}
+      {/* ─── AWWWARDS / VENGEANCE-INSPIRED TEXTILE AURORA & LOOM WEAVE (ZERO BLUR FILTER PASSES) ─── */}
       <div
         aria-hidden="true"
         style={{
@@ -156,71 +174,61 @@ export default function AboutClient() {
           }}
         />
 
-        {/* Fluid Silk Aurora Wash A (Scroll & Swatch Reactive) */}
+        {/* Fluid Silk Aurora Wash A (Smooth Multi-Stop Gradient, GPU Transform Only) */}
         <motion.div
           style={{
             position: "absolute",
-            top: "-10%",
-            right: "-8%",
-            width: "min(620px, 85vw)",
-            height: "min(620px, 85vw)",
+            top: "-12%",
+            right: "-10%",
+            width: "min(760px, 95vw)",
+            height: "min(760px, 95vw)",
             borderRadius: "50%",
-            background: `radial-gradient(circle, ${activeSwatch.tint} 0%, transparent 68%)`,
-            filter: "blur(56px)",
+            background: `radial-gradient(circle, ${activeSwatch.tint} 0%, ${activeSwatch.soft} 42%, transparent 70%)`,
             y: prefersReducedMotion ? 0 : orbATranslateY,
-            transition: "background 0.6s ease",
+            willChange: "transform",
+            transition: "background 0.55s ease",
           }}
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : { scale: [1, 1.07, 1], x: [0, -18, 0] }
-          }
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
         />
 
         {/* Fluid Silk Aurora Wash B */}
         <motion.div
           style={{
             position: "absolute",
-            top: "38%",
-            left: "-10%",
-            width: "min(560px, 80vw)",
-            height: "min(560px, 80vw)",
+            top: "32%",
+            left: "-12%",
+            width: "min(700px, 90vw)",
+            height: "min(700px, 90vw)",
             borderRadius: "50%",
-            background: `radial-gradient(circle, rgba(142, 27, 53, 0.16) 0%, rgba(181, 129, 36, 0.12) 44%, transparent 72%)`,
-            filter: "blur(62px)",
+            background:
+              "radial-gradient(circle, rgba(142, 27, 53, 0.14) 0%, rgba(181, 129, 36, 0.07) 44%, transparent 72%)",
             y: prefersReducedMotion ? 0 : orbBTranslateY,
+            willChange: "transform",
           }}
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : { scale: [1, 1.08, 1], x: [0, 22, 0] }
-          }
-          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
         />
 
         {/* Ambient Lower Gold Shimmer */}
         <div
           style={{
             position: "absolute",
-            bottom: "-8%",
-            right: "12%",
-            width: "min(480px, 70vw)",
-            height: "min(420px, 60vw)",
+            bottom: "-10%",
+            right: "8%",
+            width: "min(620px, 85vw)",
+            height: "min(520px, 72vw)",
             borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(181, 129, 36, 0.15) 0%, transparent 70%)",
-            filter: "blur(52px)",
+            background:
+              "radial-gradient(circle, rgba(181, 129, 36, 0.13) 0%, rgba(181, 129, 36, 0.04) 45%, transparent 70%)",
           }}
         />
 
-        {/* Pointer-Linked Champagne Silk Caustic Light */}
+        {/* Pointer-Linked Champagne Silk Caustic Light (Zero React Re-renders) */}
         <div
+          ref={causticRef}
           style={{
             position: "absolute",
             inset: 0,
-            opacity: pointer.active ? 1 : 0,
-            transition: "opacity 0.45s ease",
-            background: `radial-gradient(460px circle at ${pointer.x}% ${pointer.y}%, ${activeSwatch.tint}, rgba(236, 197, 114, 0.11) 42%, transparent 75%)`,
+            opacity: 0,
+            transition: "opacity 0.4s ease",
+            background: `radial-gradient(460px circle at var(--lx, 50%) var(--ly, 26%), ${activeSwatch.tint}, rgba(236, 197, 114, 0.1) 42%, transparent 74%)`,
           }}
         />
 
@@ -235,6 +243,7 @@ export default function AboutClient() {
             height: "100%",
             opacity: 0.42,
             y: prefersReducedMotion ? 0 : threadShiftY,
+            willChange: "transform",
           }}
         >
           <path
