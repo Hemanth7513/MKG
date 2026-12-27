@@ -73,34 +73,24 @@ export default function VisitingCardFlip({
           transition={{ duration: 0.25 }}
           onClick={handleClose}
         >
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className="vc-modal-close"
+            onClick={handleClose}
+            aria-label={t("vc_close")}
+          >
+            <CloseIcon size={18} />
+          </button>
+
           <motion.div
             className="vc-modal-content"
-            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            initial={{ opacity: 0, scale: 0.94, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              ref={closeBtnRef}
-              type="button"
-              className="vc-modal-close"
-              onClick={handleClose}
-              aria-label={t("vc_close")}
-            >
-              <CloseIcon size={18} />
-            </button>
-
-            <p className="eyebrow eyebrow-plain eyebrow-light" style={{ marginBottom: 6 }}>
-              {t("vc_label")}
-            </p>
-            <h2
-              className="h2-section"
-              style={{ color: "#fdfcf7", marginBottom: 24, fontSize: "clamp(1.7rem, 3.4vw, 2.2rem)" }}
-            >
-              {t("vc_title")}
-            </h2>
-
             <div
               className="visiting-card-wrapper"
               onClick={() => setIsFlipped((v) => !v)}
@@ -148,7 +138,7 @@ export default function VisitingCardFlip({
                     src="/images/visiting-card-front.png"
                     alt="Mohan Krishna Garments visiting card front"
                     fill
-                    sizes="(max-width: 600px) 90vw, 460px"
+                    sizes="(max-width: 600px) 90vw, 480px"
                     style={{ objectFit: "cover" }}
                   />
                   <div
@@ -159,7 +149,7 @@ export default function VisitingCardFlip({
                       pointerEvents: "none",
                       opacity: foil.active && !isFlipped ? 1 : 0,
                       transition: "opacity 0.28s ease",
-                      background: `radial-gradient(240px circle at ${foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.28), transparent 65%)`,
+                      background: `radial-gradient(240px circle at ${foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.26), transparent 65%)`,
                     }}
                   />
                 </div>
@@ -168,7 +158,7 @@ export default function VisitingCardFlip({
                     src="/images/visiting-card-back.png"
                     alt="Mohan Krishna Garments visiting card back with verified phone numbers and Vijayawada showroom address"
                     fill
-                    sizes="(max-width: 600px) 90vw, 460px"
+                    sizes="(max-width: 600px) 90vw, 480px"
                     style={{ objectFit: "cover" }}
                   />
                   <div
@@ -179,45 +169,70 @@ export default function VisitingCardFlip({
                       pointerEvents: "none",
                       opacity: foil.active && isFlipped ? 1 : 0,
                       transition: "opacity 0.28s ease",
-                      background: `radial-gradient(240px circle at ${100 - foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.26), transparent 65%)`,
+                      background: `radial-gradient(240px circle at ${100 - foil.x}% ${foil.y}%, rgba(236, 197, 114, 0.24), transparent 65%)`,
                     }}
                   />
                 </div>
               </motion.div>
             </div>
 
-            <p
+            {/* Subtle inline controls */}
+            <div
               style={{
-                marginTop: 18,
-                marginBottom: 18,
-                fontSize: "0.78rem",
-                color: "rgba(253,252,247,0.72)",
-                textAlign: "center",
+                marginTop: 22,
+                display: "flex",
+                alignItems: "center",
+                gap: 18,
               }}
             >
-              {isFlipped ? t("vc_hint_back") : t("vc_hint_front")}
-            </p>
-
-            <button
-              type="button"
-              onClick={downloadImage}
-              className="btn-editorial btn-gold-light"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="15"
-                height="15"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
+              <button
+                type="button"
+                onClick={() => setIsFlipped((v) => !v)}
+                className="mono-meta"
+                style={{
+                  background: "transparent",
+                  border: "1px solid rgba(236, 197, 114, 0.42)",
+                  borderRadius: "var(--radius-sm)",
+                  padding: "7px 14px",
+                  color: "#ecc572",
+                  cursor: "pointer",
+                }}
               >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              {t("vc_download")}
-            </button>
+                {isFlipped ? "View Front" : "Flip to Contact"}
+              </button>
+
+              <button
+                type="button"
+                onClick={downloadImage}
+                className="mono-meta"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  background: "transparent",
+                  border: "1px solid rgba(255, 249, 240, 0.24)",
+                  borderRadius: "var(--radius-sm)",
+                  padding: "7px 14px",
+                  color: "rgba(255, 249, 240, 0.88)",
+                  cursor: "pointer",
+                }}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="13"
+                  height="13"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Save Card
+              </button>
+            </div>
           </motion.div>
         </motion.div>
       )}
