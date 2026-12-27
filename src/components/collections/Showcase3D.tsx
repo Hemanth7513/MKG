@@ -37,15 +37,19 @@ export default function Showcase3D({
   const stageRef = useRef<HTMLDivElement>(null);
   const zariPathRef = useRef<SVGPathElement>(null);
   const echoPathRef = useRef<SVGPathElement>(null);
+  const thirdPathRef = useRef<SVGPathElement>(null);
   const stitchNodeRef = useRef<SVGCircleElement>(null);
 
   const wheelLockRef = useRef<number>(0);
   const didDragRef = useRef(false);
   const prevIndexRef = useRef(activeIndex);
 
-  // Physics refs for the golden zari pull thread (updated via RAF without React re-renders)
+  // Continuous flow + spring tension refs (updated via RAF without React re-renders)
   const pullRef = useRef(0);
   const velRef = useRef(0);
+  const phaseRef = useRef(0);
+  const scrollTargetRef = useRef(0);
+  const scrollSmoothRef = useRef(0);
   const isDraggingRef = useRef(false);
   const rafRef = useRef<number>(0);
 
@@ -65,12 +69,13 @@ export default function Showcase3D({
     return () => window.removeEventListener("resize", update);
   }, []);
 
-  const drawThread = useCallback((pullVal: number) => {
+  const drawThread = useCallback((pullVal: number, phase: number) => {
     const stage = stageRef.current;
     const zariPath = zariPathRef.current;
     const echoPath = echoPathRef.current;
+    const thirdPath = thirdPathRef.current;
     const node = stitchNodeRef.current;
-    if (!stage || !zariPath || !echoPath || !node) return;
+    if (!stage || !zariPath || !echoPath || !thirdPath || !node) return;
 
     const w = stage.clientWidth || 960;
     const h = stage.clientHeight || 460;
@@ -78,45 +83,73 @@ export default function Showcase3D({
     const cx = w * 0.5;
     const clampedPull = Math.max(-160, Math.min(160, pullVal));
     const tipX = cx + clampedPull * 0.72;
-    const sag = Math.abs(clampedPull) * 0.3;
+    const sag = Math.abs(clampedPull) * 0.28;
 
-    const d = `M 0,${midY} Q ${cx * 0.45},${midY + sag * 0.65} ${tipX},${midY - sag * 0.42} Q ${cx + (w - cx) * 0.55},${midY + sag * 0.65} ${w},${midY}`;
-    const dEcho = `M 0,${midY + 7} Q ${cx * 0.5},${midY + 7 + sag * 0.9} ${tipX},${midY + 7 + sag * 0.22} Q ${cx + (w - cx) * 0.5},${midY + 7 - sag * 0.48} ${w},${midY + 7}`;
+    // Gentle continuous slow wave undulations mixed with live pull tension
+    const wave1 = Math.sin(phase) * 18;
+    const wave2 = Math.cos(phase * 0.78 + 1.1) * 22;
+    const wave3 = Math.sin(phase * 0.62 + 2.3) * 15;
+
+    const d = `M 0,${midY + wave1 * 0.35} C ${w * 0.22},${midY - wave2 + sag * 0.5} ${w * 0.38},${midY + wave1 - sag * 0.4} ${tipX},${midY - sag * 0.42 + wave3 * 0.25} S ${w * 0.78},${midY + wave2 + sag * 0.5} ${w},${midY - wave1 * 0.35}`;
+    const dEcho = `M 0,${midY + 18 - wave2 * 0.3} C ${w * 0.26},${midY + 22 + wave1 + sag * 0.7} ${w * 0.42},${midY + 14 - wave2} ${tipX},${midY + 18 + sag * 0.22 - wave1 * 0.2} S ${w * 0.8},${midY + 12 - wave3} ${w},${midY + 20 + wave2 * 0.3}`;
+    const dThird = `M 0,${midY - 22 + wave3 * 0.4} C ${w * 0.28},${midY - 26 - wave1 * 0.8} ${w * 0.45},${midY - 14 + wave2 * 0.7} ${cx},${midY - 20 - wave2 * 0.3} S ${w * 0.76},${midY - 28 + wave1 * 0.7} ${w},${midY - 18 - wave3 * 0.4}`;
 
     zariPath.setAttribute("d", d);
     echoPath.setAttribute("d", dEcho);
+    thirdPath.setAttribute("d", dThird);
     node.setAttribute("cx", String(tipX));
-    node.setAttribute("cy", String(midY - sag * 0.42));
+    node.setAttribute("cy", String(midY - sag * 0.42 + wave3 * 0.25));
   }, []);
 
-  const startSpring = useCallback(() => {
-    if (rafRef.current) return;
+  // Continuous slow flowing wave loop + spring tension + scroll reaction
+  useEffect(() => {
+    const onScroll = () => {
+      scrollTargetRef.current = window.scrollY * 0.008;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    if (prefersReduced) {
+      drawThread(0, 0);
+      return () => {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      };
+    }
+
     const step = () => {
-      if (!isDraggingRef.current) {
-        const force = -0.13 * pullRef.current;
-        velRef.current = (velRef.current + force) * 0.78;
-        pullRef.current += velRef.current;
-      }
+      if (!document.hidden) {
+        phaseRef.current += 0.012;
+        scrollSmoothRef.current += (scrollTargetRef.current - scrollSmoothRef.current) * 0.06;
 
-      drawThread(pullRef.current);
+        if (!isDraggingRef.current) {
+          const force = -0.13 * pullRef.current;
+          velRef.current = (velRef.current + force) * 0.78;
+          pullRef.current += velRef.current;
+          if (Math.abs(pullRef.current) < 0.08 && Math.abs(velRef.current) < 0.08) {
+            pullRef.current = 0;
+            velRef.current = 0;
+          }
+        }
 
-      if (
-        !isDraggingRef.current &&
-        Math.abs(pullRef.current) < 0.15 &&
-        Math.abs(velRef.current) < 0.15
-      ) {
-        pullRef.current = 0;
-        velRef.current = 0;
-        drawThread(0);
-        rafRef.current = 0;
-        return;
+        drawThread(pullRef.current, phaseRef.current + scrollSmoothRef.current);
       }
       rafRef.current = requestAnimationFrame(step);
     };
-    rafRef.current = requestAnimationFrame(step);
-  }, [drawThread]);
 
-  // Trigger a taut pull impulse whenever activeIndex switches (buttons, keyboard, dots, wheel, or filter tabs)
+    rafRef.current = requestAnimationFrame(step);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, [drawThread, prefersReduced]);
+
+  // Trigger a taut pull impulse whenever activeIndex switches
   useEffect(() => {
     const prev = prevIndexRef.current;
     if (prev !== activeIndex) {
@@ -129,24 +162,10 @@ export default function Showcase3D({
       if (!prefersReduced && !isDraggingRef.current) {
         pullRef.current = -dir * 105;
         velRef.current = -dir * 14;
-        startSpring();
       }
       prevIndexRef.current = activeIndex;
     }
-  }, [activeIndex, items.length, prefersReduced, startSpring]);
-
-  useEffect(() => {
-    drawThread(0);
-    const onResize = () => drawThread(pullRef.current);
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = 0;
-      }
-    };
-  }, [drawThread]);
+  }, [activeIndex, items.length, prefersReduced]);
 
   const goPrev = () => onSelectIndex((activeIndex - 1 + items.length) % items.length);
   const goNext = () => onSelectIndex((activeIndex + 1) % items.length);
@@ -257,12 +276,18 @@ export default function Showcase3D({
             ref={zariPathRef}
             fill="none"
             stroke="url(#zari-thread-grad)"
-            strokeWidth="1.5"
+            strokeWidth="1.6"
           />
           <path
             ref={echoPathRef}
             fill="none"
-            stroke="rgba(142, 27, 53, 0.16)"
+            stroke="rgba(142, 27, 53, 0.18)"
+            strokeWidth="1.1"
+          />
+          <path
+            ref={thirdPathRef}
+            fill="none"
+            stroke="rgba(15, 94, 99, 0.2)"
             strokeWidth="1"
           />
           <circle
@@ -339,7 +364,6 @@ export default function Showcase3D({
                 onDrag={(_, info) => {
                   if (prefersReduced) return;
                   pullRef.current = info.offset.x * 0.95;
-                  startSpring();
                 }}
                 onDragEnd={(_, info) => {
                   isDraggingRef.current = false;
@@ -347,7 +371,6 @@ export default function Showcase3D({
                   const fastRight = info.velocity.x > 380;
                   if (info.offset.x < -42 || fastLeft) goNext();
                   else if (info.offset.x > 42 || fastRight) goPrev();
-                  else if (!prefersReduced) startSpring();
                   window.setTimeout(() => {
                     didDragRef.current = false;
                   }, 80);
