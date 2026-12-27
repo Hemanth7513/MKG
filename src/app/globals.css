@@ -635,96 +635,6 @@ main p {
   color: var(--secondary-light);
 }
 
-/* ─── HERO ───────────────────────────────────────────── */
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
-}
-
-.hero-meta-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-
-/* ─── LOOKBOOK / COLLECTIONS ─────────────────────────── */
-.lookbook-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 2.5vw, 30px);
-}
-
-.catalogue-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  transition: border-color 0.25s ease, box-shadow 0.3s ease;
-}
-
-.catalogue-card:hover {
-  border-color: var(--border-gold);
-  box-shadow: var(--shadow-md);
-}
-
-.catalogue-card.selected {
-  border-color: var(--secondary);
-  box-shadow: 0 0 0 1px var(--secondary), var(--shadow-sm);
-}
-
-.catalogue-media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  background: var(--surface-subtle);
-  overflow: hidden;
-}
-
-.catalogue-img {
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.65s var(--ease-expo);
-}
-
-.catalogue-card:hover .catalogue-img {
-  transform: scale(1.035);
-}
-
-.tag-flag {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 5px 10px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  color: var(--primary);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.ref-flag {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 8px;
-  background: rgba(36, 8, 23, 0.86);
-  color: #fdfcf7;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  border-radius: 2px;
-  font-variant-numeric: tabular-nums;
-}
-
 .zoom-trigger {
   position: absolute;
   bottom: 12px;
@@ -746,53 +656,7 @@ main p {
   background: var(--primary);
 }
 
-/* ─── HIGHLIGHTS BAND ────────────────────────────────── */
-.highlights-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.highlight-cell {
-  padding: clamp(24px, 3.2vw, 38px) clamp(16px, 2.5vw, 30px);
-  border-right: 1px solid var(--border);
-  text-align: center;
-}
-
-.highlight-cell:last-child {
-  border-right: none;
-}
-
-.highlight-value {
-  font-family: var(--display-font);
-  font-size: clamp(2.1rem, 3.8vw, 3.2rem);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.highlight-suffix {
-  font-family: var(--sans-font);
-  font-size: 0.45em;
-  font-weight: 700;
-  color: var(--secondary);
-  margin-left: 3px;
-  vertical-align: middle;
-}
-
-.highlight-label {
-  margin-top: 10px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* ─── TWO-COLUMN EDITORIAL SPLIT ─────────────────────── */
+/* ─── EDITORIAL GRID UTILITIES ───────────────────────── */
 .split-grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -800,23 +664,10 @@ main p {
   align-items: start;
 }
 
-.split-grid-even {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 4vw, 48px);
-  align-items: center;
-}
-
 .steps-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(22px, 3vw, 38px);
-}
-
-.steps-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(18px, 2.5vw, 28px);
 }
 
 /* ─── FORMS ──────────────────────────────────────────── */
@@ -1101,21 +952,6 @@ main p {
   background: rgba(255, 255, 255, 0.55);
 }
 
-/* Keep quote bar well above the floating launcher/scroll-top on all screens */
-.quote-dock {
-  position: fixed;
-  bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1500;
-  width: min(620px, calc(100vw - 24px));
-  background: var(--primary-deep);
-  color: #fdfcf7;
-  border: 1px solid rgba(215, 182, 101, 0.48);
-  border-radius: var(--radius-md);
-  box-shadow: 0 18px 46px rgba(36, 8, 23, 0.38);
-}
-
 /* ─── RESPONSIVE ─────────────────────────────────────── */
 @media (max-width: 1024px) {
   .nav-desktop {
@@ -1124,47 +960,15 @@ main p {
   .nav-mobile-controls {
     display: flex;
   }
-  .hero-grid,
   .split-grid,
-  .split-grid-even {
-    grid-template-columns: 1fr;
-  }
-  .lookbook-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .steps-grid-3 {
     grid-template-columns: 1fr;
-  }
-  .steps-grid-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .highlights-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .highlight-cell:nth-child(2) {
-    border-right: none;
-  }
-  .highlight-cell:nth-child(1),
-  .highlight-cell:nth-child(2) {
-    border-bottom: 1px solid var(--border);
-  }
-  .footer-meta-grid {
-    grid-template-columns: 1fr;
-    text-align: center;
   }
 }
 
 @media (max-width: 600px) {
   .brand-sub {
     display: none;
-  }
-  .lookbook-grid,
-  .steps-grid-4,
-  .hero-meta-strip {
-    grid-template-columns: 1fr;
-  }
-  .highlights-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .chat-launcher {
     width: 50px;
@@ -1177,9 +981,6 @@ main p {
     height: 40px;
     bottom: max(18px, env(safe-area-inset-bottom));
     left: max(14px, env(safe-area-inset-left));
-  }
-  .quote-dock {
-    bottom: max(74px, calc(env(safe-area-inset-bottom) + 68px));
   }
 }
 

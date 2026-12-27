@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
 import { useLanguage } from "@/components/LanguageContext";
 import { ArrowLeftIcon, ArrowRightIcon, ExpandIcon } from "@/components/ui/Icons";
@@ -14,6 +14,15 @@ interface Showcase3DProps {
   onEnlarge: (item: CollectionItem) => void;
 }
 
+const LOOK_MOODS: Record<string, { primary: string; secondary: string }> = {
+  "3piece": { primary: "rgba(202, 128, 36, 0.18)", secondary: "rgba(130, 68, 24, 0.12)" },
+  lehangas: { primary: "rgba(218, 114, 124, 0.18)", secondary: "rgba(92, 152, 146, 0.14)" },
+  nightwear: { primary: "rgba(74, 86, 102, 0.14)", secondary: "rgba(182, 152, 124, 0.14)" },
+  leggings: { primary: "rgba(156, 30, 74, 0.16)", secondary: "rgba(15, 110, 116, 0.14)" },
+  fancy: { primary: "rgba(208, 110, 88, 0.18)", secondary: "rgba(138, 44, 58, 0.12)" },
+  coord: { primary: "rgba(152, 124, 174, 0.18)", secondary: "rgba(74, 50, 96, 0.12)" },
+};
+
 export default function Showcase3D({
   items,
   activeIndex,
@@ -21,10 +30,24 @@ export default function Showcase3D({
   onEnlarge,
 }: Showcase3DProps) {
   const { t } = useLanguage();
+  const prefersReduced = useReducedMotion();
   const [viewport, setViewport] = useState({ perspective: 1320, spread: 315 });
   const [pointer, setPointer] = useState({ x: 50, y: 35, rx: 0, ry: 0, active: false });
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const zariPathRef = useRef<SVGPathElement>(null);
+  const echoPathRef = useRef<SVGPathElement>(null);
+  const stitchNodeRef = useRef<SVGCircleElement>(null);
+
   const wheelLockRef = useRef<number>(0);
   const didDragRef = useRef(false);
+  const prevIndexRef = useRef(activeIndex);
+
+  // Physics refs for the golden zari pull thread (updated via RAF without React re-renders)
+  const pullRef = useRef(0);
+  const velRef = useRef(0);
+  const isDraggingRef = useRef(false);
+  const rafRef = useRef<number>(0);
 
   useEffect(() => {
     const update = () => {
@@ -41,6 +64,89 @@ export default function Showcase3D({
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
+
+  const drawThread = useCallback((pullVal: number) => {
+    const stage = stageRef.current;
+    const zariPath = zariPathRef.current;
+    const echoPath = echoPathRef.current;
+    const node = stitchNodeRef.current;
+    if (!stage || !zariPath || !echoPath || !node) return;
+
+    const w = stage.clientWidth || 960;
+    const h = stage.clientHeight || 460;
+    const midY = h * 0.48;
+    const cx = w * 0.5;
+    const clampedPull = Math.max(-160, Math.min(160, pullVal));
+    const tipX = cx + clampedPull * 0.72;
+    const sag = Math.abs(clampedPull) * 0.3;
+
+    const d = `M 0,${midY} Q ${cx * 0.45},${midY + sag * 0.65} ${tipX},${midY - sag * 0.42} Q ${cx + (w - cx) * 0.55},${midY + sag * 0.65} ${w},${midY}`;
+    const dEcho = `M 0,${midY + 7} Q ${cx * 0.5},${midY + 7 + sag * 0.9} ${tipX},${midY + 7 + sag * 0.22} Q ${cx + (w - cx) * 0.5},${midY + 7 - sag * 0.48} ${w},${midY + 7}`;
+
+    zariPath.setAttribute("d", d);
+    echoPath.setAttribute("d", dEcho);
+    node.setAttribute("cx", String(tipX));
+    node.setAttribute("cy", String(midY - sag * 0.42));
+  }, []);
+
+  const startSpring = useCallback(() => {
+    if (rafRef.current) return;
+    const step = () => {
+      if (!isDraggingRef.current) {
+        const force = -0.13 * pullRef.current;
+        velRef.current = (velRef.current + force) * 0.78;
+        pullRef.current += velRef.current;
+      }
+
+      drawThread(pullRef.current);
+
+      if (
+        !isDraggingRef.current &&
+        Math.abs(pullRef.current) < 0.15 &&
+        Math.abs(velRef.current) < 0.15
+      ) {
+        pullRef.current = 0;
+        velRef.current = 0;
+        drawThread(0);
+        rafRef.current = 0;
+        return;
+      }
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+  }, [drawThread]);
+
+  // Trigger a taut pull impulse whenever activeIndex switches (buttons, keyboard, dots, wheel, or filter tabs)
+  useEffect(() => {
+    const prev = prevIndexRef.current;
+    if (prev !== activeIndex) {
+      let diff = activeIndex - prev;
+      const half = Math.floor(items.length / 2);
+      if (diff > half) diff -= items.length;
+      if (diff < -half) diff += items.length;
+      const dir = diff >= 0 ? 1 : -1;
+
+      if (!prefersReduced && !isDraggingRef.current) {
+        pullRef.current = -dir * 105;
+        velRef.current = -dir * 14;
+        startSpring();
+      }
+      prevIndexRef.current = activeIndex;
+    }
+  }, [activeIndex, items.length, prefersReduced, startSpring]);
+
+  useEffect(() => {
+    drawThread(0);
+    const onResize = () => drawThread(pullRef.current);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, [drawThread]);
 
   const goPrev = () => onSelectIndex((activeIndex - 1 + items.length) % items.length);
   const goNext = () => onSelectIndex((activeIndex + 1) % items.length);
@@ -83,13 +189,19 @@ export default function Showcase3D({
     setPointer((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
   };
 
+  const activeItem = items[activeIndex];
+  const mood = LOOK_MOODS[activeItem.id] ?? {
+    primary: "rgba(181, 129, 36, 0.16)",
+    secondary: "rgba(68, 18, 43, 0.1)",
+  };
   const currentLabel = String(activeIndex + 1).padStart(2, "0");
   const totalLabel = String(items.length).padStart(2, "0");
 
   return (
     <div>
-      {/* 3D Stage with soft edge fade mask */}
+      {/* 3D Stage with subtle chromatic wash, Zari Pull Thread & soft edge fade mask */}
       <div
+        ref={stageRef}
         onWheel={handleWheel}
         style={{
           position: "relative",
@@ -106,6 +218,62 @@ export default function Showcase3D({
             "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
         }}
       >
+        {/* Subtle per-look chromatic wash behind the carousel */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            background: `
+              radial-gradient(ellipse 46% 62% at 44% 46%, ${mood.primary} 0%, transparent 72%),
+              radial-gradient(ellipse 44% 58% at 58% 54%, ${mood.secondary} 0%, transparent 74%)
+            `,
+            transition: "background 0.7s ease",
+          }}
+        />
+
+        {/* Golden Zari Pull Thread reacting to card drag & slide tension */}
+        <svg
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+          }}
+        >
+          <defs>
+            <linearGradient id="zari-thread-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#b58124" stopOpacity="0.08" />
+              <stop offset="35%" stopColor="#b58124" stopOpacity="0.58" />
+              <stop offset="50%" stopColor="#ecc572" stopOpacity="0.92" />
+              <stop offset="65%" stopColor="#b58124" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#b58124" stopOpacity="0.08" />
+            </linearGradient>
+          </defs>
+          <path
+            ref={zariPathRef}
+            fill="none"
+            stroke="url(#zari-thread-grad)"
+            strokeWidth="1.5"
+          />
+          <path
+            ref={echoPathRef}
+            fill="none"
+            stroke="rgba(142, 27, 53, 0.16)"
+            strokeWidth="1"
+          />
+          <circle
+            ref={stitchNodeRef}
+            r="3.2"
+            fill="#ecc572"
+            stroke="#44122b"
+            strokeWidth="1.2"
+          />
+        </svg>
+
         {/* Grounded ambient floor shadow beneath active card */}
         <div
           aria-hidden="true"
@@ -166,12 +334,20 @@ export default function Showcase3D({
                 dragElastic={0.22}
                 onDragStart={() => {
                   didDragRef.current = true;
+                  isDraggingRef.current = true;
+                }}
+                onDrag={(_, info) => {
+                  if (prefersReduced) return;
+                  pullRef.current = info.offset.x * 0.95;
+                  startSpring();
                 }}
                 onDragEnd={(_, info) => {
+                  isDraggingRef.current = false;
                   const fastLeft = info.velocity.x < -380;
                   const fastRight = info.velocity.x > 380;
                   if (info.offset.x < -42 || fastLeft) goNext();
                   else if (info.offset.x > 42 || fastRight) goPrev();
+                  else if (!prefersReduced) startSpring();
                   window.setTimeout(() => {
                     didDragRef.current = false;
                   }, 80);
@@ -234,84 +410,84 @@ export default function Showcase3D({
                       zIndex: 1,
                     }}
                   >
-                  <Image
-                    src={item.img}
-                    alt={t(item.titleKey)}
-                    fill
-                    sizes="320px"
-                    priority={absOffset <= 1}
-                    style={{
-                      objectFit: "cover",
-                      objectPosition: "top center",
-                      transition: "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
-                      transform: isCenter && pointer.active ? "scale(1.04)" : "scale(1)",
-                    }}
-                  />
-
-                  {/* Pointer-tracking radial gold sheen */}
-                  {isCenter && (
-                    <div
-                      aria-hidden="true"
+                    <Image
+                      src={item.img}
+                      alt={t(item.titleKey)}
+                      fill
+                      sizes="320px"
+                      priority={absOffset <= 1}
                       style={{
-                        position: "absolute",
-                        inset: 0,
-                        pointerEvents: "none",
-                        opacity: pointer.active ? 1 : 0,
-                        transition: "opacity 0.32s ease",
-                        background: `radial-gradient(260px circle at ${pointer.x}% ${pointer.y}%, rgba(215, 182, 101, 0.24), transparent 68%)`,
+                        objectFit: "cover",
+                        objectPosition: "top center",
+                        transition: "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
+                        transform: isCenter && pointer.active ? "scale(1.04)" : "scale(1)",
                       }}
                     />
-                  )}
 
-                  {isCenter && (
-                    <motion.button
-                      type="button"
-                      whileHover={{ scale: 1.08 }}
-                      whileTap={{ scale: 0.94 }}
-                      className="zoom-trigger"
-                      aria-label={`${t("view_enlarge")}: ${t(item.titleKey)}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEnlarge(item);
-                      }}
-                    >
-                      <ExpandIcon size={15} />
-                    </motion.button>
-                  )}
+                    {/* Pointer-tracking radial gold sheen */}
+                    {isCenter && (
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          pointerEvents: "none",
+                          opacity: pointer.active ? 1 : 0,
+                          transition: "opacity 0.32s ease",
+                          background: `radial-gradient(260px circle at ${pointer.x}% ${pointer.y}%, rgba(215, 182, 101, 0.24), transparent 68%)`,
+                        }}
+                      />
+                    )}
 
-                  <div
-                    style={{
-                      position: "absolute",
-                      insetInline: 0,
-                      bottom: 0,
-                      padding: "36px 16px 14px",
-                      background:
-                        "linear-gradient(to top, rgba(6, 33, 28, 0.9) 0%, rgba(6, 33, 28, 0.25) 55%, transparent 100%)",
-                      color: "#fdfcf7",
-                    }}
-                  >
-                    <p
+                    {isCenter && (
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.94 }}
+                        className="zoom-trigger"
+                        aria-label={`${t("view_enlarge")}: ${t(item.titleKey)}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEnlarge(item);
+                        }}
+                      >
+                        <ExpandIcon size={15} />
+                      </motion.button>
+                    )}
+
+                    <div
                       style={{
-                        fontSize: "0.62rem",
-                        fontWeight: 600,
-                        letterSpacing: "0.16em",
-                        color: "var(--secondary-light)",
-                        textTransform: "uppercase",
+                        position: "absolute",
+                        insetInline: 0,
+                        bottom: 0,
+                        padding: "36px 16px 14px",
+                        background:
+                          "linear-gradient(to top, rgba(20, 5, 14, 0.9) 0%, rgba(20, 5, 14, 0.25) 55%, transparent 100%)",
+                        color: "#fdfcf7",
                       }}
                     >
-                      {t("cat_ref_label")} {item.num}
-                    </p>
-                    <p
-                      style={{
-                        fontFamily: "var(--display-font)",
-                        fontSize: "1.48rem",
-                        fontWeight: 600,
-                        lineHeight: 1.15,
-                      }}
-                    >
-                      {t(item.titleKey)}
-                    </p>
-                  </div>
+                      <p
+                        style={{
+                          fontSize: "0.62rem",
+                          fontWeight: 600,
+                          letterSpacing: "0.16em",
+                          color: "var(--secondary-light)",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        {t("cat_ref_label")} {item.num}
+                      </p>
+                      <p
+                        style={{
+                          fontFamily: "var(--display-font)",
+                          fontSize: "1.48rem",
+                          fontWeight: 600,
+                          lineHeight: 1.15,
+                        }}
+                      >
+                        {t(item.titleKey)}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -380,7 +556,7 @@ export default function Showcase3D({
                     height: 8,
                     borderRadius: 2,
                     border: "none",
-                    background: active ? "var(--primary)" : "rgba(10, 51, 43, 0.22)",
+                    background: active ? "var(--primary)" : "rgba(68, 18, 43, 0.22)",
                     cursor: "pointer",
                     padding: 0,
                     transition: "width 0.25s ease, background-color 0.25s ease",
