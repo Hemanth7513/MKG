@@ -61,7 +61,9 @@ export default function ImageLightbox({
             inset: 0,
             zIndex: 9999,
             overscrollBehavior: "contain",
-            background: "rgba(6, 24, 20, 0.9)",
+            background: "rgba(24, 6, 16, 0.92)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -95,13 +97,24 @@ export default function ImageLightbox({
                 background: "var(--surface-subtle)",
               }}
             >
-              <Image
-                src={item.img}
-                alt={t(item.titleKey)}
-                fill
-                sizes="(max-width: 768px) 92vw, 440px"
-                style={{ objectFit: "cover", objectPosition: "top center" }}
-              />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0.4, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.4 }}
+                  transition={{ duration: 0.24 }}
+                  style={{ position: "absolute", inset: 0 }}
+                >
+                  <Image
+                    src={item.img}
+                    alt={t(item.titleKey)}
+                    fill
+                    sizes="(max-width: 768px) 92vw, 440px"
+                    style={{ objectFit: "cover", objectPosition: "top center" }}
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             <div
@@ -114,7 +127,7 @@ export default function ImageLightbox({
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span className="index-num">
+                <span className="mono-meta" style={{ color: "var(--secondary)" }}>
                   {t("cat_ref_label")} {item.num}
                 </span>
                 <button

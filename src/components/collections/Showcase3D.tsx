@@ -24,6 +24,7 @@ export default function Showcase3D({
   const [viewport, setViewport] = useState({ perspective: 1320, spread: 315 });
   const [pointer, setPointer] = useState({ x: 50, y: 35, rx: 0, ry: 0, active: false });
   const wheelLockRef = useRef<number>(0);
+  const didDragRef = useRef(false);
 
   useEffect(() => {
     const update = () => {
@@ -117,7 +118,7 @@ export default function Showcase3D({
             height: 28,
             borderRadius: "50%",
             background:
-              "radial-gradient(ellipse at center, rgba(6, 33, 28, 0.22) 0%, rgba(6, 33, 28, 0.06) 52%, transparent 76%)",
+              "radial-gradient(ellipse at center, rgba(36, 8, 23, 0.24) 0%, rgba(36, 8, 23, 0.06) 52%, transparent 76%)",
             filter: "blur(6px)",
             pointerEvents: "none",
           }}
@@ -147,19 +148,42 @@ export default function Showcase3D({
                 ? "blur(0.8px) brightness(0.95)"
                 : "blur(2.2px) brightness(0.88)";
 
+            const arcY = absOffset * absOffset * 9;
+
             return (
               <motion.div
                 key={item.id}
-                onClick={() => !isCenter && onSelectIndex(i)}
+                onClick={() => {
+                  if (didDragRef.current) {
+                    didDragRef.current = false;
+                    return;
+                  }
+                  if (isCenter) onEnlarge(item);
+                  else onSelectIndex(i);
+                }}
                 drag={isCenter ? "x" : false}
                 dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.18}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x < -45) goNext();
-                  else if (info.offset.x > 45) goPrev();
+                dragElastic={0.22}
+                onDragStart={() => {
+                  didDragRef.current = true;
                 }}
+                onDragEnd={(_, info) => {
+                  const fastLeft = info.velocity.x < -380;
+                  const fastRight = info.velocity.x > 380;
+                  if (info.offset.x < -42 || fastLeft) goNext();
+                  else if (info.offset.x > 42 || fastRight) goPrev();
+                  window.setTimeout(() => {
+                    didDragRef.current = false;
+                  }, 80);
+                }}
+                whileHover={
+                  !isCenter && isVisible
+                    ? { y: arcY - 8, scale: absOffset === 1 ? 0.88 : 0.75 }
+                    : undefined
+                }
                 animate={{
                   x: offset * viewport.spread,
+                  y: arcY,
                   z: isCenter ? 72 : absOffset === 1 ? -96 : -210,
                   rotateY: isCenter ? pointer.ry : offset * -22,
                   rotateX: isCenter ? pointer.rx : 0,
