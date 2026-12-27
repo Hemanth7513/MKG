@@ -109,7 +109,6 @@ const localBusinessJsonLd = {
   logo: `${SITE_URL}/logo.png`,
   email: BUSINESS.email,
   telephone: BUSINESS.primaryPhoneDigits,
-  foundingDate: String(BUSINESS.establishedYear),
   address: {
     "@type": "PostalAddress",
     streetAddress: `${BUSINESS.address.line1}, ${BUSINESS.address.line2}`,

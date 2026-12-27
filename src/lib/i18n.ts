@@ -4,7 +4,6 @@ export const TRANSLATIONS: Record<string, string> = {
   brand_short: "Mohan Krishna",
   brand_legal: "Sri Lakshmi Ganapathi Enterprises",
   wholesale_tag: "Wholesale Only",
-  est_label: "One Town, Vijayawada",
   skip_to_content: "Skip to main content",
   role_proprietor: "Proprietor & Trade Enquiries",
   role_sales: "Wholesale Sales & Catalogue Desk",
@@ -26,16 +25,6 @@ export const TRANSLATIONS: Record<string, string> = {
   hero_subtitle:
     "Exclusive wholesale dealers in ladies wear — serving retail stores, boutiques, and resellers from One Town, Vijayawada.",
   hero_cta: "Explore Collections",
-  hero_whatsapp: "WhatsApp Enquiry",
-
-  // Verified highlights
-  highlights_eyebrow: "At a Glance",
-  highlight_years_label: "Years of Trust",
-  highlight_shades_label: "Legging Shades",
-  highlight_cycle_val: "10",
-  highlight_cycle_unit: "Days",
-  highlight_cycle_label: "Fresh Catalogue Cycle",
-  highlight_categories_label: "Core Categories",
 
   // Collections section & page
   cat_eyebrow: "Curated Wholesale",
@@ -45,14 +34,12 @@ export const TRANSLATIONS: Record<string, string> = {
   cat_disclaimer:
     "Product photographs are for representation. Actual prints, fabrics, and shades vary with each 10-day catalogue arrival.",
   view_mode_aria: "Catalogue display mode",
-  view_grid: "Catalogue Grid",
   view_3d: "3D Showcase",
   view_enlarge: "Enlarge preview",
   cat_ref_label: "Ref",
   cat_fabric_label: "Fabric",
   cat_moq_label: "Order Pack",
   cat_colours_label: "Colours",
-  cat_whatsapp_btn: "Message for Queries",
   cat_prev_slide: "Previous category",
   cat_next_slide: "Next category",
   cat_swipe_hint: "Swipe left or right, or use arrow keys to browse.",
@@ -113,60 +100,6 @@ export const TRANSLATIONS: Record<string, string> = {
   cat_coord_d2: "Smart casual and semi-formal versatility",
   cat_coord_d3: "Ask on WhatsApp for available colours & sizes",
 
-  // Process / Advantages
-  advantages_eyebrow: "Why Retailers Choose Us",
-  advantages_title: "Wholesale Standards",
-  advantages_sub: "Dependable service for retail shops, boutiques, and resellers seeking quality garments and straightforward ordering.",
-  step1_title: "Direct Trade Terms",
-  step1_desc: "Transparent wholesale pricing exclusively for retailers, boutiques, and resellers — no retail markups or single-piece distraction.",
-  step2_title: "Regular Catalogue Updates",
-  step2_desc: "Every set is screened for finish, drape, and seasonal appeal. Fresh designs arrive every 10 days.",
-  step3_title: "Showroom & WhatsApp Support",
-  step3_desc: "Browse in person at our One Town, Vijayawada showroom or request current catalogues and orders smoothly on WhatsApp.",
-
-  // Ordering steps
-  order_eyebrow: "Simple Wholesale Process",
-  order_title: "How to Order",
-  order1_title: "Browse Categories",
-  order1_desc: "Explore our six core collections online and shortlist sets for your store.",
-  order2_title: "Message for Queries",
-  order2_desc: "Reach us directly on WhatsApp or chat with our Assistant for availability and bundle details.",
-  order3_title: "Confirm on WhatsApp",
-  order3_desc: "Receive current catalogue images, trade pricing, and availability directly from our desk.",
-  order4_title: "Collect or Dispatch",
-  order4_desc: "Visit our Vijayawada showroom or coordinate wholesale parcel dispatch with our team.",
-
-  // Home showroom / CTA copy
-  showroom_desc: "Inspect fabrics, embroidery, and seasonal shade cards in person at Naaganna Trade One Mall, Convent Street, One Town.",
-  showroom_cta_contact: "Contact Showroom",
-  cta_title: "Ready to stock your store?",
-
-  // About Page
-  about_eyebrow: "Our Heritage",
-  about_title: "Our Legacy",
-  about_hero_l1: "A Legacy of",
-  about_hero_l2: "Quiet Trust",
-  about_intro_title: "Our Story",
-  about_text:
-    "Located in Vijayawada's historic One Town garment quarter, Mohan Krishna Garments & Cloth operates under Sri Lakshmi Ganapathi Enterprises as an exclusive wholesale house for ladies wear.",
-  about_text_2:
-    "We focus on steady craftsmanship, honest trade terms, and dependable catalogue rotation — supporting retail shop owners and boutiques with curated seasonal collections.",
-  about_monogram_tag: "One Town • Vijayawada",
-  about_monogram_desc:
-    "Exclusively dedicated to wholesale ladies wear — supplying retailers, boutiques, and resellers with curated seasonal collections.",
-  about_values_eyebrow: "Core Principles",
-  about_values_title: "What Guides Us",
-  val1_title: "Integrity",
-  val1_desc: "Straightforward wholesale terms and honest relationships built on consistent, dependable trade.",
-  val2_title: "Quality",
-  val2_desc: "Every collection is selected with attention to fabric feel, colour consistency, and garment finish.",
-  val3_title: "Service",
-  val3_desc: "Responsive personal support — whether you visit our showroom or coordinate catalogue enquiries on WhatsApp.",
-  about_cta_eyebrow: "Wholesale Desk",
-  about_cta_title: "Visit our Vijayawada showroom",
-  about_cta_primary: "Contact Our Team",
-  about_cta_secondary: "Browse Collections",
-
   // Contact Page
   contact_eyebrow: "Showroom & Wholesale Desk",
   contact_title: "Contact Us",
@@ -205,13 +138,6 @@ export const TRANSLATIONS: Record<string, string> = {
   help_title_l2: "Always Ready",
   help_desc: "Ask questions about our collections, showroom timings, address, or wholesale process.",
   help_launch: "Open Chat Assistant",
-  help_steps_eyebrow: "How It Works",
-  help_step1_title: "Open the Assistant",
-  help_step1_desc: "Use the chat button in the bottom corner of any page or select Open Chat Assistant above.",
-  help_step2_title: "Type or Speak",
-  help_step2_desc: "Ask naturally in English using keyboard or voice input.",
-  help_step3_title: "Reach Our Desk",
-  help_step3_desc: "Receive verified details instantly, with one-tap links to call or message us on WhatsApp.",
   help_faq_eyebrow: "Frequently Asked",
   help_faq_title: "Common Questions",
   help_faq1_q: "What collections do you offer?",
@@ -226,17 +152,11 @@ export const TRANSLATIONS: Record<string, string> = {
   help_faq5_a: "Fresh wholesale catalogues arrive every 10 days across our collections.",
 
   // Visiting Card Modal
-  vc_label: "Our Identity",
   vc_title: "Visiting Card",
-  vc_hint_front: "Tap or press Enter to view contact details",
-  vc_hint_back: "Tap or press Enter to view front",
-  vc_download: "Download Card Image",
   vc_close: "Close visiting card",
   vc_flip_aria: "Flip visiting card between front and back",
 
   // Footer
-  footer_nav_aria: "Footer navigation",
-  footer_desk: "Wholesale Desk",
   footer_copyright: "Mohan Krishna Garments & Cloth. Exclusive Wholesale Dealers.",
 
   // Errors / 404

@@ -313,9 +313,9 @@ export const CHAT_INTENTS: readonly ChatIntent[] = [
       "रेट", "भाव", "कीमत", "ధర", "ధరలు", "రేటు", "entha", "dhara",
     ],
     answers: {
-      en: "We don't list prices or provide quotes on the website.\n\nFor any pricing or stock queries, please message our team directly on WhatsApp or visit our showroom in One Town, Vijayawada.",
-      hi: "वेबसाइट पर कीमतें या कोटेशन नहीं दिए जाते हैं।\n\nरेट या स्टॉक से जुड़े किसी भी सवाल के लिए कृपया सीधे व्हाट्सएप पर संदेश भेजें या वन टाउन, विजयवाड़ा शोरूम आएं।",
-      te: "వెబ్‌సైట్‌లో ధరలు కానీ కోట్‌లు కానీ ఇవ్వము.\n\nధరలు లేదా స్టాక్ గురించి ఏవైనా ప్రశ్నలు ఉంటే దయచేసి నేరుగా వాట్సాప్‌లో మెసేజ్ చేయండి లేదా వన్ టౌన్, విజయవాడ షోరూమ్‌కు రండి.",
+      en: "Wholesale pricing is not listed online.\n\nFor any pricing or stock queries, please message our showroom team directly on WhatsApp or visit us in One Town, Vijayawada.",
+      hi: "वेबसाइट पर थोक कीमतें नहीं दी जाती हैं।\n\nरेट या स्टॉक से जुड़े किसी भी सवाल के लिए कृपया सीधे व्हाट्सएप पर संदेश भेजें या वन टाउन, विजयवाड़ा शोरूम आएं।",
+      te: "వెబ్‌సైట్‌లో హోల్‌సేల్ ధరలు అందుబాటులో ఉండవు.\n\nధరలు లేదా స్టాక్ గురించి ఏవైనా ప్రశ్నలు ఉంటే దయచేసి నేరుగా వాట్సాప్‌లో మెసేజ్ చేయండి లేదా వన్ టౌన్, విజయవాడ షోరూమ్‌కు రండి.",
     },
     actions: {
       en: [

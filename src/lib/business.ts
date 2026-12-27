@@ -15,7 +15,6 @@ export const BUSINESS = {
   displayName: "Mohan Krishna",
   legalName: "Sri Lakshmi Ganapathi Enterprises",
   tagline: "Wholesale Dealers for Exclusive Ladies Wear",
-  establishedYear: 1999,
   email: "bza.gupta@gmail.com",
   whatsappDigits: "919490335556",
   primaryPhoneDigits: "+919490335556",
