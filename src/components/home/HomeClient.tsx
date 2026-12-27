@@ -125,15 +125,6 @@ export default function HomeClient() {
               gap: "clamp(16px, 2.2vw, 22px)",
             }}
           >
-            <MaskedLine immediate delay={0.05}>
-              <p
-                className="mono-meta"
-                style={{ color: "var(--secondary-light)" }}
-              >
-                One Town, Vijayawada
-              </p>
-            </MaskedLine>
-
             <h1
               className="h1-hero"
               style={{
