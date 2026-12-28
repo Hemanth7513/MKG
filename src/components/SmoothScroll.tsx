@@ -22,7 +22,14 @@ export default function SmoothScroll() {
     const onScrollTop = () => {
       lenis.scrollTo(0, { duration: 0.75 });
     };
+    const onScrollTo = (e: Event) => {
+      const top = (e as CustomEvent<{ top?: number }>).detail?.top;
+      if (typeof top === "number" && Number.isFinite(top)) {
+        lenis.scrollTo(top, { duration: 0.75 });
+      }
+    };
     window.addEventListener("mkg-scroll-top", onScrollTop);
+    window.addEventListener("mkg-scroll-to", onScrollTo);
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -33,6 +40,7 @@ export default function SmoothScroll() {
 
     return () => {
       window.removeEventListener("mkg-scroll-top", onScrollTop);
+      window.removeEventListener("mkg-scroll-to", onScrollTo);
       cancelAnimationFrame(rafId);
       lenisRef.current = null;
       lenis.destroy();

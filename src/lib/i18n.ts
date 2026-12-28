@@ -42,7 +42,7 @@ export const TRANSLATIONS: Record<string, string> = {
   cat_colours_label: "Colours",
   cat_prev_slide: "Previous category",
   cat_next_slide: "Next category",
-  cat_swipe_hint: "Swipe left or right, or use arrow keys to browse.",
+  cat_swipe_hint: "Scroll to rotate, click any piece to focus, or tap center to enlarge.",
 
   // Category tags
   tag_bestseller: "Bestseller",

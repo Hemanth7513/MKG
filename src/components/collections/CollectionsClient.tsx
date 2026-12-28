@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import {
   COLLECTIONS,
@@ -12,62 +12,62 @@ import {
   type CollectionItem,
 } from "@/lib/collections";
 import ImageLightbox from "./ImageLightbox";
+import type { Showcase3DHandle } from "./Showcase3D";
 
 const Showcase3D = dynamic(() => import("./Showcase3D"), {
   ssr: false,
   loading: () => (
-    <div style={{ padding: "80px 20px", textAlign: "center", color: "var(--muted)" }}>
+    <div style={{ padding: "120px 20px", textAlign: "center", color: "var(--muted)" }}>
       Loading 3D showcase…
     </div>
   ),
 });
-
-const PAGE_LIQUID_WASHES: Record<string, [string, string]> = {
-  "3piece": ["rgba(202, 128, 36, 0.16)", "rgba(15, 94, 99, 0.10)"],
-  lehangas: ["rgba(218, 114, 124, 0.16)", "rgba(92, 152, 146, 0.14)"],
-  nightwear: ["rgba(74, 86, 102, 0.14)", "rgba(182, 152, 124, 0.14)"],
-  leggings: ["rgba(142, 27, 53, 0.15)", "rgba(15, 94, 99, 0.14)"],
-  fancy: ["rgba(208, 110, 88, 0.16)", "rgba(181, 129, 36, 0.12)"],
-  coord: ["rgba(142, 107, 163, 0.16)", "rgba(68, 18, 43, 0.10)"],
-};
 
 export default function CollectionsClient() {
   const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
-  const selectedCategory = getCollectionById(categoryParam) ? categoryParam : null;
+  const initialCategory = getCollectionById(categoryParam) ? categoryParam : null;
 
+  const showcaseRef = useRef<Showcase3DHandle>(null);
+  const [activeIndex, setActiveIndex] = useState<number>(() =>
+    getCollectionIndex(initialCategory)
+  );
+  const [syncedFilter, setSyncedFilter] = useState<string | null>(initialCategory);
   const [lightboxItem, setLightboxItem] = useState<CollectionItem | null>(null);
 
-  const { scrollYProgress } = useScroll();
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
-  const wash1Y = useTransform(smoothScroll, [0, 1], ["-6%", "12%"]);
-  const wash2Y = useTransform(smoothScroll, [0, 1], ["10%", "-10%"]);
+  // Sync external URL category changes into local state + scroll position
+  const [prevParam, setPrevParam] = useState<string | null>(initialCategory);
+  if (initialCategory !== prevParam) {
+    setPrevParam(initialCategory);
+    setSyncedFilter(initialCategory);
+    if (initialCategory) {
+      setActiveIndex(getCollectionIndex(initialCategory));
+    }
+  }
 
-  const selectCategory = useCallback(
+  const handleTabSelect = useCallback(
     (id: string | null) => {
+      const nextIndex = id ? getCollectionIndex(id) : 0;
+      setSyncedFilter(id);
+      setActiveIndex(nextIndex);
+
       const nextUrl = id ? `/collections?category=${encodeURIComponent(id)}` : "/collections";
       router.replace(nextUrl, { scroll: false });
       window.dispatchEvent(new CustomEvent("mkg-category-change", { detail: id }));
+      showcaseRef.current?.scrollToIndex(nextIndex);
     },
     [router]
   );
 
-  const activeIndex = getCollectionIndex(selectedCategory);
-  const activeItem = COLLECTIONS[activeIndex];
-  const [washA, washB] = PAGE_LIQUID_WASHES[activeItem.id] ?? [
-    "rgba(181, 129, 36, 0.14)",
-    "rgba(142, 27, 53, 0.10)",
-  ];
-
-  const handleSelect3DIndex = useCallback(
-    (idx: number) => {
-      const target = COLLECTIONS[idx];
-      if (target) selectCategory(target.id);
-    },
-    [selectCategory]
-  );
+  const handleScrollIndexChange = useCallback((idx: number) => {
+    const target = COLLECTIONS[idx];
+    if (!target) return;
+    setActiveIndex(idx);
+    setSyncedFilter(target.id);
+    window.dispatchEvent(new CustomEvent("mkg-category-change", { detail: target.id }));
+  }, []);
 
   const lightboxIndex = lightboxItem ? getCollectionIndex(lightboxItem.id) : 0;
 
@@ -81,58 +81,19 @@ export default function CollectionsClient() {
       style={{
         position: "relative",
         minHeight: "100vh",
-        paddingTop: "clamp(36px, 5vw, 56px)",
-        paddingBottom: 88,
         overflow: "clip",
       }}
     >
-      {/* Subtle scroll-reactive & look-reactive Liquid Silk Backdrop */}
-      <div
-        aria-hidden="true"
+      {/* Cream Editorial Header Strip above the Full-Bleed Jewel 3D Stage */}
+      <section
         style={{
-          position: "fixed",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 0,
-          overflow: "hidden",
+          position: "relative",
+          zIndex: 2,
+          paddingTop: "clamp(34px, 4.5vw, 52px)",
+          paddingBottom: "clamp(22px, 3vw, 32px)",
+          background: "var(--background)",
         }}
       >
-        <motion.div
-          style={{
-            position: "absolute",
-            top: "-12%",
-            left: "-6%",
-            width: "58vw",
-            height: "58vw",
-            maxWidth: 680,
-            maxHeight: 680,
-            borderRadius: "50%",
-            y: wash1Y,
-            willChange: "transform",
-            background: `radial-gradient(circle, ${washA} 0%, ${washA.replace(/[\d.]+\)$/, "0.04)")} 44%, transparent 72%)`,
-            transition: "background 0.8s ease",
-          }}
-        />
-        <motion.div
-          style={{
-            position: "absolute",
-            bottom: "-14%",
-            right: "-8%",
-            width: "54vw",
-            height: "54vw",
-            maxWidth: 640,
-            maxHeight: 640,
-            borderRadius: "50%",
-            y: wash2Y,
-            willChange: "transform",
-            background: `radial-gradient(circle, ${washB} 0%, ${washB.replace(/[\d.]+\)$/, "0.04)")} 44%, transparent 72%)`,
-            transition: "background 0.8s ease",
-          }}
-        />
-      </div>
-
-      {/* Header */}
-      <section style={{ position: "relative", zIndex: 1, paddingBottom: "clamp(24px, 3.5vw, 38px)" }}>
         <div className="section-container">
           <div
             style={{
@@ -199,18 +160,22 @@ export default function CollectionsClient() {
               display: "flex",
               flexWrap: "wrap",
               gap: 6,
-              marginTop: 26,
+              marginTop: 24,
               paddingTop: 18,
               borderTop: "1px solid var(--border)",
             }}
           >
             {tabs.map((tab) => {
-              const active = selectedCategory === tab.id;
+              const active =
+                tab.id === null
+                  ? syncedFilter === null
+                  : syncedFilter === tab.id ||
+                    (syncedFilter === null && activeIndex === getCollectionIndex(tab.id));
               return (
                 <button
                   key={tab.id ?? "all"}
                   type="button"
-                  onClick={() => selectCategory(tab.id)}
+                  onClick={() => handleTabSelect(tab.id)}
                   aria-pressed={active}
                   className="btn-editorial btn-sm"
                   style={{
@@ -242,18 +207,28 @@ export default function CollectionsClient() {
         </div>
       </section>
 
-      {/* 3D Showcase */}
+      {/* Scroll-Driven Full-Bleed 3D Orbital Showcase */}
       <section style={{ position: "relative", zIndex: 1 }}>
         <Showcase3D
+          ref={showcaseRef}
           items={COLLECTIONS}
           activeIndex={activeIndex}
-          onSelectIndex={handleSelect3DIndex}
+          initialIndex={getCollectionIndex(initialCategory)}
+          onSelectIndex={handleScrollIndexChange}
           onEnlarge={setLightboxItem}
         />
       </section>
 
-      {/* Disclaimer */}
-      <section style={{ position: "relative", zIndex: 1, marginTop: 40 }}>
+      {/* Disclaimer Footer Strip */}
+      <section
+        style={{
+          position: "relative",
+          zIndex: 2,
+          paddingBlock: "clamp(28px, 4vw, 44px)",
+          background: "var(--background)",
+          borderTop: "1px solid var(--border-subtle)",
+        }}
+      >
         <div className="section-container">
           <p
             style={{
@@ -272,14 +247,16 @@ export default function CollectionsClient() {
       <ImageLightbox
         item={lightboxItem}
         onClose={() => setLightboxItem(null)}
-        onPrev={() =>
-          setLightboxItem(
-            COLLECTIONS[(lightboxIndex - 1 + COLLECTIONS.length) % COLLECTIONS.length]
-          )
-        }
-        onNext={() =>
-          setLightboxItem(COLLECTIONS[(lightboxIndex + 1) % COLLECTIONS.length])
-        }
+        onPrev={() => {
+          const prevIdx = (lightboxIndex - 1 + COLLECTIONS.length) % COLLECTIONS.length;
+          setLightboxItem(COLLECTIONS[prevIdx]);
+          showcaseRef.current?.scrollToIndex(prevIdx);
+        }}
+        onNext={() => {
+          const nextIdx = (lightboxIndex + 1) % COLLECTIONS.length;
+          setLightboxItem(COLLECTIONS[nextIdx]);
+          showcaseRef.current?.scrollToIndex(nextIdx);
+        }}
       />
     </main>
   );
