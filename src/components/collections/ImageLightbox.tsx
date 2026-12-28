@@ -76,27 +76,9 @@ export default function ImageLightbox({
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            style={{
-              position: "relative",
-              width: "min(860px, 100%)",
-              maxHeight: "90vh",
-              background: "var(--surface)",
-              border: "1px solid var(--border-gold)",
-              borderRadius: "var(--radius-md)",
-              overflow: "hidden",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            }}
+            className="lightbox-dialog-card"
           >
-            <div
-              style={{
-                position: "relative",
-                aspectRatio: "3 / 4",
-                maxHeight: "75vh",
-                width: "100%",
-                background: "var(--surface-subtle)",
-              }}
-            >
+            <div className="lightbox-media">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={item.id}

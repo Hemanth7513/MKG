@@ -156,14 +156,7 @@ export default function CollectionsClient() {
           {/* Shared-Layout Animated Category Filter Tabs */}
           <nav
             aria-label={t("cat_title")}
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 6,
-              marginTop: 24,
-              paddingTop: 18,
-              borderTop: "1px solid var(--border)",
-            }}
+            className="collections-filter-nav"
           >
             {tabs.map((tab) => {
               const active =

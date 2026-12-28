@@ -14,7 +14,7 @@ export default function Footer() {
   );
 
   return (
-    <footer className="site-footer" style={{ paddingBlock: "clamp(28px, 3.5vw, 40px)" }}>
+    <footer className="site-footer site-footer-compact">
       <div
         className="section-container"
         style={{

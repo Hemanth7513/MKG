@@ -172,7 +172,7 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
     const update = () => {
       const w = window.innerWidth;
       if (w < 640) {
-        setViewport({ perspective: 860, spread: Math.round(w * 0.42), compact: true });
+        setViewport({ perspective: 860, spread: Math.round(w * 0.44), compact: true });
       } else if (w < 1024) {
         setViewport({ perspective: 1120, spread: Math.round(w * 0.3), compact: false });
       } else {
@@ -353,7 +353,7 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
           position: "sticky",
           top: "var(--nav-height)",
           height: "calc(100svh - var(--nav-height))",
-          minHeight: viewport.compact ? 490 : 560,
+          minHeight: viewport.compact ? 430 : 560,
           width: "100%",
           background: mood.bg,
           transition: "background 0.75s cubic-bezier(0.22, 1, 0.36, 1)",
@@ -363,7 +363,7 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
           justifyContent: "center",
           overflow: "hidden",
           paddingInline: "clamp(12px, 3vw, 40px)",
-          paddingBottom: "clamp(18px, 3vh, 32px)",
+          paddingBottom: "clamp(14px, 2.5vh, 28px)",
         }}
       >
         {/* Subtle Radial Warm Crown Spotlight */}
@@ -440,18 +440,19 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
           style={{
             position: "relative",
             width: "100%",
-            height: viewport.compact ? 340 : 400,
+            height: viewport.compact ? 352 : 458,
             perspective: `${viewport.perspective}px`,
             display: "flex",
-            alignItems: "center",
+            alignItems: "flex-start",
             justifyContent: "center",
+            paddingTop: viewport.compact ? 26 : 36,
             zIndex: 2,
           }}
         >
           <div
             style={{
               position: "relative",
-              width: viewport.compact ? "min(205px, 54vw)" : "min(248px, 24vw)",
+              width: viewport.compact ? "min(188px, 50vw)" : "min(248px, 24vw)",
               aspectRatio: "3 / 4",
               transformStyle: "preserve-3d",
             }}
@@ -468,7 +469,13 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
 
               // Shallow downward orbital U-arc matching Zesty Co:
               // Flanking items sit higher & smaller; center hero drops lower & commands focus
-              const yArc = isCenter ? 14 : -34;
+              const yArc = viewport.compact
+                ? isCenter
+                  ? 10
+                  : -24
+                : isCenter
+                  ? 14
+                  : -34;
               const scaleVal = isCenter ? 1.06 : isVisible ? 0.72 : 0.48;
               const xVal = offset * viewport.spread;
               const zVal = isCenter ? 76 : isVisible ? -70 : -260;
@@ -598,25 +605,29 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
                     }}
                   />
 
-                  <h3
-                    style={{
-                      marginTop: isCenter ? 10 : 8,
-                      fontFamily: "var(--display-font)",
-                      fontSize: isCenter
-                        ? "clamp(1.22rem, 2.05vw, 1.65rem)"
-                        : "clamp(0.82rem, 1.15vw, 0.96rem)",
-                      fontWeight: isCenter ? 700 : 500,
-                      letterSpacing: "0.06em",
-                      textTransform: "uppercase",
-                      textAlign: "center",
-                      color: isCenter ? "#fff9f0" : "rgba(255, 249, 240, 0.58)",
-                      whiteSpace: "nowrap",
-                      transition: "color 0.35s ease, opacity 0.35s ease",
-                      textShadow: isCenter ? "0 2px 14px rgba(10, 2, 8, 0.35)" : "none",
-                    }}
-                  >
-                    {t(item.titleKey)}
-                  </h3>
+                  {(isCenter || !viewport.compact) && (
+                    <h3
+                      style={{
+                        marginTop: isCenter ? 10 : 8,
+                        fontFamily: "var(--display-font)",
+                        fontSize: isCenter
+                          ? viewport.compact
+                            ? "clamp(1.12rem, 4.4vw, 1.38rem)"
+                            : "clamp(1.22rem, 2.05vw, 1.65rem)"
+                          : "clamp(0.82rem, 1.15vw, 0.96rem)",
+                        fontWeight: isCenter ? 700 : 500,
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
+                        textAlign: "center",
+                        color: isCenter ? "#fff9f0" : "rgba(255, 249, 240, 0.58)",
+                        whiteSpace: "nowrap",
+                        transition: "color 0.35s ease, opacity 0.35s ease",
+                        textShadow: isCenter ? "0 2px 14px rgba(10, 2, 8, 0.35)" : "none",
+                      }}
+                    >
+                      {t(item.titleKey)}
+                    </h3>
+                  )}
                 </motion.div>
               );
             })}
@@ -628,11 +639,12 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
           style={{
             position: "relative",
             zIndex: 4,
-            marginTop: viewport.compact ? 42 : 52,
+            marginTop: viewport.compact ? 18 : 24,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 10,
+            gap: 8,
+            paddingInline: 10,
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -643,8 +655,8 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
               onClick={goPrev}
               aria-label={t("cat_prev_slide")}
               style={{
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 borderRadius: "50%",
                 border: "1px solid rgba(255, 249, 240, 0.28)",
                 background: "rgba(255, 255, 255, 0.08)",
@@ -679,8 +691,8 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
               onClick={goNext}
               aria-label={t("cat_next_slide")}
               style={{
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 borderRadius: "50%",
                 border: "1px solid rgba(255, 249, 240, 0.28)",
                 background: "rgba(255, 255, 255, 0.08)",
@@ -700,9 +712,12 @@ const Showcase3D = forwardRef<Showcase3DHandle, Showcase3DProps>(function Showca
           <p
             className="mono-meta"
             style={{
-              fontSize: "0.62rem",
+              fontSize: viewport.compact ? "0.58rem" : "0.62rem",
               color: "rgba(255, 249, 240, 0.62)",
               letterSpacing: "0.14em",
+              textAlign: "center",
+              lineHeight: 1.45,
+              maxWidth: "92%",
             }}
           >
             {t("cat_swipe_hint")}

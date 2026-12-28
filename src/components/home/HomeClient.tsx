@@ -81,7 +81,7 @@ export default function HomeClient() {
             <h1
               className="h1-hero"
               style={{
-                fontSize: "clamp(3.3rem, 9vw, 7.6rem)",
+                fontSize: "clamp(2.55rem, 8.8vw, 7.6rem)",
                 lineHeight: 0.94,
                 letterSpacing: "-0.028em",
                 color: "#fff9f0",
