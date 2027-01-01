@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
 import { t } from "@/lib/i18n";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { EDITORIAL_EASE, SPRING_SNAPPY } from "@/lib/motion";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from "@/components/ui/Icons";
 
 interface ImageLightboxProps {
@@ -22,6 +22,8 @@ export default function ImageLightbox({
   onNext,
 }: ImageLightboxProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [zoomedItemId, setZoomedItemId] = useState<string | null>(null);
+  const zoomed = item !== null && zoomedItemId === item.id;
 
   useEffect(() => {
     if (!item) return;
@@ -66,10 +68,10 @@ export default function ImageLightbox({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            initial={{ opacity: 0, scale: 0.84, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+            exit={{ opacity: 0, scale: 0.9, y: 12 }}
+            transition={SPRING_SNAPPY}
             onClick={(e) => e.stopPropagation()}
             style={{
               position: "relative",
@@ -84,21 +86,62 @@ export default function ImageLightbox({
             }}
           >
             <div
+              onClick={() => setZoomedItemId((prev) => (prev === item.id ? null : item.id))}
+              role="button"
+              tabIndex={0}
+              aria-label={zoomed ? "Zoom out garment preview" : "Zoom in on fabric detail"}
+              aria-pressed={zoomed}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setZoomedItemId((prev) => (prev === item.id ? null : item.id));
+                }
+              }}
               style={{
                 position: "relative",
                 aspectRatio: "3 / 4",
                 maxHeight: "75vh",
                 width: "100%",
                 background: "#f2eee4",
+                overflow: "hidden",
+                cursor: zoomed ? "zoom-out" : "zoom-in",
               }}
             >
-              <Image
-                src={item.img}
-                alt={t(item.titleKey)}
-                fill
-                sizes="(max-width: 768px) 92vw, 440px"
-                style={{ objectFit: "contain", padding: 12 }}
-              />
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, scale: 1.08 }}
+                  animate={{ opacity: 1, scale: zoomed ? 1.45 : 1 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+                  style={{ position: "relative", width: "100%", height: "100%" }}
+                >
+                  <Image
+                    src={item.img}
+                    alt={t(item.titleKey)}
+                    fill
+                    sizes="(max-width: 768px) 92vw, 440px"
+                    style={{ objectFit: "contain", padding: 12 }}
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <span
+                style={{
+                  position: "absolute",
+                  bottom: 10,
+                  right: 10,
+                  padding: "4px 9px",
+                  borderRadius: 999,
+                  background: "rgba(6, 33, 28, 0.78)",
+                  color: "#fdfcf7",
+                  fontSize: "0.68rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  pointerEvents: "none",
+                }}
+              >
+                {zoomed ? "1.45× Detail" : "Tap to Zoom"}
+              </span>
             </div>
 
             <div

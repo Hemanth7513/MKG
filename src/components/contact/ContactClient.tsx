@@ -4,7 +4,9 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import VisitingCardFlip from "@/components/VisitingCardFlip";
 import { t } from "@/lib/i18n";
-import { EditorialReveal, MaskedReveal } from "@/lib/motion";
+import { EditorialReveal, GoldBurst, MaskedReveal, PopIn } from "@/lib/motion";
+import FilterChip from "@/components/ui/FilterChip";
+import { useToast } from "@/components/ui/Toast";
 import {
   BUSINESS,
   getContactName,
@@ -48,6 +50,8 @@ export default function ContactClient() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [enquiryCopyState, setEnquiryCopyState] = useState<"idle" | "ok" | "fail">("idle");
+  const [submitBurstKey, setSubmitBurstKey] = useState(0);
+  const { showToast } = useToast();
 
   useEffect(() => {
     const update = () => setIsOpen(isStoreOpenIST());
@@ -63,6 +67,10 @@ export default function ContactClient() {
   const handleCopyAddress = async () => {
     const ok = await copyToClipboard(displayedAddress);
     setAddrCopyState(ok ? "ok" : "fail");
+    showToast({
+      message: ok ? t("contact_copied") : t("contact_copy_failed"),
+      tone: ok ? "success" : "error",
+    });
     window.setTimeout(() => setAddrCopyState("idle"), 2600);
   };
 
@@ -106,9 +114,14 @@ export default function ContactClient() {
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      showToast({ message: "Please complete the required shop details.", tone: "error" });
+      return;
+    }
 
     setSubmitted(true);
+    setSubmitBurstKey((k) => k + 1);
+    showToast({ message: t("contact_success") });
     const url = buildWhatsAppUrl(buildMessage());
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -116,10 +129,17 @@ export default function ContactClient() {
   const handleCopyEnquiry = async () => {
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      showToast({ message: "Please complete the required shop details.", tone: "error" });
+      return;
+    }
 
     const ok = await copyToClipboard(buildMessage());
     setEnquiryCopyState(ok ? "ok" : "fail");
+    showToast({
+      message: ok ? t("contact_copied") : t("contact_copy_failed"),
+      tone: ok ? "success" : "error",
+    });
     window.setTimeout(() => setEnquiryCopyState("idle"), 2600);
   };
 
@@ -324,30 +344,32 @@ export default function ContactClient() {
                     </p>
                   </div>
                   {isOpen !== null && (
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        padding: "5px 10px",
-                        borderRadius: "var(--radius-sm)",
-                        background: isOpen ? "#e6f2ea" : "#f5efe0",
-                        color: isOpen ? "var(--success)" : "#6d520e",
-                        fontSize: "0.7rem",
-                        fontWeight: 700,
-                      }}
-                    >
+                    <PopIn immediate>
                       <span
-                        aria-hidden="true"
                         style={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: "50%",
-                          background: isOpen ? "var(--success)" : "var(--secondary)",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "5px 10px",
+                          borderRadius: "var(--radius-sm)",
+                          background: isOpen ? "#e6f2ea" : "#f5efe0",
+                          color: isOpen ? "var(--success)" : "#6d520e",
+                          fontSize: "0.7rem",
+                          fontWeight: 700,
                         }}
-                      />
-                      {isOpen ? t("contact_open_now") : t("contact_closed_now")}
-                    </span>
+                      >
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: "50%",
+                            background: isOpen ? "var(--success)" : "var(--secondary)",
+                          }}
+                        />
+                        {isOpen ? t("contact_open_now") : t("contact_closed_now")}
+                      </span>
+                    </PopIn>
                   )}
                 </div>
 
@@ -519,25 +541,15 @@ export default function ContactClient() {
                     {t("contact_field_cats")} *
                   </legend>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {COLLECTIONS.map((col) => {
-                      const active = selectedIds.includes(col.id);
-                      return (
-                        <button
-                          key={col.id}
-                          type="button"
-                          onClick={() => toggleCategory(col.id)}
-                          aria-pressed={active}
-                          className={
-                            active
-                              ? "btn-editorial btn-primary-solid btn-sm"
-                              : "btn-editorial btn-subtle btn-sm"
-                          }
-                        >
-                          {active && <CheckIcon size={13} />}
-                          {t(col.titleKey)}
-                        </button>
-                      );
-                    })}
+                    {COLLECTIONS.map((col) => (
+                      <FilterChip
+                        key={col.id}
+                        label={t(col.titleKey)}
+                        active={selectedIds.includes(col.id)}
+                        showCheck
+                        onClick={() => toggleCategory(col.id)}
+                      />
+                    ))}
                   </div>
                   {errors.categories && (
                     <p role="alert" className="field-error">
@@ -585,7 +597,12 @@ export default function ContactClient() {
                 )}
 
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  <button type="submit" className="btn-editorial btn-primary-solid">
+                  <button
+                    type="submit"
+                    style={{ position: "relative" }}
+                    className="btn-editorial btn-primary-solid"
+                  >
+                    <GoldBurst burstKey={submitBurstKey} />
                     <WhatsAppIcon size={16} />
                     {t("contact_submit")}
                   </button>

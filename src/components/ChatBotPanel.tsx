@@ -12,7 +12,7 @@ import {
   type ChatIntentId,
 } from "@/lib/chatbot/knowledge";
 import { resolveChatReply } from "@/lib/chatbot/engine";
-import { EDITORIAL_EASE } from "@/lib/motion";
+import { EDITORIAL_EASE, SPRING_SNAPPY, TypewriterText } from "@/lib/motion";
 import { CloseIcon } from "@/components/ui/Icons";
 
 interface ChatMessage {
@@ -20,6 +20,7 @@ interface ChatMessage {
   from: "bot" | "user";
   text: string;
   actions?: readonly ChatAction[];
+  animateTypewriter?: boolean;
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -208,7 +209,13 @@ export default function ChatBotPanel({
         const botId = `b-${msgSeqRef.current++}`;
         setMessages((prev) => [
           ...prev,
-          { id: botId, from: "bot", text: reply.text, actions: reply.actions },
+          {
+            id: botId,
+            from: "bot",
+            text: reply.text,
+            actions: reply.actions,
+            animateTypewriter: true,
+          },
         ]);
         setTyping(false);
         replyTimerRef.current = null;
@@ -440,7 +447,16 @@ export default function ChatBotPanel({
                       fontSize: "0.88rem",
                     }}
                   >
-                    <FormattedText text={msg.text} />
+                    {!isUser && msg.animateTypewriter ? (
+                      <TypewriterText
+                        text={msg.text}
+                        onProgress={() =>
+                          bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end" })
+                        }
+                      />
+                    ) : (
+                      <FormattedText text={msg.text} />
+                    )}
                   </div>
 
                   {msg.actions && msg.actions.length > 0 && (
@@ -532,14 +548,16 @@ export default function ChatBotPanel({
             }}
           >
             {CHAT_QUICK_REPLIES.map((qr) => (
-              <button
+              <motion.button
                 key={qr}
                 type="button"
                 onClick={() => sendMessage(qr)}
+                whileTap={{ scale: 0.95 }}
+                transition={SPRING_SNAPPY}
                 style={{
                   flexShrink: 0,
-                  padding: "6px 11px",
-                  borderRadius: "var(--radius-sm)",
+                  padding: "6px 12px",
+                  borderRadius: 999,
                   border: "1px solid var(--border)",
                   background: "var(--surface)",
                   color: "var(--primary)",
@@ -550,7 +568,7 @@ export default function ChatBotPanel({
                 }}
               >
                 {qr}
-              </button>
+              </motion.button>
             ))}
           </div>
 

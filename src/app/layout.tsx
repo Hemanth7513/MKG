@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionProvider } from "@/lib/motion";
+import { ToastProvider } from "@/components/ui/Toast";
 import Navbar from "@/components/Navbar";
 import PageTransition from "@/components/PageTransition";
 import Footer from "@/components/Footer";
@@ -131,14 +132,16 @@ export default function RootLayout({
           }}
         />
         <MotionProvider>
-          <Navbar />
-          <div id="main-content">
-            <PageTransition>{children}</PageTransition>
-          </div>
-          <Footer />
-          <ChatBot />
-          <ScrollToTop />
-          <Analytics />
+          <ToastProvider>
+            <Navbar />
+            <div id="main-content">
+              <PageTransition>{children}</PageTransition>
+            </div>
+            <Footer />
+            <ChatBot />
+            <ScrollToTop />
+            <Analytics />
+          </ToastProvider>
         </MotionProvider>
       </body>
     </html>

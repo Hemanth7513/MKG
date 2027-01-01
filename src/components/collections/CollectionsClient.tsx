@@ -14,8 +14,11 @@ import {
   type CollectionItem,
 } from "@/lib/collections";
 import { buildCategoryEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
-import { EDITORIAL_EASE, EditorialReveal, MaskedReveal, SPRING_SNAPPY } from "@/lib/motion";
+import { EDITORIAL_EASE, EditorialReveal, GoldBurst, MaskedReveal, PopIn } from "@/lib/motion";
 import { ArrowLeftIcon, CheckIcon, ExpandIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import FilterChip from "@/components/ui/FilterChip";
+import { useToast } from "@/components/ui/Toast";
 import QuoteBuilder, { type QuoteEntry } from "./QuoteBuilder";
 import ImageLightbox from "./ImageLightbox";
 
@@ -110,7 +113,9 @@ export default function CollectionsClient() {
   const [viewMode, setViewMode] = useState<"grid" | "3d">("grid");
   const [lightboxItem, setLightboxItem] = useState<CollectionItem | null>(null);
   const [lastRemoved, setLastRemoved] = useState<QuoteEntry | null>(null);
+  const [burstMap, setBurstMap] = useState<Record<string, number>>({});
   const undoTimerRef = useRef<number | null>(null);
+  const { showToast } = useToast();
 
   const quoteState = useSyncExternalStore(
     subscribeQuote,
@@ -154,6 +159,7 @@ export default function CollectionsClient() {
 
   const toggleQuoteItem = (item: CollectionItem) => {
     const existing = quoteState.items.find((q) => q.id === item.id);
+    const title = t(item.titleKey);
     if (existing) {
       setLastRemoved(existing);
       scheduleUndoClear();
@@ -161,12 +167,37 @@ export default function CollectionsClient() {
         ...quoteState,
         items: quoteState.items.filter((q) => q.id !== item.id),
       });
+      showToast({
+        message: `${title} removed from quote list.`,
+        tone: "info",
+        action: {
+          label: t("quote_undo"),
+          onClick: () => {
+            if (undoTimerRef.current !== null) window.clearTimeout(undoTimerRef.current);
+            const latest = getQuoteSnapshot();
+            if (!latest.items.some((q) => q.id === existing.id)) {
+              writeQuote({ ...latest, items: [...latest.items, existing] });
+            }
+            setLastRemoved(null);
+          },
+        },
+      });
     } else {
+      setBurstMap((prev) => ({ ...prev, [item.id]: (prev[item.id] ?? 0) + 1 }));
       writeQuote({
         ...quoteState,
         items: [...quoteState.items, { id: item.id, sets: 2 }],
       });
+      showToast({ message: `${title} added to quote list.` });
     }
+  };
+
+  const setSetsDirect = (id: string, sets: number) => {
+    const clamped = Math.max(1, Math.min(999, Math.round(sets)));
+    writeQuote({
+      ...quoteState,
+      items: quoteState.items.map((q) => (q.id === id ? { ...q, sets: clamped } : q)),
+    });
   };
 
   const updateSets = (id: string, delta: number) => {
@@ -248,62 +279,19 @@ export default function CollectionsClient() {
             </div>
 
             {/* Animated Segmented Control */}
-            <div
-              role="group"
-              aria-label={t("view_mode_aria")}
-              style={{
-                display: "inline-flex",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius-sm)",
-                padding: 3,
-                background: "var(--surface)",
-              }}
-            >
-              {(["grid", "3d"] as const).map((mode) => {
-                const active = viewMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setViewMode(mode)}
-                    style={{
-                      position: "relative",
-                      border: "none",
-                      borderRadius: 2,
-                      padding: "9px 16px",
-                      fontSize: "0.72rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
-                      cursor: "pointer",
-                      background: "transparent",
-                      color: active ? "#fdfcf7" : "var(--primary)",
-                      zIndex: 1,
-                      transition: "color 0.2s ease",
-                    }}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="collections-mode-pill"
-                        transition={SPRING_SNAPPY}
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          borderRadius: 2,
-                          background: "var(--primary)",
-                          zIndex: -1,
-                        }}
-                      />
-                    )}
-                    {mode === "grid" ? t("view_grid") : t("view_3d")}
-                  </button>
-                );
-              })}
-            </div>
+            <SegmentedControl
+              ariaLabel={t("view_mode_aria")}
+              layoutId="collections-mode-pill"
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: "grid", label: t("view_grid") },
+                { value: "3d", label: t("view_3d") },
+              ]}
+            />
           </div>
 
-          {/* URL-synced Category Filter Navigation */}
+          {/* URL-synced Category Filter Chips */}
           <nav
             aria-label={t("cat_title")}
             style={{
@@ -315,36 +303,22 @@ export default function CollectionsClient() {
               borderTop: "1px solid var(--border)",
             }}
           >
-            <button
-              type="button"
+            <FilterChip
+              label={t("cat_all")}
+              count={COLLECTIONS.length}
+              active={selectedCategory === null}
               onClick={() => selectCategory(null)}
-              aria-pressed={selectedCategory === null}
-              className={
-                selectedCategory === null
-                  ? "btn-editorial btn-primary-solid btn-sm"
-                  : "btn-editorial btn-subtle btn-sm"
-              }
-            >
-              {t("cat_all")} ({COLLECTIONS.length})
-            </button>
-            {COLLECTIONS.map((item) => {
-              const active = selectedCategory === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => selectCategory(item.id)}
-                  aria-pressed={active}
-                  className={
-                    active
-                      ? "btn-editorial btn-primary-solid btn-sm"
-                      : "btn-editorial btn-subtle btn-sm"
-                  }
-                >
-                  {t(item.titleKey)}
-                </button>
-              );
-            })}
+              layoutId="collections-cat-chip"
+            />
+            {COLLECTIONS.map((item) => (
+              <FilterChip
+                key={item.id}
+                label={t(item.titleKey)}
+                active={selectedCategory === item.id}
+                onClick={() => selectCategory(item.id)}
+                layoutId="collections-cat-chip"
+              />
+            ))}
           </nav>
         </div>
       </section>
@@ -497,12 +471,14 @@ export default function CollectionsClient() {
                       <button
                         type="button"
                         onClick={() => toggleQuoteItem(singleItem)}
+                        style={{ position: "relative" }}
                         className={
                           quoteIds.has(singleItem.id)
                             ? "btn-editorial btn-primary-solid"
                             : "btn-editorial btn-outline"
                         }
                       >
+                        <GoldBurst burstKey={burstMap[singleItem.id] ?? 0} />
                         {quoteIds.has(singleItem.id) && <CheckIcon size={14} />}
                         {quoteIds.has(singleItem.id) ? t("cat_in_quote") : t("cat_add_quote")}
                       </button>
@@ -539,7 +515,9 @@ export default function CollectionsClient() {
                               sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
                               className="catalogue-img"
                             />
-                            <span className="tag-flag">{t(item.tagKey)}</span>
+                            <PopIn immediate={idx < 3} delay={idx * 0.04 + 0.08}>
+                              <span className="tag-flag">{t(item.tagKey)}</span>
+                            </PopIn>
                             <span className="ref-flag">
                               {t("cat_ref_label")} {item.num}
                             </span>
@@ -649,12 +627,14 @@ export default function CollectionsClient() {
                               <button
                                 type="button"
                                 onClick={() => toggleQuoteItem(item)}
+                                style={{ position: "relative" }}
                                 className={
                                   inQuote
                                     ? "btn-editorial btn-primary-solid btn-sm"
                                     : "btn-editorial btn-outline btn-sm"
                                 }
                               >
+                                <GoldBurst burstKey={burstMap[item.id] ?? 0} />
                                 {inQuote && <CheckIcon size={13} />}
                                 {inQuote ? t("cat_in_quote") : t("cat_add_quote")}
                               </button>
@@ -752,6 +732,7 @@ export default function CollectionsClient() {
         onChangeShop={(shopName) => writeQuote({ ...quoteState, shopName })}
         onChangeCity={(city) => writeQuote({ ...quoteState, city })}
         onUpdateSets={updateSets}
+        onSetSets={setSetsDirect}
         onRemoveItem={removeQuoteItem}
         onClearAll={clearAll}
         lastRemoved={lastRemoved}

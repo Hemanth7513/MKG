@@ -1,14 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { t } from "@/lib/i18n";
 import { COLLECTIONS } from "@/lib/collections";
-import { EditorialReveal, MaskedReveal } from "@/lib/motion";
+import { CountUp, EditorialReveal, MaskedReveal, SPRING_SNAPPY } from "@/lib/motion";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 
 export default function AboutClient() {
+  const [activeOrderStep, setActiveOrderStep] = useState(0);
   const values = [
     { num: "01", title: t("val1_title"), desc: t("val1_desc") },
     { num: "02", title: t("val2_title"), desc: t("val2_desc") },
@@ -97,25 +99,29 @@ export default function AboutClient() {
           <div className="highlights-grid">
             <div className="highlight-cell">
               <p className="highlight-value">
-                25<span className="highlight-suffix">+</span>
+                <CountUp value={25} />
+                <span className="highlight-suffix">+</span>
               </p>
               <p className="highlight-label">{t("highlight_years_label")}</p>
             </div>
             <div className="highlight-cell">
               <p className="highlight-value">
-                50<span className="highlight-suffix">+</span>
+                <CountUp value={50} />
+                <span className="highlight-suffix">+</span>
               </p>
               <p className="highlight-label">{t("highlight_shades_label")}</p>
             </div>
             <div className="highlight-cell">
               <p className="highlight-value">
-                {t("highlight_cycle_val")}
+                <CountUp value={Number(t("highlight_cycle_val")) || 10} />
                 <span className="highlight-suffix">{t("highlight_cycle_unit")}</span>
               </p>
               <p className="highlight-label">{t("highlight_cycle_label")}</p>
             </div>
             <div className="highlight-cell">
-              <p className="highlight-value">{COLLECTIONS.length}</p>
+              <p className="highlight-value">
+                <CountUp value={COLLECTIONS.length} />
+              </p>
               <p className="highlight-label">{t("highlight_categories_label")}</p>
             </div>
           </div>
@@ -170,24 +176,59 @@ export default function AboutClient() {
           </div>
 
           <div className="steps-grid-4">
-            {orderSteps.map((item, idx) => (
-              <EditorialReveal key={item.n} delay={idx * 0.05}>
-                <div
-                  className="surface-card"
-                  style={{ padding: "24px 20px", height: "100%", display: "flex", flexDirection: "column", gap: 8 }}
-                >
-                  <span className="index-num" style={{ color: "var(--secondary)" }}>
-                    {item.n}
-                  </span>
-                  <h3 className="h3-card" style={{ fontSize: "1.25rem" }}>
-                    {item.title}
-                  </h3>
-                  <p style={{ fontSize: "0.88rem", color: "var(--muted)", lineHeight: 1.62 }}>
-                    {item.desc}
-                  </p>
-                </div>
-              </EditorialReveal>
-            ))}
+            {orderSteps.map((item, idx) => {
+              const isCurrent = activeOrderStep === idx;
+              return (
+                <EditorialReveal key={item.n} delay={idx * 0.05}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveOrderStep(idx)}
+                    aria-current={isCurrent ? "step" : undefined}
+                    className="surface-card"
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      textAlign: "left",
+                      padding: "24px 20px",
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 8,
+                      cursor: "pointer",
+                      borderColor: isCurrent ? "var(--secondary)" : undefined,
+                      background: isCurrent ? "var(--surface)" : undefined,
+                    }}
+                  >
+                    {isCurrent && (
+                      <motion.span
+                        layoutId="about-order-step-bar"
+                        transition={SPRING_SNAPPY}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: 3,
+                          background: "var(--secondary)",
+                        }}
+                      />
+                    )}
+                    <span
+                      className="index-num"
+                      style={{ color: isCurrent ? "var(--primary)" : "var(--secondary)" }}
+                    >
+                      {item.n}
+                    </span>
+                    <h3 className="h3-card" style={{ fontSize: "1.25rem" }}>
+                      {item.title}
+                    </h3>
+                    <p style={{ fontSize: "0.88rem", color: "var(--muted)", lineHeight: 1.62 }}>
+                      {item.desc}
+                    </p>
+                  </button>
+                </EditorialReveal>
+              );
+            })}
           </div>
         </div>
       </section>
