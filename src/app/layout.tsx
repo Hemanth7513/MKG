@@ -4,6 +4,7 @@ import "./globals.css";
 import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/LanguageContext";
+import { ToastProvider } from "@/components/ui/Toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
@@ -150,15 +151,17 @@ export default function RootLayout({
         />
         <MotionConfig reducedMotion="user">
           <LanguageProvider>
-            <SmoothScroll />
-            <SilkCurtainIntro />
-            <ScrollProgressBar />
-            <Navbar />
-            <div id="main-content">{children}</div>
-            <Footer />
-            <ChatBot />
-            <ScrollToTop />
-            <Analytics />
+            <ToastProvider>
+              <SmoothScroll />
+              <SilkCurtainIntro />
+              <ScrollProgressBar />
+              <Navbar />
+              <div id="main-content">{children}</div>
+              <Footer />
+              <ChatBot />
+              <ScrollToTop />
+              <Analytics />
+            </ToastProvider>
           </LanguageProvider>
         </MotionConfig>
       </body>

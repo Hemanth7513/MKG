@@ -15,6 +15,8 @@ import {
   type ChatLang,
 } from "@/lib/chatbot/knowledge";
 import { resolveChatReply } from "@/lib/chatbot/engine";
+import { TypewriterText } from "@/components/ui/MotionPrimitives";
+import { useToast } from "@/components/ui/Toast";
 import { CloseIcon } from "@/components/ui/Icons";
 
 interface ChatCopyPayload {
@@ -27,6 +29,7 @@ interface ChatMessage {
   from: "bot" | "user";
   text: string;
   isWelcome?: boolean;
+  animateTypewriter?: boolean;
   actions?: readonly ChatAction[];
   copy?: ChatCopyPayload;
 }
@@ -115,6 +118,7 @@ export default function ChatBotPanel({
   const [isListening, setIsListening] = useState(false);
   const [micNotice, setMicNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { showToast } = useToast();
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -258,6 +262,7 @@ export default function ChatBotPanel({
             id: botId,
             from: "bot",
             text: reply.text,
+            animateTypewriter: true,
             actions: reply.actions,
             copy: getCopyPayload(reply.intentId),
           },
@@ -273,6 +278,7 @@ export default function ChatBotPanel({
     try {
       await navigator.clipboard.writeText(value);
       setCopiedId(msgId);
+      showToast({ message: labels.copied });
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
@@ -594,7 +600,16 @@ export default function ChatBotPanel({
                       fontSize: "0.86rem",
                     }}
                   >
-                    <FormattedText text={displayText} />
+                    {!isUser && msg.animateTypewriter ? (
+                      <TypewriterText
+                        text={displayText}
+                        onProgress={() =>
+                          bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end" })
+                        }
+                      />
+                    ) : (
+                      <FormattedText text={displayText} />
+                    )}
                   </div>
 
                   {((msg.actions && msg.actions.length > 0) || msg.copy) && (
@@ -725,8 +740,8 @@ export default function ChatBotPanel({
                 onClick={() => sendMessage(qr)}
                 style={{
                   flexShrink: 0,
-                  padding: "6px 11px",
-                  borderRadius: "var(--radius-sm)",
+                  padding: "6px 12px",
+                  borderRadius: 999,
                   border: "1px solid rgba(68, 18, 43, 0.14)",
                   background: "rgba(255, 255, 255, 0.85)",
                   color: "var(--primary)",

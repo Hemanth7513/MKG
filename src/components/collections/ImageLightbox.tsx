@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { CollectionItem } from "@/lib/collections";
 import { useLanguage } from "@/components/LanguageContext";
+import { SPRING_SNAPPY, STORE_EASE } from "@/components/ui/MotionPrimitives";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from "@/components/ui/Icons";
 
 interface ImageLightboxProps {
@@ -23,6 +24,8 @@ export default function ImageLightbox({
   const { t } = useLanguage();
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const [zoomedItemId, setZoomedItemId] = useState<string | null>(null);
+  const zoomed = item !== null && zoomedItemId === item.id;
 
   useEffect(() => {
     if (!item) return;
@@ -71,21 +74,35 @@ export default function ImageLightbox({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.22 }}
+            initial={{ opacity: 0, scale: 0.86, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 10 }}
+            transition={SPRING_SNAPPY}
             onClick={(e) => e.stopPropagation()}
             className="lightbox-dialog-card"
           >
-            <div className="lightbox-media">
+            <div
+              className="lightbox-media"
+              role="button"
+              tabIndex={0}
+              aria-label={zoomed ? "Zoom out garment preview" : "Zoom in on fabric detail"}
+              aria-pressed={zoomed}
+              onClick={() => setZoomedItemId((prev) => (prev === item.id ? null : item.id))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setZoomedItemId((prev) => (prev === item.id ? null : item.id));
+                }
+              }}
+              style={{ overflow: "hidden", cursor: zoomed ? "zoom-out" : "zoom-in" }}
+            >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={item.id}
-                  initial={{ opacity: 0.4, scale: 1.02 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.4 }}
-                  transition={{ duration: 0.24 }}
+                  initial={{ opacity: 0.4, scale: 1.08 }}
+                  animate={{ opacity: 1, scale: zoomed ? 1.45 : 1 }}
+                  exit={{ opacity: 0.4, scale: 0.95 }}
+                  transition={{ duration: 0.28, ease: STORE_EASE }}
                   style={{ position: "absolute", inset: 0 }}
                 >
                   <Image
@@ -97,6 +114,23 @@ export default function ImageLightbox({
                   />
                 </motion.div>
               </AnimatePresence>
+              <span
+                style={{
+                  position: "absolute",
+                  bottom: 10,
+                  right: 10,
+                  padding: "4px 9px",
+                  borderRadius: 999,
+                  background: "rgba(36, 8, 23, 0.8)",
+                  color: "#fff9f0",
+                  fontSize: "0.68rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  pointerEvents: "none",
+                }}
+              >
+                {zoomed ? "1.45× Detail" : "Tap to Zoom"}
+              </span>
             </div>
 
             <div
